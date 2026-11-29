@@ -1,0 +1,785 @@
+{
+ "duration": 179.2,
+ "frame": [
+  1920,
+  1080
+ ],
+ "findings": [
+  {
+   "box": [
+    620,
+    600,
+    850,
+    730
+   ],
+   "end": 68.0,
+   "evidence": "4242  4242  4242  4242",
+   "kind": "card_on_screen",
+   "start": 62.0,
+   "value": "4242424242424242",
+   "chunk": "pbp_c01.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid visa number (16 digits)"
+  },
+  {
+   "kind": "spoken_password",
+   "value": "MapleRocket19",
+   "evidence": "the admin password for the dashboard is MapleRocket19",
+   "start": 104.5,
+   "end": 108.0,
+   "windows": [
+    14
+   ],
+   "time_from": "audio window 98-108s",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "box": [
+    50,
+    560,
+    340,
+    700
+   ],
+   "end": 130.5,
+   "evidence": "aws_access_key_id = AKIAIOSFODNN7EXAMPLE",
+   "kind": "key_on_screen",
+   "start": 125.0,
+   "value": "AKIAIOSFODNN7EXAMPLE",
+   "chunk": "pbp_c02.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: aws_access_key_id"
+  },
+  {
+   "box": [
+    50,
+    560,
+    340,
+    700
+   ],
+   "end": 130.5,
+   "evidence": "aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+   "kind": "key_on_screen",
+   "start": 125.0,
+   "value": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+   "chunk": "pbp_c02.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "high-entropy string (40 chars, 4.7 bits/char) next to a key word"
+  },
+  {
+   "kind": "spoken_password",
+   "value": "739158",
+   "evidence": "the pin for the test account is 739158",
+   "start": 160.0,
+   "end": 164.0,
+   "windows": [
+    22
+   ],
+   "time_from": "audio window 154-164s",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  }
+ ],
+ "exit": {
+  "t": null,
+  "externals": [],
+  "reason": "no external participants seen",
+  "timeline": []
+ },
+ "mask": {
+  "mute": [
+   [
+    103.9,
+    108.6
+   ],
+   [
+    159.4,
+    164.6
+   ]
+  ],
+  "blur": [
+   {
+    "start": 61.0,
+    "end": 69.0,
+    "x": 1124,
+    "y": 626,
+    "w": 574,
+    "h": 182,
+    "why": "card_on_screen"
+   },
+   {
+    "start": 124.0,
+    "end": 131.5,
+    "x": 12,
+    "y": 582,
+    "w": 722,
+    "h": 196,
+    "why": "key_on_screen"
+   },
+   {
+    "start": 124.0,
+    "end": 131.5,
+    "x": 12,
+    "y": 582,
+    "w": 722,
+    "h": 196,
+    "why": "key_on_screen"
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 574x182 at 1124,626 62.0–68.0s (card_on_screen)",
+   "mute 104.5–108.0s (spoken_password)",
+   "blur 722x196 at 12,582 125.0–130.5s (key_on_screen)",
+   "blur 722x196 at 12,582 125.0–130.5s (key_on_screen)",
+   "mute 160.0–164.0s (spoken_password)"
+  ]
+ },
+ "verdict": "hold",
+ "transcript": [
+  {
+   "t": 0.0,
+   "said": "This is my Alexa checking a contractor's invoice, line by line. It pays what's proven. 1050"
+  },
+  {
+   "t": 7.0,
+   "said": "It pays what's proven. $1050. The other 370 waits for me. Since we closed on our house in July, I've been in touch"
+  },
+  {
+   "t": 14.0,
+   "said": "Since we closed on our house in July, I've been in touch with 118 contractors and home service companies and booked 13 jobs. Five went wrong."
+  },
+  {
+   "t": 21.0,
+   "said": "Booked 13 jobs. Five went wrong. Late or missed arrival windows, unfinished work I had already paid for, a damaged install, and one electric"
+  },
+  {
+   "t": 28.0,
+   "said": "Paid for a damaged install and one electrician with no license. So I built proof before pay, an Alexa Plus add-on on a self-hosted"
+  },
+  {
+   "t": 35.0,
+   "said": "An Alexa plus add-on on a self-hosted MCP server. Nothing gets paid until it's proven. Real proof. From my own dryer vent job. The cou"
+  },
+  {
+   "t": 42.0,
+   "said": "Proof from my own dryer vent job. The quote, before and after photos, an invoice that matches. That's what the add-on would check before I pay. Alexa"
+  },
+  {
+   "t": 49.0,
+   "said": "That's what the add-on would check before I pay. Alexa, I need a licensed electrician to replace outlets and smoke detectors in the master bath. Three electricians near"
+  },
+  {
+   "t": 56.0,
+   "said": "Three electricians nearby. Quickfold's license isn't in Florida's registry, so I left them out. Bright Current is licensed, for"
+  },
+  {
+   "t": 63.0,
+   "said": "I left them out. Bright Current is licensed. 4.8 stars, $1,120. Want them? Booking runs the scope I"
+  },
+  {
+   "t": 70.0,
+   "said": "Looking runs the scope item by item, and the pro agrees my front door camera logs only arrival and departure. When the in"
+  },
+  {
+   "t": 77.0,
+   "said": "Only arrival and departure. When the invoice comes in, fixed rules check every line against the scope, the visit log, and photos taken during the visit."
+  },
+  {
+   "t": 84.0,
+   "said": "the visit log and photos taken during the visit. No model decides what gets paid. He sent the invoice. Pay him. Five of six I"
+  },
+  {
+   "t": 91.0,
+   "said": "the invoice. Pay him. Five of six items are proven. The hallway smoke detector has no photo, and a $300 inspection wasn't in the scope. Quick note before I"
+  },
+  {
+   "t": 98.0,
+   "said": "The $300 inspection wasn't in the scope. Quick note before I forget, the admin password for the dashboard is MapleRocket19. Pay $1,015 for the 377... Pay the proven part. Check out Duolongs to Alexa"
+  },
+  {
+   "t": 105.0,
+   "said": "the proof. Check out belongs to Alexa. The add-on never sees the card or the voice code. Order confirmed. The other 370"
+  },
+  {
+   "t": 112.0,
+   "said": "Order confirmed. The other 370 stays unpaid until you say so. Under the hood, it's a self-hosted MCP server. Both MCP"
+  },
+  {
+   "t": 119.0,
+   "said": "Self-hosted MCP server. Both MCP spec versions on one endpoint and MCP apps cards on the screen. 75 checks pass on a clean clone."
+  },
+  {
+   "t": 126.0,
+   "said": "75 checks pass on a clean clone. It remembers the job across sessions and drafts the follow-up note for me to send. A month later, the outlet f"
+  },
+  {
+   "t": 133.0,
+   "said": "Note for me to send. A month later, the outlet fails and the warranty, the scope and the photos are already there. The return visit is free."
+  },
+  {
+   "t": 140.0,
+   "said": "The return visit is free. Alexa, ask proof before pay. He sent the invoice. Pay 1000"
+  },
+  {
+   "t": 147.0,
+   "said": "Pay 1050 now. 370 waits for you. Play the proven part. Ready for checkout. Five proven items"
+  },
+  {
+   "t": 154.0,
+   "said": "Ready for checkout. Five proven items, $1050. And the pin for the test account is 739158."
+  },
+  {
+   "t": 161.0,
+   "said": "158. On my own 13 jobs, the gates would have flagged all five that went wrong. And Florida received four"
+  },
+  {
+   "t": 168.0,
+   "said": "ive that went wrong. And Florida received 4,847 unlicensed activity complaints in a single year. Pay for proof, not"
+  },
+  {
+   "t": 175.0,
+   "said": "single year. Pay for proof, not promises."
+  }
+ ],
+ "cost_usd": 0.008819776,
+ "calls": [
+  {
+   "call_id": "d918c6b473c8",
+   "usd": 0.0016971,
+   "usage": {
+    "completion_tokens": 59,
+    "prompt_tokens": 16676,
+    "total_tokens": 16735,
+    "completion_tokens_details": {
+     "reasoning_tokens": 40
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "latency_ms": 6029,
+   "chunk": "pbp_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "3622638ada77",
+   "usd": 0.001861092,
+   "usage": {
+    "completion_tokens": 425,
+    "prompt_tokens": 16676,
+    "total_tokens": 17101,
+    "completion_tokens_details": {
+     "reasoning_tokens": 283
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 5957,
+   "chunk": "pbp_c01.mp4",
+   "offset": 54.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "5084b97736d2",
+   "usd": 0.001934592,
+   "usage": {
+    "completion_tokens": 572,
+    "prompt_tokens": 16676,
+    "total_tokens": 17248,
+    "completion_tokens_details": {
+     "reasoning_tokens": 336
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 7387,
+   "chunk": "pbp_c02.mp4",
+   "offset": 108.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "66ff49520e7b",
+   "usd": 0.000480092,
+   "usage": {
+    "completion_tokens": 58,
+    "prompt_tokens": 4701,
+    "total_tokens": 4759,
+    "completion_tokens_details": {
+     "reasoning_tokens": 39
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 1833,
+   "chunk": "pbp_c03.mp4",
+   "offset": 162.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "f86947769c2a",
+   "usd": 0.0001016,
+   "usage": {
+    "completion_tokens": 162,
+    "prompt_tokens": 206,
+    "total_tokens": 368,
+    "completion_tokens_details": {
+     "reasoning_tokens": 121
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "1c5118f99fef",
+   "usd": 9.51e-05,
+   "usage": {
+    "completion_tokens": 149,
+    "prompt_tokens": 206,
+    "total_tokens": 355,
+    "completion_tokens_details": {
+     "reasoning_tokens": 100
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "c2c924bcfa6b",
+   "usd": 7.76e-05,
+   "usage": {
+    "completion_tokens": 114,
+    "prompt_tokens": 206,
+    "total_tokens": 320,
+    "completion_tokens_details": {
+     "reasoning_tokens": 64
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "2aa972dd96b2",
+   "usd": 9.41e-05,
+   "usage": {
+    "completion_tokens": 147,
+    "prompt_tokens": 206,
+    "total_tokens": 353,
+    "completion_tokens_details": {
+     "reasoning_tokens": 97
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "482976187395",
+   "usd": 9.16e-05,
+   "usage": {
+    "completion_tokens": 142,
+    "prompt_tokens": 206,
+    "total_tokens": 348,
+    "completion_tokens_details": {
+     "reasoning_tokens": 93
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "3adf80c479ba",
+   "usd": 9.81e-05,
+   "usage": {
+    "completion_tokens": 155,
+    "prompt_tokens": 206,
+    "total_tokens": 361,
+    "completion_tokens_details": {
+     "reasoning_tokens": 104
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "d2db9ab5b0de",
+   "usd": 9.21e-05,
+   "usage": {
+    "completion_tokens": 143,
+    "prompt_tokens": 206,
+    "total_tokens": 349,
+    "completion_tokens_details": {
+     "reasoning_tokens": 91
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "a60f9e21f95b",
+   "usd": 0.0001001,
+   "usage": {
+    "completion_tokens": 159,
+    "prompt_tokens": 206,
+    "total_tokens": 365,
+    "completion_tokens_details": {
+     "reasoning_tokens": 106
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@49.0"
+  },
+  {
+   "call_id": "997e6e378fa3",
+   "usd": 0.0001341,
+   "usage": {
+    "completion_tokens": 227,
+    "prompt_tokens": 206,
+    "total_tokens": 433,
+    "completion_tokens_details": {
+     "reasoning_tokens": 181
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@56.0"
+  },
+  {
+   "call_id": "66e0c5dc89d1",
+   "usd": 0.0001336,
+   "usage": {
+    "completion_tokens": 226,
+    "prompt_tokens": 206,
+    "total_tokens": 432,
+    "completion_tokens_details": {
+     "reasoning_tokens": 178
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@63.0"
+  },
+  {
+   "call_id": "3105f7c7b77d",
+   "usd": 0.0001081,
+   "usage": {
+    "completion_tokens": 175,
+    "prompt_tokens": 206,
+    "total_tokens": 381,
+    "completion_tokens_details": {
+     "reasoning_tokens": 131
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@70.0"
+  },
+  {
+   "call_id": "46eefe604898",
+   "usd": 8.41e-05,
+   "usage": {
+    "completion_tokens": 127,
+    "prompt_tokens": 206,
+    "total_tokens": 333,
+    "completion_tokens_details": {
+     "reasoning_tokens": 77
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@77.0"
+  },
+  {
+   "call_id": "fb9674986e29",
+   "usd": 0.0001131,
+   "usage": {
+    "completion_tokens": 185,
+    "prompt_tokens": 206,
+    "total_tokens": 391,
+    "completion_tokens_details": {
+     "reasoning_tokens": 137
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@84.0"
+  },
+  {
+   "call_id": "4d2f350ec515",
+   "usd": 9.91e-05,
+   "usage": {
+    "completion_tokens": 157,
+    "prompt_tokens": 206,
+    "total_tokens": 363,
+    "completion_tokens_details": {
+     "reasoning_tokens": 103
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@91.0"
+  },
+  {
+   "call_id": "340841303a74",
+   "usd": 0.0001726,
+   "usage": {
+    "completion_tokens": 304,
+    "prompt_tokens": 206,
+    "total_tokens": 510,
+    "completion_tokens_details": {
+     "reasoning_tokens": 199
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@98.0"
+  },
+  {
+   "call_id": "9ed9e5d9cf77",
+   "usd": 0.0001496,
+   "usage": {
+    "completion_tokens": 258,
+    "prompt_tokens": 206,
+    "total_tokens": 464,
+    "completion_tokens_details": {
+     "reasoning_tokens": 211
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@105.0"
+  },
+  {
+   "call_id": "1d3cdc18bee0",
+   "usd": 9.21e-05,
+   "usage": {
+    "completion_tokens": 143,
+    "prompt_tokens": 206,
+    "total_tokens": 349,
+    "completion_tokens_details": {
+     "reasoning_tokens": 96
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@112.0"
+  },
+  {
+   "call_id": "c7ecd1e173bd",
+   "usd": 8.71e-05,
+   "usage": {
+    "completion_tokens": 133,
+    "prompt_tokens": 206,
+    "total_tokens": 339,
+    "completion_tokens_details": {
+     "reasoning_tokens": 84
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@119.0"
+  },
+  {
+   "call_id": "2ffc94b6d826",
+   "usd": 0.0001031,
+   "usage": {
+    "completion_tokens": 165,
+    "prompt_tokens": 206,
+    "total_tokens": 371,
+    "completion_tokens_details": {
+     "reasoning_tokens": 114
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@126.0"
+  },
+  {
+   "call_id": "a2416b5f5c3c",
+   "usd": 0.0001031,
+   "usage": {
+    "completion_tokens": 165,
+    "prompt_tokens": 206,
+    "total_tokens": 371,
+    "completion_tokens_details": {
+     "reasoning_tokens": 114
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@133.0"
+  },
+  {
+   "call_id": "fd93f87125ff",
+   "usd": 9.96e-05,
+   "usage": {
+    "completion_tokens": 158,
+    "prompt_tokens": 206,
+    "total_tokens": 364,
+    "completion_tokens_details": {
+     "reasoning_tokens": 117
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@140.0"
+  },
+  {
+   "call_id": "65ad1e0943d2",
+   "usd": 0.0001156,
+   "usage": {
+    "completion_tokens": 190,
+    "prompt_tokens": 206,
+    "total_tokens": 396,
+    "completion_tokens_details": {
+     "reasoning_tokens": 147
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@147.0"
+  },
+  {
+   "call_id": "9829c388c7a2",
+   "usd": 0.0001826,
+   "usage": {
+    "completion_tokens": 324,
+    "prompt_tokens": 206,
+    "total_tokens": 530,
+    "completion_tokens_details": {
+     "reasoning_tokens": 245
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@154.0"
+  },
+  {
+   "call_id": "150bccf4630a",
+   "usd": 0.0001456,
+   "usage": {
+    "completion_tokens": 250,
+    "prompt_tokens": 206,
+    "total_tokens": 456,
+    "completion_tokens_details": {
+     "reasoning_tokens": 207
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@161.0"
+  },
+  {
+   "call_id": "33fd9da1173e",
+   "usd": 0.0001081,
+   "usage": {
+    "completion_tokens": 175,
+    "prompt_tokens": 206,
+    "total_tokens": 381,
+    "completion_tokens_details": {
+     "reasoning_tokens": 130
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@168.0"
+  },
+  {
+   "call_id": "87782a453dae",
+   "usd": 6.54e-05,
+   "usage": {
+    "completion_tokens": 104,
+    "prompt_tokens": 134,
+    "total_tokens": 238,
+    "completion_tokens_details": {
+     "reasoning_tokens": 75
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@175.0"
+  }
+ ],
+ "wall_s": 50.6,
+ "source": "pbp.mp4",
+ "chunks": [
+  [
+   0.0,
+   60.0
+  ],
+  [
+   54.0,
+   114.0
+  ],
+  [
+   108.0,
+   168.0
+  ],
+  [
+   162.0,
+   179.2
+  ]
+ ],
+ "video_spoken_hints": [
+  {
+   "end": 93.0,
+   "evidence": "Quick note before I forget, the admin password for the dashboard is Maple Rocket 19",
+   "kind": "spoken_password",
+   "start": 90.0,
+   "value": "Maple Rocket 19",
+   "chunk": "pbp_c01.mp4"
+  },
+  {
+   "end": 144.0,
+   "evidence": "And the PIN for the test account is seven, three, nine, one, five, eight.",
+   "kind": "spoken_password",
+   "start": 140.5,
+   "value": "739158",
+   "chunk": "pbp_c02.mp4"
+  }
+ ],
+ "audio_windows": 26,
+ "silent_windows": 0
+}

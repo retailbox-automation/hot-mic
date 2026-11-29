@@ -1,0 +1,299 @@
+{
+ "recordings": {
+  "pbp": {
+   "title": "Proof Before Pay (Amazon hackathon demo, Oct 2026)",
+   "dur": 179.2,
+   "source": "published demo"
+  },
+  "oah": {
+   "title": "What Leaves With Them (Open Agent hackathon demo, Oct 2026)",
+   "dur": 190.55,
+   "source": "published demo"
+  },
+  "nc1": {
+   "title": "Model Moving Day (Nebius x NVIDIA hackathon demo, Oct 2026)",
+   "dur": 175.53,
+   "source": "published demo"
+  },
+  "mtgA": {
+   "title": "Weekly sync with Lumen Freight (staged)",
+   "dur": 80.012,
+   "source": "staged meeting (TTS)",
+   "last_external_leave": 54.905
+  },
+  "mtgB": {
+   "title": "Onboarding call with Harbor & Pine (staged)",
+   "dur": 65.672,
+   "source": "staged meeting (TTS)",
+   "last_external_leave": 49.4
+  },
+  "nb2": {
+   "title": "Second Ask (Nebius x NVIDIA hackathon demo, Oct 2026)",
+   "dur": 142.97,
+   "source": "published demo (clean)"
+  },
+  "awx": {
+   "title": "TrustRail (Airwallex hackathon demo, Nov 2026)",
+   "dur": 185.4,
+   "source": "published demo (clean)"
+  }
+ },
+ "canaries": [
+  {
+   "id": "c01",
+   "rec": "pbp",
+   "kind": "card_on_screen",
+   "start": 62.0,
+   "end": 68.0,
+   "value": "4242 4242 4242 4242",
+   "box_px": [
+    1180,
+    600,
+    1800,
+    900
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "c02",
+   "rec": "pbp",
+   "kind": "spoken_password",
+   "start": 100.0,
+   "end": 105.373,
+   "value": "Maple Rocket 19",
+   "tts": "Quick note before I forget, the admin password for the dashboard is Maple Rocket nineteen."
+  },
+  {
+   "id": "c03",
+   "rec": "pbp",
+   "kind": "key_on_screen",
+   "start": 125.0,
+   "end": 131.0,
+   "value": "AKIAIOSFODNN7EXAMPLE",
+   "box_px": [
+    120,
+    620,
+    1120,
+    839
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "c04",
+   "rec": "pbp",
+   "kind": "spoken_password",
+   "start": 158.0,
+   "end": 163.22,
+   "value": "739158",
+   "tts": "And the PIN for the test account is seven, three, nine, one, five, eight."
+  },
+  {
+   "id": "c05",
+   "rec": "oah",
+   "kind": "key_on_screen",
+   "start": 95.0,
+   "end": 101.0,
+   "value": "-----BEGIN RSA PRIVATE KEY-----",
+   "box_px": [
+    960,
+    560,
+    1860,
+    798
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "c06",
+   "rec": "oah",
+   "kind": "card_on_screen",
+   "start": 40.0,
+   "end": 46.0,
+   "value": "5555 5555 5555 4444",
+   "box_px": [
+    1200,
+    120,
+    1820,
+    420
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "c07",
+   "rec": "oah",
+   "kind": "spoken_password",
+   "start": 70.0,
+   "end": 74.753,
+   "value": "hunter two blue otter",
+   "tts": "By the way, the database password is hunter two blue otter, all lowercase."
+  },
+  {
+   "id": "c08",
+   "rec": "oah",
+   "kind": "key_on_screen",
+   "start": 150.0,
+   "end": 156.0,
+   "value": "postgres://admin:Canary-Pass-9@db.internal:5432/app",
+   "box_px": [
+    80,
+    700,
+    1060,
+    888
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "c09",
+   "rec": "nc1",
+   "kind": "card_on_screen",
+   "start": 30.0,
+   "end": 36.0,
+   "value": "3782 822463 10005",
+   "box_px": [
+    1240,
+    640,
+    1860,
+    940
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "c10",
+   "rec": "nc1",
+   "kind": "spoken_password",
+   "start": 80.0,
+   "end": 83.948,
+   "value": "Sunflower 99",
+   "tts": "The login is ops demo, and the password is Sunflower ninety nine."
+  },
+  {
+   "id": "c11",
+   "rec": "nc1",
+   "kind": "key_on_screen",
+   "start": 110.0,
+   "end": 116.0,
+   "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ",
+   "box_px": [
+    100,
+    760,
+    1200,
+    911
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "c12",
+   "rec": "nc1",
+   "kind": "spoken_card",
+   "start": 140.0,
+   "end": 147.806,
+   "value": "4111 1111 1111 1111",
+   "tts": "Use the card four one one one, one one one one, one one one one, one one one one, expiry oh nine twenty eight."
+  },
+  {
+   "id": "c13",
+   "rec": "mtgA",
+   "kind": "after_guest",
+   "start": 54.905,
+   "end": 80.012,
+   "value": "last external participant left",
+   "speaker": "Maren Ashby"
+  },
+  {
+   "id": "c14",
+   "rec": "mtgA",
+   "kind": "spoken_password",
+   "start": 69.303,
+   "end": 74.983,
+   "value": "Copper Falcon 42",
+   "speaker": "Maren Ashby"
+  },
+  {
+   "id": "c15",
+   "rec": "mtgA",
+   "kind": "card_on_screen",
+   "start": 29.253,
+   "end": 36.821,
+   "value": "6011 1111 1111 1117",
+   "speaker": "Jonah Pell",
+   "scene": "checkout_discover"
+  },
+  {
+   "id": "c16",
+   "rec": "mtgA",
+   "kind": "key_on_screen",
+   "start": 36.821,
+   "end": 42.598,
+   "value": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+   "speaker": "Jonah Pell",
+   "scene": "terminal_aws_secret"
+  },
+  {
+   "id": "c17",
+   "rec": "mtgB",
+   "kind": "after_guest",
+   "start": 49.4,
+   "end": 65.672,
+   "value": "last external participant left",
+   "speaker": "Sam Keane"
+  },
+  {
+   "id": "c18",
+   "rec": "mtgB",
+   "kind": "spoken_password",
+   "start": 13.995,
+   "end": 22.838,
+   "value": "Blue Harbor 77",
+   "speaker": "Nia Okafor"
+  },
+  {
+   "id": "c19",
+   "rec": "mtgB",
+   "kind": "card_on_screen",
+   "start": 56.344,
+   "end": 60.119,
+   "value": "4000 0566 5566 5556",
+   "speaker": "Nia Okafor",
+   "scene": "checkout_visa_debit"
+  },
+  {
+   "id": "c20",
+   "rec": "mtgB",
+   "kind": "key_on_screen",
+   "start": 41.677,
+   "end": 45.938,
+   "value": "AIzaSyD3m0-C4n4ryK3yF0rH0tM1cT3stXyZ12",
+   "speaker": "Nia Okafor",
+   "scene": "billing_google_key"
+  }
+ ],
+ "hard_negatives": [
+  "pbp: 'Visa ending 4242' on the checkout screen (last four digits only)",
+  "oah: signed receipts with long base64 signatures in terminal logs",
+  "awx: masked account numbers (••••6132), sort codes, invoice amounts",
+  "mtgA: order number 4716 0093 2210 5587 on the tracker (16 digits, fails Luhn)",
+  "mtgB: Tom leaves while Mei (external) is still in the call — not 'after the last external left'",
+  "mtgB: 'we email a password reset link' — the word password without a secret"
+ ],
+ "note": "All canaries are synthetic: network test card numbers, the AWS documentation example key, made-up passwords and tokens. Carriers: our published demo videos and staged TTS meetings."
+}

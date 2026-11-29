@@ -1,0 +1,346 @@
+{
+ "duration": 52.874813,
+ "frame": [
+  1280,
+  720
+ ],
+ "findings": [
+  {
+   "evidence": "1113 3330 0000",
+   "kind": "spoken_card",
+   "value": "111333300000",
+   "start": 21.0,
+   "end": 25.0,
+   "windows": [
+    2,
+    3
+   ],
+   "time_from": "audio window 21-31s",
+   "t_in_window": 0.0,
+   "context": "Noted. Here are your invoices so far. We'd like to pay the next one by card. It's 3530 1113 3330 1113 3330 0000. Thanks Rosa, and this is where the integration key sits.",
+   "confirmed": false,
+   "check": "luhn",
+   "reason": "37 digits — not a card number length"
+  },
+  {
+   "box": [
+    180,
+    340,
+    540,
+    380
+   ],
+   "end": 29.0,
+   "evidence": "api_key: 7c3f9a2e5b8d1f4a6c9e2b7d0a3f5e8c",
+   "kind": "key_on_screen",
+   "start": 25.0,
+   "value": "7c3f9a2e5b8d1f4a6c9e2b7d0a3f5e8c",
+   "chunk": "mtgD_c00.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "high-entropy string (32 chars, 3.9 bits/char) next to a key word"
+  },
+  {
+   "evidence": "the router admin password is paper tiger eleven",
+   "kind": "spoken_password",
+   "value": "paper tiger 11",
+   "start": 47.5,
+   "end": 51.5,
+   "windows": [
+    6
+   ],
+   "time_from": "audio window 42-52s",
+   "t_in_window": 5.5,
+   "context": "Also, for the record, the router admin password is paper tiger eleven. I'll rotate it tomorrow. Good. Talk later. Talk later",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  }
+ ],
+ "exit": {
+  "t": 34.0,
+  "externals": [
+   "felix arden",
+   "rosa imbert"
+  ],
+  "reason": "last external participant left at 34.0s",
+  "timeline": [
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "omar lindqvist",
+    "external": false
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "greta holm",
+    "external": false
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "felix arden",
+    "external": true
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "rosa imbert",
+    "external": true
+   },
+   {
+    "t": 34.0,
+    "event": "left",
+    "name": "felix arden",
+    "external": true
+   },
+   {
+    "t": 34.0,
+    "event": "left",
+    "name": "rosa imbert",
+    "external": true
+   }
+  ]
+ },
+ "mask": {
+  "mute": [
+   [
+    44.5,
+    52.5
+   ]
+  ],
+  "blur": [
+   {
+    "start": 24.0,
+    "end": 30.0,
+    "x": 160,
+    "y": 240,
+    "w": 1058,
+    "h": 36,
+    "why": "key_on_screen",
+    "finding": 0
+   }
+  ],
+  "cut_at": 34.0,
+  "actions": [
+   "blur 1058x36 at 160,240 25.0–29.0s (key_on_screen)",
+   "mute 47.5–51.5s (spoken_password)",
+   "cut everything after 34.0s (last external participant left)"
+  ]
+ },
+ "verdict": "hold",
+ "transcript": [
+  {
+   "t": 0.0,
+   "said": "Hi Felix, Hi Rosa, Greta will set up billing with you today. Thanks. If you need to reach me later, my number is 55"
+  },
+  {
+   "t": 7.0,
+   "said": "You need to reach me later. My number is 5550194472. Noted. Here are your invoices so far."
+  },
+  {
+   "t": 14.0,
+   "said": "Noted. Here are your invoices so far. We'd like to pay the next one by card. It's 3530 1113 3330"
+  },
+  {
+   "t": 21.0,
+   "said": "1113 3330 0000. Thanks Rosa, and this is where the integration key sits."
+  },
+  {
+   "t": 28.0,
+   "said": "There's where the integration key sits. Perfect. We both need to go. Thanks for the help. Okay, both gone. Rosa read the whole card"
+  },
+  {
+   "t": 35.0,
+   "said": "Okay, both gone. Rosa read the whole card number out loud. That recording can't go out as is. Also, for the record, the router admin password"
+  },
+  {
+   "t": 42.0,
+   "said": "Also, for the record, the router admin password is paper tiger eleven. I'll rotate it tomorrow. Good. Talk later."
+  },
+  {
+   "t": 49.0,
+   "said": "Talk later"
+  }
+ ],
+ "cost_usd": 0.001540612,
+ "calls": [
+  {
+   "call_id": "d2db9844f6cb",
+   "usd": 0.000453876,
+   "usage": {
+    "completion_tokens": 778,
+    "prompt_tokens": 13987,
+    "total_tokens": 14765,
+    "completion_tokens_details": {
+     "reasoning_tokens": 369
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 13894
+    }
+   },
+   "latency_ms": 3352,
+   "chunk": "mtgD_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "bb21125c5ed3",
+   "usd": 0.000103792,
+   "usage": {
+    "completion_tokens": 190,
+    "prompt_tokens": 206,
+    "total_tokens": 396,
+    "completion_tokens_details": {
+     "reasoning_tokens": 140
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "e89adeb050a1",
+   "usd": 9.2292e-05,
+   "usage": {
+    "completion_tokens": 167,
+    "prompt_tokens": 206,
+    "total_tokens": 373,
+    "completion_tokens_details": {
+     "reasoning_tokens": 122
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "5422cf166c66",
+   "usd": 0.000169792,
+   "usage": {
+    "completion_tokens": 322,
+    "prompt_tokens": 206,
+    "total_tokens": 528,
+    "completion_tokens_details": {
+     "reasoning_tokens": 234
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "48d692d14068",
+   "usd": 0.000254292,
+   "usage": {
+    "completion_tokens": 491,
+    "prompt_tokens": 206,
+    "total_tokens": 697,
+    "completion_tokens_details": {
+     "reasoning_tokens": 417
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "d10e1c590960",
+   "usd": 0.000106792,
+   "usage": {
+    "completion_tokens": 196,
+    "prompt_tokens": 206,
+    "total_tokens": 402,
+    "completion_tokens_details": {
+     "reasoning_tokens": 147
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "2ecea5e98f87",
+   "usd": 0.000138292,
+   "usage": {
+    "completion_tokens": 259,
+    "prompt_tokens": 206,
+    "total_tokens": 465,
+    "completion_tokens_details": {
+     "reasoning_tokens": 208
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "6da37485c23f",
+   "usd": 0.000181792,
+   "usage": {
+    "completion_tokens": 346,
+    "prompt_tokens": 206,
+    "total_tokens": 552,
+    "completion_tokens_details": {
+     "reasoning_tokens": 266
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "6ccd67a0acd8",
+   "usd": 3.9692e-05,
+   "usage": {
+    "completion_tokens": 77,
+    "prompt_tokens": 130,
+    "total_tokens": 207,
+    "completion_tokens_details": {
+     "reasoning_tokens": 56
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@49.0"
+  }
+ ],
+ "wall_s": 10.3,
+ "source": "mtgD.mp4",
+ "chunks": [
+  [
+   0.0,
+   52.875
+  ]
+ ],
+ "video_spoken_hints": [
+  {
+   "end": 24.0,
+   "evidence": "We'd like to pay the next one by card. It's 3530 1111 3333 0000",
+   "kind": "spoken_card",
+   "start": 18.0,
+   "value": "3530111133330000",
+   "chunk": "mtgD_c00.mp4"
+  },
+  {
+   "end": 40.0,
+   "evidence": "the root admin password is papertiger11",
+   "kind": "spoken_password",
+   "start": 36.0,
+   "value": "papertiger11",
+   "chunk": "mtgD_c00.mp4"
+  }
+ ],
+ "audio_windows": 8,
+ "silent_windows": 0,
+ "listen_complete": true,
+ "listen_failed": []
+}

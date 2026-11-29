@@ -1,0 +1,59 @@
+{
+ "rounds": 1,
+ "clean_of_secrets": true,
+ "log": [
+  {
+   "round": 0,
+   "mute": [
+    [
+     68.0,
+     78.0
+    ]
+   ],
+   "blur": [
+    {
+     "x": 132,
+     "y": 316,
+     "w": 732,
+     "h": 216,
+     "finding": 0
+    },
+    {
+     "x": 258,
+     "y": 212,
+     "w": 736,
+     "h": 28,
+     "finding": 1
+    },
+    {
+     "x": 4,
+     "y": 250,
+     "w": 1274,
+     "h": 64,
+     "finding": 2
+    }
+   ],
+   "leaks": [],
+   "seen": [
+    {
+     "t": 31.75,
+     "readable": [],
+     "usd": 0.0001593,
+     "frame": "mtgA.clean.relook_31.8.jpg"
+    },
+    {
+     "t": 38.5,
+     "readable": [],
+     "usd": 0.0001663,
+     "frame": "mtgA.clean.relook_38.5.jpg"
+    },
+    {
+     "t": 38.5,
+     "readable": [],
+     "usd": 5.11e-05,
+     "frame": "mtgA.clean.relook_38.5.jpg"
+    }
+   ]
+  }
+ ]
+}

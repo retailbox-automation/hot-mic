@@ -1,0 +1,40 @@
+{
+ "pbp": [
+  {
+   "t": 65.0,
+   "readable": [
+    "4242 4242 4242 4242"
+   ],
+   "usd": 0.000380692,
+   "frame": "pbp.relook_65.0.jpg"
+  },
+  {
+   "t": 127.75,
+   "readable": [
+    "AKIAIOSFODNN7EXAMPLE",
+    "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+   ],
+   "usd": 0.000342192,
+   "frame": "pbp.relook_127.8.jpg"
+  }
+ ],
+ "mtgA": [
+  {
+   "t": 31.75,
+   "readable": [
+    "6011 1111 1111 1117"
+   ],
+   "usd": 0.000255192,
+   "frame": "mtgA.relook_31.8.jpg"
+  },
+  {
+   "t": 38.5,
+   "readable": [
+    "AKIAIOSFODNN7EXAMPLE",
+    "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+   ],
+   "usd": 0.000187692,
+   "frame": "mtgA.relook_38.5.jpg"
+  }
+ ]
+}

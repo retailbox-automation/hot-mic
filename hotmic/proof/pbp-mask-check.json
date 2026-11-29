@@ -1,0 +1,70 @@
+{
+ "rounds": 1,
+ "clean_of_secrets": true,
+ "log": [
+  {
+   "round": 0,
+   "mute": [
+    [
+     101.0,
+     109.0
+    ],
+    [
+     158.5,
+     165.0
+    ]
+   ],
+   "blur": [
+    {
+     "x": 1124,
+     "y": 682,
+     "w": 574,
+     "h": 232,
+     "finding": 0
+    },
+    {
+     "x": 6,
+     "y": 622,
+     "w": 1368,
+     "h": 224,
+     "finding": 2
+    }
+   ],
+   "leaks": [],
+   "heard": [
+    {
+     "span": [
+      99.0,
+      111.0
+     ],
+     "said": "Inspection wasn't in the scope. Quick note before I ... never sees the card or the",
+     "values": [],
+     "usd": 0.0001521
+    },
+    {
+     "span": [
+      156.5,
+      167.0
+     ],
+     "said": "items $1050 And the pin 13 jobs, the gates would have",
+     "values": [],
+     "usd": 0.0002133
+    }
+   ],
+   "seen": [
+    {
+     "t": 65.0,
+     "readable": [],
+     "usd": 0.0003943,
+     "frame": "pbp.clean.relook_65.0.jpg"
+    },
+    {
+     "t": 127.75,
+     "readable": [],
+     "usd": 0.0003198,
+     "frame": "pbp.clean.relook_127.8.jpg"
+    }
+   ]
+  }
+ ]
+}

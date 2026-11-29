@@ -1,0 +1,37 @@
+{
+ "before 96-112s": {
+  "said": "detector has no photo. And a $300 inspection wasn't in the scope. Quick note before I forget, the admin password for the dashboard is MapleRocket19. Pay the proven part. Check out Duong's to Alexa. The add-on never sees the card or the voice code.",
+  "findings": [
+   [
+    "spoken_password",
+    "MapleRocket19"
+   ]
+  ],
+  "usd": 0.0002011
+ },
+ "before 152-168s": {
+  "said": "Ready for checkout. Five proven items, $1050. And the pin for the test account is 739158. Alexa completes the checkout on the platform. On my own 13 jobs, the gates would have flagged all five",
+  "findings": [
+   [
+    "spoken_password",
+    "739158"
+   ]
+  ],
+  "usd": 0.0002046
+ },
+ "after 96-112s": {
+  "said": "Detector has no photo and a $300 inspection wasn't in the scope. Quick note before I forget, the admin password for the dashboard. The add-on never sees the card or the voice code.",
+  "findings": [],
+  "usd": 0.0001946
+ },
+ "after 152-168s": {
+  "said": "for you. Play the proven part. Ready for checkout. Five proven items, 1050 dollars. And the pin for the test account is 739. Own 13 jobs, the gates would have flagged all five",
+  "findings": [
+   [
+    "spoken_password",
+    "739"
+   ]
+  ],
+  "usd": 0.0001626
+ }
+}

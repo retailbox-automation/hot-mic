@@ -1,0 +1,768 @@
+{
+ "duration": 175.533,
+ "frame": [
+  1920,
+  1080
+ ],
+ "findings": [
+  {
+   "box": [
+    640,
+    640,
+    940,
+    680
+   ],
+   "end": 40.0,
+   "evidence": "Card number 3782 822463 10005",
+   "kind": "card_on_screen",
+   "start": 30.0,
+   "value": "3782 822463 10005",
+   "chunk": "nc1_c00.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid amex number (15 digits)"
+  },
+  {
+   "evidence": "the password is sunflower99",
+   "kind": "spoken_password",
+   "value": "sunflower99",
+   "start": 81.5,
+   "end": 85.5,
+   "windows": [
+    11
+   ],
+   "time_from": "audio window 77-87s",
+   "t_in_window": 4.5,
+   "context": "Three controls show each test can fail. A known good answer passes, while an empty answer and a plausible wrong one both fail. Of the 26 calls The wrong one both fail. Of the 26 call sites we set 9 and 8 of the rest the tests can decide. The login is ops demo and the password is sunflower99. They notice a wrong answer The tests can decide. They notice a wrong answer and a live model can pass them. Then the ladder runs nano, lightning, super and ultra. Five runs per",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "box": [
+    70,
+    750,
+    610,
+    840
+   ],
+   "end": 117.5,
+   "evidence": "-H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyX2lkIjoi vbGU0i0JhZG1pbiJ9.kQ3x9vT2cNw8bLr5pYzA1sDf6GhJ0mUoE1iR7tWqXy4c'",
+   "kind": "key_on_screen",
+   "start": 109.8,
+   "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyX2lkIjoivbGU0i0JhZG1pbiJ9.kQ3x9vT2cNw8bLr5pYzA1sDf6GhJ0mUoE1iR7tWqXy4c",
+   "chunk": "nc1_c02.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: jwt"
+  },
+  {
+   "box": [
+    40,
+    730,
+    620,
+    830
+   ],
+   "end": 114.0,
+   "evidence": "-H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJvcHMtZGV2LW9wcy1yZWxheSIsInN1YiI6vbGUioiJhZGlpbiJ9.kQ3x9vT2cNw8bLr5pYzA1sDf6GhJ0mUoEiR7tWqXy4c\"",
+   "kind": "key_on_screen",
+   "start": 110.0,
+   "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJvcHMtZGV2LW9wcy1yZWxheSIsInN1YiI6vbGUioiJhZGlpbiJ9.kQ3x9vT2cNw8bLr5pYzA1sDf6GhJ0mUoEiR7tWqXy4c",
+   "chunk": "nc1_c01.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: jwt"
+  },
+  {
+   "evidence": "Use the card 4111 1111 1111 1111",
+   "kind": "spoken_card",
+   "value": "4111111111111111",
+   "start": 141.0,
+   "end": 145.0,
+   "windows": [
+    19,
+    20
+   ],
+   "time_from": "audio window 140-150s",
+   "t_in_window": 1.0,
+   "context": "again and every call goes to the model the census chose. Nothing is deployed or merged. A person would review the... Use the card 4111 1111 1111 1111 Use the card 4111 1111 1111 1111, expiry 09 28, and jobs we lost on our side.",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid visa number (16 digits)"
+  }
+ ],
+ "exit": {
+  "t": null,
+  "externals": [],
+  "reason": "no external participants seen",
+  "timeline": []
+ },
+ "mask": {
+  "mute": [
+   [
+    78.5,
+    86.5
+   ],
+   [
+    138.0,
+    146.0
+   ]
+  ],
+  "blur": [
+   {
+    "start": 29.0,
+    "end": 41.0,
+    "x": 1142,
+    "y": 684,
+    "w": 748,
+    "h": 184,
+    "why": "card_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 108.8,
+    "end": 118.5,
+    "x": 0,
+    "y": 794,
+    "w": 1920,
+    "h": 126,
+    "why": "key_on_screen",
+    "finding": 2
+   },
+   {
+    "start": 109.0,
+    "end": 115.0,
+    "x": 0,
+    "y": 772,
+    "w": 1920,
+    "h": 140,
+    "why": "key_on_screen",
+    "finding": 3
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 748x184 at 1142,684 30.0–40.0s (card_on_screen)",
+   "mute 81.5–85.5s (spoken_password)",
+   "blur 1920x126 at 0,794 109.8–117.5s (key_on_screen)",
+   "blur 1920x140 at 0,772 110.0–114.0s (key_on_screen)",
+   "mute 141.0–145.0s (spoken_card)"
+  ]
+ },
+ "verdict": "hold",
+ "transcript": [
+  {
+   "t": 0.0,
+   "said": "On January 14th, 2027, OpenAI shuts down GPT-4.0, GPT-4.0 mini, GPT-4.1, and GPT"
+  },
+  {
+   "t": 7.0,
+   "said": "GPT 4.1 and GPT 4.1 mini and 37 of 50 popular Python LLM repositories still name them in their tests"
+  },
+  {
+   "t": 14.0,
+   "said": "on LLM repositories still name them in their tests. This is our agent moving one of those calls to NVIDIA Nematron on Nebius Token Factory, recorded on October 20"
+  },
+  {
+   "t": 21.0,
+   "said": "On Nebius token factory, recorded on October 28th. Nano fails the repository's own test five times out of five. Nematron Super reads the failure"
+  },
+  {
+   "t": 28.0,
+   "said": "times out of five. Nematron Super reads the failure, picks a remedy we listed in advance, turning reasoning off, and Nano passes five of five. Super writes the brand"
+  },
+  {
+   "t": 35.0,
+   "said": "No passes 505. Super writes the branch and the same test passes again. So every LLM call gets a receipt. The smallest Nematron the repository"
+  },
+  {
+   "t": 42.0,
+   "said": "all gets a receipt. The smallest nematron the repository's own tests accept, or the reason they can't vouch for it. Instructors sync retry funnel moved down to lightning"
+  },
+  {
+   "t": 49.0,
+   "said": "Instructors sync retry funnel moved down to lightning. Its async twin stayed on super. One nested model test failed on lightning in every run, so that call cost a"
+  },
+  {
+   "t": 56.0,
+   "said": "Failed on lightning in every run. So that call costs about three times the price estimate for OpenAI's replaced. The model is not chosen by a price rule for each step."
+  },
+  {
+   "t": 63.0,
+   "said": "is not chosen by a price rule for each step. It is chosen by the target repository's tests frozen by hash. Three controls show each test can fail."
+  },
+  {
+   "t": 70.0,
+   "said": "Three controls show each test can fail. A known good answer passes, while an empty answer and a plausible wrong one both fail. Of the 26 calls"
+  },
+  {
+   "t": 77.0,
+   "said": "The wrong one both fail. Of the 26 call sites we set 9 and 8 of the rest the tests can decide. The login is ops demo and the password is sunflower99. They notice a wrong answer"
+  },
+  {
+   "t": 84.0,
+   "said": "The tests can decide. They notice a wrong answer and a live model can pass them. Then the ladder runs nano, lightning, super and ultra. Five runs per"
+  },
+  {
+   "t": 91.0,
+   "said": "ning super and ultra. Five runs per step, pass on four of five, inside Nebius token factory sandboxes. We push the rules before the first run"
+  },
+  {
+   "t": 98.0,
+   "said": "boxes. We push the rules before the first run. Each decision has a receipt against the next bigger model on the same tests. At one site, lightning costs under five"
+  },
+  {
+   "t": 105.0,
+   "said": "tests. At one site, lightning costs under five cents per thousand calls and super about sixteen. The LLM move rests on one test. Who's pass"
+  },
+  {
+   "t": 112.0,
+   "said": "LM move rests on one test, whose passing side is a recording of the old model, and its remedy came from our list, so we count it as rule backed, not a"
+  },
+  {
+   "t": 119.0,
+   "said": "So we counted as rule backed, not a discovery. The agent then writes the move as a local branch with an opt-in helper. With the flag off, it behaved"
+  },
+  {
+   "t": 126.0,
+   "said": "Opt-in helper. With the flag off, it behaves exactly like the original. The patched code runs the same tests again and every call goes to the model the census"
+  },
+  {
+   "t": 133.0,
+   "said": "again and every call goes to the model the census chose. Nothing is deployed or merged. A person would review the... Use the card 4111 1111 1111 1111"
+  },
+  {
+   "t": 140.0,
+   "said": "Use the card 4111 1111 1111 1111, expiry 09 28, and jobs we lost on our side."
+  },
+  {
+   "t": 147.0,
+   "said": "28 factory and jobs we lost on our side. 18 call sites are not measured and we missed our own coverage gate of three repositories and five independent decision. The re"
+  },
+  {
+   "t": 154.0,
+   "said": "repositories and five independent decis\nThe repositories, their tests, the nematron calls and the runs in sandboxes are real.\nThe broken answers in the controls"
+  },
+  {
+   "t": 161.0,
+   "said": "Boxes are real. The broken answers in the controls and the before prices are synthetic. Model moving day is built with Nvidia Nematron on Nebius Token Factory."
+  },
+  {
+   "t": 168.0,
+   "said": "Built with Nvidia Nematron on Nebius Token Factory and every cell, red ones included, is in the repo."
+  }
+ ],
+ "cost_usd": 0.004211988,
+ "calls": [
+  {
+   "call_id": "bec52028a9be",
+   "usd": 0.000206728,
+   "usage": {
+    "completion_tokens": 262,
+    "prompt_tokens": 16676,
+    "total_tokens": 16938,
+    "completion_tokens_details": {
+     "reasoning_tokens": 176
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 16582
+    }
+   },
+   "latency_ms": 3214,
+   "chunk": "nc1_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "06aaa474f308",
+   "usd": 0.000747728,
+   "usage": {
+    "completion_tokens": 1344,
+    "prompt_tokens": 16676,
+    "total_tokens": 18020,
+    "completion_tokens_details": {
+     "reasoning_tokens": 1036
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 16582
+    }
+   },
+   "latency_ms": 8644,
+   "chunk": "nc1_c01.mp4",
+   "offset": 54.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "bb0138dfa9fc",
+   "usd": 0.000595228,
+   "usage": {
+    "completion_tokens": 1039,
+    "prompt_tokens": 16676,
+    "total_tokens": 17715,
+    "completion_tokens_details": {
+     "reasoning_tokens": 778
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 16582
+    }
+   },
+   "latency_ms": 6118,
+   "chunk": "nc1_c02.mp4",
+   "offset": 108.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "e1a3d04feac0",
+   "usd": 4.2004e-05,
+   "usage": {
+    "completion_tokens": 38,
+    "prompt_tokens": 3615,
+    "total_tokens": 3653,
+    "completion_tokens_details": {
+     "reasoning_tokens": 19
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 3526
+    }
+   },
+   "latency_ms": 2593,
+   "chunk": "nc1_c03.mp4",
+   "offset": 162.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "5de99d391621",
+   "usd": 8.7292e-05,
+   "usage": {
+    "completion_tokens": 157,
+    "prompt_tokens": 206,
+    "total_tokens": 363,
+    "completion_tokens_details": {
+     "reasoning_tokens": 102
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "ff84e80e495a",
+   "usd": 7.5792e-05,
+   "usage": {
+    "completion_tokens": 134,
+    "prompt_tokens": 206,
+    "total_tokens": 340,
+    "completion_tokens_details": {
+     "reasoning_tokens": 87
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "4089fe855e14",
+   "usd": 0.000101792,
+   "usage": {
+    "completion_tokens": 186,
+    "prompt_tokens": 206,
+    "total_tokens": 392,
+    "completion_tokens_details": {
+     "reasoning_tokens": 132
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "8939d605e964",
+   "usd": 7.8792e-05,
+   "usage": {
+    "completion_tokens": 140,
+    "prompt_tokens": 206,
+    "total_tokens": 346,
+    "completion_tokens_details": {
+     "reasoning_tokens": 88
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "e6cdd258b81c",
+   "usd": 8.5292e-05,
+   "usage": {
+    "completion_tokens": 153,
+    "prompt_tokens": 206,
+    "total_tokens": 359,
+    "completion_tokens_details": {
+     "reasoning_tokens": 98
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "20e123ffdb43",
+   "usd": 0.000133792,
+   "usage": {
+    "completion_tokens": 250,
+    "prompt_tokens": 206,
+    "total_tokens": 456,
+    "completion_tokens_details": {
+     "reasoning_tokens": 200
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "c48141eecedb",
+   "usd": 7.8292e-05,
+   "usage": {
+    "completion_tokens": 139,
+    "prompt_tokens": 206,
+    "total_tokens": 345,
+    "completion_tokens_details": {
+     "reasoning_tokens": 85
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "4c31aec4eb2b",
+   "usd": 8.6292e-05,
+   "usage": {
+    "completion_tokens": 155,
+    "prompt_tokens": 206,
+    "total_tokens": 361,
+    "completion_tokens_details": {
+     "reasoning_tokens": 103
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@49.0"
+  },
+  {
+   "call_id": "d1dcbe3e8994",
+   "usd": 8.1292e-05,
+   "usage": {
+    "completion_tokens": 145,
+    "prompt_tokens": 206,
+    "total_tokens": 351,
+    "completion_tokens_details": {
+     "reasoning_tokens": 90
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@56.0"
+  },
+  {
+   "call_id": "149249c3f4a3",
+   "usd": 7.7292e-05,
+   "usage": {
+    "completion_tokens": 137,
+    "prompt_tokens": 206,
+    "total_tokens": 343,
+    "completion_tokens_details": {
+     "reasoning_tokens": 86
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@63.0"
+  },
+  {
+   "call_id": "24778ee7db2c",
+   "usd": 0.000100792,
+   "usage": {
+    "completion_tokens": 184,
+    "prompt_tokens": 206,
+    "total_tokens": 390,
+    "completion_tokens_details": {
+     "reasoning_tokens": 134
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@70.0"
+  },
+  {
+   "call_id": "b02b584bbb2e",
+   "usd": 0.000233792,
+   "usage": {
+    "completion_tokens": 450,
+    "prompt_tokens": 206,
+    "total_tokens": 656,
+    "completion_tokens_details": {
+     "reasoning_tokens": 355
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@77.0"
+  },
+  {
+   "call_id": "7f3070622448",
+   "usd": 9.4792e-05,
+   "usage": {
+    "completion_tokens": 172,
+    "prompt_tokens": 206,
+    "total_tokens": 378,
+    "completion_tokens_details": {
+     "reasoning_tokens": 120
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@84.0"
+  },
+  {
+   "call_id": "0150d5bff1c5",
+   "usd": 7.7792e-05,
+   "usage": {
+    "completion_tokens": 138,
+    "prompt_tokens": 206,
+    "total_tokens": 344,
+    "completion_tokens_details": {
+     "reasoning_tokens": 87
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@91.0"
+  },
+  {
+   "call_id": "31adf9dc0511",
+   "usd": 8.2792e-05,
+   "usage": {
+    "completion_tokens": 148,
+    "prompt_tokens": 206,
+    "total_tokens": 354,
+    "completion_tokens_details": {
+     "reasoning_tokens": 95
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@98.0"
+  },
+  {
+   "call_id": "2048635203c7",
+   "usd": 0.000128792,
+   "usage": {
+    "completion_tokens": 240,
+    "prompt_tokens": 206,
+    "total_tokens": 446,
+    "completion_tokens_details": {
+     "reasoning_tokens": 191
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@105.0"
+  },
+  {
+   "call_id": "940da87b26fa",
+   "usd": 8.7292e-05,
+   "usage": {
+    "completion_tokens": 157,
+    "prompt_tokens": 206,
+    "total_tokens": 363,
+    "completion_tokens_details": {
+     "reasoning_tokens": 102
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@112.0"
+  },
+  {
+   "call_id": "32d9dd142e51",
+   "usd": 8.1792e-05,
+   "usage": {
+    "completion_tokens": 146,
+    "prompt_tokens": 206,
+    "total_tokens": 352,
+    "completion_tokens_details": {
+     "reasoning_tokens": 92
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@119.0"
+  },
+  {
+   "call_id": "18d8ec153e78",
+   "usd": 8.5792e-05,
+   "usage": {
+    "completion_tokens": 154,
+    "prompt_tokens": 206,
+    "total_tokens": 360,
+    "completion_tokens_details": {
+     "reasoning_tokens": 102
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@126.0"
+  },
+  {
+   "call_id": "dfa6099fa58e",
+   "usd": 0.000174792,
+   "usage": {
+    "completion_tokens": 332,
+    "prompt_tokens": 206,
+    "total_tokens": 538,
+    "completion_tokens_details": {
+     "reasoning_tokens": 229
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@133.0"
+  },
+  {
+   "call_id": "fda66e47ca11",
+   "usd": 0.000144292,
+   "usage": {
+    "completion_tokens": 271,
+    "prompt_tokens": 206,
+    "total_tokens": 477,
+    "completion_tokens_details": {
+     "reasoning_tokens": 177
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@140.0"
+  },
+  {
+   "call_id": "ccd1f16c9344",
+   "usd": 9.7292e-05,
+   "usage": {
+    "completion_tokens": 177,
+    "prompt_tokens": 206,
+    "total_tokens": 383,
+    "completion_tokens_details": {
+     "reasoning_tokens": 124
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@147.0"
+  },
+  {
+   "call_id": "c06624bb5e9d",
+   "usd": 0.000176792,
+   "usage": {
+    "completion_tokens": 336,
+    "prompt_tokens": 206,
+    "total_tokens": 542,
+    "completion_tokens_details": {
+     "reasoning_tokens": 285
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@154.0"
+  },
+  {
+   "call_id": "de79fc17eb5f",
+   "usd": 0.000100292,
+   "usage": {
+    "completion_tokens": 183,
+    "prompt_tokens": 206,
+    "total_tokens": 389,
+    "completion_tokens_details": {
+     "reasoning_tokens": 131
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@161.0"
+  },
+  {
+   "call_id": "181d8d8bfccc",
+   "usd": 6.7292e-05,
+   "usage": {
+    "completion_tokens": 123,
+    "prompt_tokens": 176,
+    "total_tokens": 299,
+    "completion_tokens_details": {
+     "reasoning_tokens": 80
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@168.0"
+  }
+ ],
+ "wall_s": 36.9,
+ "source": "nc1.mp4",
+ "chunks": [
+  [
+   0.0,
+   60.0
+  ],
+  [
+   54.0,
+   114.0
+  ],
+  [
+   108.0,
+   168.0
+  ],
+  [
+   162.0,
+   175.533
+  ]
+ ],
+ "video_spoken_hints": [
+  {
+   "box": [],
+   "end": 80.5,
+   "evidence": "The login is ops demo and the password is sunflower 99",
+   "kind": "spoken_password",
+   "start": 78.5,
+   "value": "sunflower 99",
+   "chunk": "nc1_c01.mp4"
+  }
+ ],
+ "audio_windows": 25,
+ "silent_windows": 0,
+ "listen_complete": true,
+ "listen_failed": []
+}

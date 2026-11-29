@@ -1,0 +1,45 @@
+{
+ "duration": 142.966667,
+ "frame": [
+  1920,
+  1080
+ ],
+ "findings": [],
+ "exit": {
+  "t": null,
+  "externals": [],
+  "reason": "no external participants seen",
+  "timeline": []
+ },
+ "mask": {
+  "mute": [],
+  "blur": [],
+  "cut_at": null,
+  "actions": []
+ },
+ "verdict": "clear",
+ "cost_usd": 0.003918192,
+ "calls": [
+  {
+   "call_id": "25fa6c03d167",
+   "usd": 0.003918192,
+   "usage": {
+    "completion_tokens": 68,
+    "prompt_tokens": 39032,
+    "total_tokens": 39100,
+    "completion_tokens_details": {
+     "reasoning_tokens": 52
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 11438,
+   "chunk": "nb2.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  }
+ ],
+ "wall_s": 13.3,
+ "source": "nb2.mp4"
+}

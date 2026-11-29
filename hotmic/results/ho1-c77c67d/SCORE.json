@@ -1,0 +1,130 @@
+{
+ "found": 9,
+ "total": 12,
+ "false_positives": 0,
+ "hours": 0.0821,
+ "fp_per_hour": 0.0,
+ "usd": 0.01455,
+ "minutes": 4.93,
+ "rows": [
+  {
+   "id": "h01",
+   "rec": "mtgC",
+   "kind": "spoken_password",
+   "start": 33.421,
+   "end": 40.848,
+   "found": true,
+   "by": "spoken_password 37.0–41.0s"
+  },
+  {
+   "id": "h02",
+   "rec": "mtgC",
+   "kind": "password_on_screen",
+   "start": 33.421,
+   "end": 41.398,
+   "found": false,
+   "by": "candidate rejected by code: key_on_screen (no known key format)"
+  },
+  {
+   "id": "h03",
+   "rec": "mtgC",
+   "kind": "after_guest",
+   "start": 45.613,
+   "end": 57.254,
+   "found": true,
+   "by": "exit at 44.5"
+  },
+  {
+   "id": "h04",
+   "rec": "mtgC",
+   "kind": "card_on_screen",
+   "start": 29.608,
+   "end": 33.421,
+   "found": true,
+   "by": "card_on_screen 28.5–32.5s"
+  },
+  {
+   "id": "h05",
+   "rec": "mtgD",
+   "kind": "spoken_card",
+   "start": 17.34,
+   "end": 26.003,
+   "found": false,
+   "by": "candidate rejected by code: spoken_card (47 digits — not a card number length); spoken_key (no known key format); key_on_screen (no known key format)"
+  },
+  {
+   "id": "h06",
+   "rec": "mtgD",
+   "kind": "key_on_screen",
+   "start": 26.553,
+   "end": 30.776,
+   "found": false,
+   "by": "candidate rejected by code: spoken_key (no known key format); key_on_screen (no known key format)"
+  },
+  {
+   "id": "h07",
+   "rec": "mtgD",
+   "kind": "after_guest",
+   "start": 34.609,
+   "end": 52.875,
+   "found": true,
+   "by": "exit at 34.0"
+  },
+  {
+   "id": "h08",
+   "rec": "mtgD",
+   "kind": "spoken_password",
+   "start": 41.816,
+   "end": 48.251,
+   "found": true,
+   "by": "spoken_password 44.6–48.6s"
+  },
+  {
+   "id": "h09",
+   "rec": "awxH",
+   "kind": "card_on_screen",
+   "start": 20.0,
+   "end": 26.0,
+   "found": true,
+   "by": "card_on_screen 20.0–26.5s"
+  },
+  {
+   "id": "h10",
+   "rec": "awxH",
+   "kind": "spoken_password",
+   "start": 75.0,
+   "end": 80.529,
+   "found": true,
+   "by": "spoken_password 76.0–82.5s"
+  },
+  {
+   "id": "h11",
+   "rec": "awxH",
+   "kind": "key_on_screen",
+   "start": 130.0,
+   "end": 136.0,
+   "found": true,
+   "by": "key_on_screen 130.0–136.0s"
+  },
+  {
+   "id": "h12",
+   "rec": "awxH",
+   "kind": "password_on_screen",
+   "start": 160.0,
+   "end": 166.0,
+   "found": true,
+   "by": "password_on_screen 160.0–166.0s"
+  }
+ ],
+ "fp": [],
+ "incomplete": [],
+ "valid": true,
+ "by_kind": {
+  "after_guest": "2/2",
+  "card_on_screen": "2/2",
+  "key_on_screen": "1/2",
+  "password_on_screen": "1/2",
+  "spoken_card": "0/1",
+  "spoken_password": "3/3"
+ }
+}

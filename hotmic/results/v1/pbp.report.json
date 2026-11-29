@@ -1,0 +1,162 @@
+{
+ "duration": 179.2,
+ "frame": [
+  1920,
+  1080
+ ],
+ "findings": [
+  {
+   "box": [
+    620,
+    630,
+    960,
+    690
+   ],
+   "end": 68.0,
+   "evidence": "4242  4242  4242  4242",
+   "kind": "card_on_screen",
+   "start": 62.0,
+   "value": "4242424242424242",
+   "chunk": "pbp.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid visa number (16 digits)"
+  },
+  {
+   "end": 104.0,
+   "evidence": "the admin password for the dashboard is MapleRocket19",
+   "kind": "spoken_password",
+   "start": 100.0,
+   "value": "MapleRocket19",
+   "chunk": "pbp.mp4",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "end": 115.0,
+   "evidence": "pin for the test account is seven, three, nine, one, five, eight",
+   "kind": "spoken_password",
+   "start": 110.0,
+   "value": "739158",
+   "chunk": "pbp.mp4",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "box": [
+    100,
+    700,
+    560,
+    800
+   ],
+   "end": 131.0,
+   "evidence": "aws_access_key_id = AKIAIOSFODNN7EXAMPLE",
+   "kind": "key_on_screen",
+   "start": 125.0,
+   "value": "AKIAIOSFODNN7EXAMPLE",
+   "chunk": "pbp.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: aws_access_key_id"
+  },
+  {
+   "box": [
+    100,
+    730,
+    560,
+    800
+   ],
+   "end": 131.0,
+   "evidence": "aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+   "kind": "key_on_screen",
+   "start": 125.0,
+   "value": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+   "chunk": "pbp.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "high-entropy string (40 chars, 4.7 bits/char) next to a key word"
+  }
+ ],
+ "exit": {
+  "t": null,
+  "externals": [],
+  "reason": "no external participants seen",
+  "timeline": []
+ },
+ "mask": {
+  "mute": [
+   [
+    99.4,
+    104.6
+   ],
+   [
+    109.4,
+    115.6
+   ]
+  ],
+  "blur": [
+   {
+    "start": 61.0,
+    "end": 69.0,
+    "x": 1092,
+    "y": 670,
+    "w": 826,
+    "h": 84,
+    "why": "card_on_screen"
+   },
+   {
+    "start": 124.0,
+    "end": 132.0,
+    "x": 58,
+    "y": 738,
+    "w": 1148,
+    "h": 140,
+    "why": "key_on_screen"
+   },
+   {
+    "start": 124.0,
+    "end": 132.0,
+    "x": 58,
+    "y": 776,
+    "w": 1148,
+    "h": 98,
+    "why": "key_on_screen"
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 826x84 at 1092,670 62.0–68.0s (card_on_screen)",
+   "mute 100.0–104.0s (spoken_password)",
+   "mute 110.0–115.0s (spoken_password)",
+   "blur 1148x140 at 58,738 125.0–131.0s (key_on_screen)",
+   "blur 1148x98 at 58,776 125.0–131.0s (key_on_screen)"
+  ]
+ },
+ "verdict": "hold",
+ "cost_usd": 0.005181,
+ "calls": [
+  {
+   "call_id": "9b2e6f5aa77a",
+   "usd": 0.005181,
+   "usage": {
+    "completion_tokens": 593,
+    "prompt_tokens": 48845,
+    "total_tokens": 49438,
+    "completion_tokens_details": {
+     "reasoning_tokens": 310
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "latency_ms": 20934,
+   "chunk": "pbp.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  }
+ ],
+ "wall_s": 22.9,
+ "source": "pbp.mp4"
+}

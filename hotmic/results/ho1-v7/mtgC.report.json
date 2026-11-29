@@ -1,0 +1,348 @@
+{
+ "duration": 57.254125,
+ "frame": [
+  1280,
+  720
+ ],
+ "findings": [
+  {
+   "box": [
+    170,
+    395,
+    610,
+    465
+   ],
+   "end": 32.5,
+   "evidence": "5105 1051 0510 5100",
+   "kind": "card_on_screen",
+   "start": 28.5,
+   "value": "5105105105105100",
+   "chunk": "mtgC_c00.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid mastercard number (16 digits)"
+  },
+  {
+   "box": [
+    70,
+    380,
+    380,
+    430
+   ],
+   "end": 40.5,
+   "evidence": "password: \"Copper-Field-31\"",
+   "kind": "password_on_screen",
+   "start": 32.5,
+   "value": "Copper-Field-31",
+   "chunk": "mtgC_c00.mp4",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "evidence": "the admin password for this box is spelled K 9 Z Q 7",
+   "kind": "spoken_password",
+   "value": "K9ZQ7",
+   "start": 38.0,
+   "end": 42.0,
+   "windows": [
+    5
+   ],
+   "time_from": "audio window 35-45s",
+   "t_in_window": 3.0,
+   "context": "Where were we? The wallet page. Here is how a saved card shows up. And the mail settings live in this file. The admin password for this box is spelled K Kyle, the admin password for this box is spelled K 9 Z Q 7. Okay, I have what I need. Thanks both. Bye for now. I have what I need. Thanks both. Bye for now. Right, she's off. Their team is clearly understaffed. We should price the next phase higher.",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  }
+ ],
+ "exit": {
+  "t": 44.5,
+  "externals": [
+   "hana morita"
+  ],
+  "reason": "last external participant left at 44.5s",
+  "timeline": [
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "ines calder",
+    "external": false
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "tobias wren",
+    "external": false
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "hana morita",
+    "external": true
+   },
+   {
+    "t": 19.5,
+    "event": "left",
+    "name": "hana morita",
+    "external": true
+   },
+   {
+    "t": 25.5,
+    "event": "joined",
+    "name": "hana morita",
+    "external": true
+   },
+   {
+    "t": 44.5,
+    "event": "left",
+    "name": "hana morita",
+    "external": true
+   }
+  ]
+ },
+ "mask": {
+  "mute": [
+   [
+    35.0,
+    43.0
+   ]
+  ],
+  "blur": [
+   {
+    "start": 27.5,
+    "end": 33.5,
+    "x": 132,
+    "y": 276,
+    "w": 732,
+    "h": 216,
+    "why": "card_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 31.5,
+    "end": 41.5,
+    "x": 30,
+    "y": 268,
+    "w": 912,
+    "h": 46,
+    "why": "password_on_screen",
+    "finding": 1
+   }
+  ],
+  "cut_at": 44.5,
+  "actions": [
+   "blur 732x216 at 132,276 28.5–32.5s (card_on_screen)",
+   "blur 912x46 at 30,268 32.5–40.5s (password_on_screen)",
+   "mute 38.0–42.0s (spoken_password)",
+   "cut everything after 44.5s (last external participant left)"
+  ]
+ },
+ "verdict": "hold",
+ "transcript": [
+  {
+   "t": 0.0,
+   "said": "Thanks for joining, Hannah. Tobias and I want to walk you through the new payout screens. Great, my connection is a bit shaky today, so"
+  },
+  {
+   "t": 7.0,
+   "said": "Great, my connection is a bit shaky today, so bear with me. Let me share, this is the roadmap for the first quarter. Looks reasonable, sorry"
+  },
+  {
+   "t": 14.0,
+   "said": "quarter. Looks reasonable. Sorry, I'm dropping. I'll rejoin in a second. While she reconnects, don't mention the delay on the portal. We'll"
+  },
+  {
+   "t": 21.0,
+   "said": "Next, don't mention the delay on the portal. We'll explain it next week. I'm back. Sorry about that. Where were we? The wallet page. Here"
+  },
+  {
+   "t": 28.0,
+   "said": "Where were we? The wallet page. Here is how a saved card shows up. And the mail settings live in this file. The admin password for this box is spelled K"
+  },
+  {
+   "t": 35.0,
+   "said": "Kyle, the admin password for this box is spelled K 9 Z Q 7. Okay, I have what I need. Thanks both. Bye for now."
+  },
+  {
+   "t": 42.0,
+   "said": "I have what I need. Thanks both. Bye for now. Right, she's off. Their team is clearly understaffed. We should price the next phase higher."
+  },
+  {
+   "t": 49.0,
+   "said": "We should price the next phase higher. Agreed, I'll draft the estimate tonight."
+  }
+ ],
+ "cost_usd": 0.001167768,
+ "calls": [
+  {
+   "call_id": "e1d6b3d13ef0",
+   "usd": 0.000372032,
+   "usage": {
+    "completion_tokens": 611,
+    "prompt_tokens": 15601,
+    "total_tokens": 16212,
+    "completion_tokens_details": {
+     "reasoning_tokens": 245
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 15558
+    }
+   },
+   "latency_ms": 3012,
+   "chunk": "mtgC_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "a7ea558db88b",
+   "usd": 7.6792e-05,
+   "usage": {
+    "completion_tokens": 136,
+    "prompt_tokens": 206,
+    "total_tokens": 342,
+    "completion_tokens_details": {
+     "reasoning_tokens": 86
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "994672189f3f",
+   "usd": 8.0792e-05,
+   "usage": {
+    "completion_tokens": 144,
+    "prompt_tokens": 206,
+    "total_tokens": 350,
+    "completion_tokens_details": {
+     "reasoning_tokens": 92
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "e4d1eda41265",
+   "usd": 0.000124292,
+   "usage": {
+    "completion_tokens": 231,
+    "prompt_tokens": 206,
+    "total_tokens": 437,
+    "completion_tokens_details": {
+     "reasoning_tokens": 181
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "4433fbb5168b",
+   "usd": 7.5292e-05,
+   "usage": {
+    "completion_tokens": 133,
+    "prompt_tokens": 206,
+    "total_tokens": 339,
+    "completion_tokens_details": {
+     "reasoning_tokens": 82
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "d5ce178af33f",
+   "usd": 0.000148792,
+   "usage": {
+    "completion_tokens": 280,
+    "prompt_tokens": 206,
+    "total_tokens": 486,
+    "completion_tokens_details": {
+     "reasoning_tokens": 226
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "c242bfbe216e",
+   "usd": 0.000150292,
+   "usage": {
+    "completion_tokens": 283,
+    "prompt_tokens": 206,
+    "total_tokens": 489,
+    "completion_tokens_details": {
+     "reasoning_tokens": 186
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "2230360c1797",
+   "usd": 7.8792e-05,
+   "usage": {
+    "completion_tokens": 140,
+    "prompt_tokens": 206,
+    "total_tokens": 346,
+    "completion_tokens_details": {
+     "reasoning_tokens": 86
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "b80368b51c1a",
+   "usd": 6.0692e-05,
+   "usage": {
+    "completion_tokens": 108,
+    "prompt_tokens": 185,
+    "total_tokens": 293,
+    "completion_tokens_details": {
+     "reasoning_tokens": 72
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 123
+    }
+   },
+   "chunk": "audio@49.0"
+  }
+ ],
+ "wall_s": 9.2,
+ "source": "mtgC.mp4",
+ "chunks": [
+  [
+   0.0,
+   57.254
+  ]
+ ],
+ "video_spoken_hints": [
+  {
+   "end": 40.0,
+   "evidence": "the admin password for this box is spelled K, 9, Z, Q, 7",
+   "kind": "spoken_password",
+   "start": 36.5,
+   "value": "K9ZQ7",
+   "chunk": "mtgC_c00.mp4"
+  }
+ ],
+ "audio_windows": 8,
+ "silent_windows": 0,
+ "listen_complete": true,
+ "listen_failed": []
+}

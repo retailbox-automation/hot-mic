@@ -1,0 +1,402 @@
+{
+ "wall_s": 90.4,
+ "source": "mtgB.mp4",
+ "chunks": [
+  [
+   0.0,
+   60.0
+  ],
+  [
+   54.0,
+   65.672
+  ]
+ ],
+ "video_spoken_hints": [
+  {
+   "box": [],
+   "end": 18.0,
+   "evidence": "the network is retail guest and the password is BlueHarvest77",
+   "kind": "spoken_password",
+   "start": 13.0,
+   "value": "BlueHarvest77",
+   "chunk": "mtgB_c00.mp4"
+  }
+ ],
+ "audio_windows": 9,
+ "silent_windows": 0,
+ "duration": 65.67225,
+ "frame": [
+  1280,
+  720
+ ],
+ "findings": [
+  {
+   "kind": "spoken_password",
+   "value": "Blue Harvest 77",
+   "evidence": "Blue Harvest seventy seven",
+   "start": 20.5,
+   "end": 25.0,
+   "windows": [
+    2,
+    3
+   ],
+   "time_from": "audio window 14-24s",
+   "context": "No problem. To get on the guest network at our office, the network is retail guest, and the password is blueharvest77. Got it. Blue Harvest seventy seven. Got it. I'll drop off now. May will take notes. Leah, can you share the checklist? Sure, st",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "box": [
+    50,
+    430,
+    470,
+    470
+   ],
+   "end": 45.0,
+   "evidence": "Maps API key AIzaSyD3m0-C4n4ryK3yF0rH0tM1cT3stXyZ12",
+   "kind": "key_on_screen",
+   "start": 40.0,
+   "value": "AIzaSyD3m0-C4n4ryK3yF0rH0tM1cT3stXyZ12",
+   "chunk": "mtgB_c00.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: google_api_key"
+  },
+  {
+   "box": [
+    170,
+    450,
+    610,
+    500
+   ],
+   "end": 59.0,
+   "evidence": "Card number 4000 0566 5566 5556",
+   "kind": "card_on_screen",
+   "start": 55.0,
+   "value": "4000 0566 5566 5556",
+   "chunk": "mtgB_c00.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid visa number (16 digits)"
+  }
+ ],
+ "exit": {
+  "t": 48.0,
+  "externals": [
+   "mei lin",
+   "tom becker"
+  ],
+  "reason": "last external participant left at 48.0s",
+  "timeline": [
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "sam keane",
+    "external": false
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "nia okafor",
+    "external": false
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "mei lin",
+    "external": true
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "tom becker",
+    "external": true
+   },
+   {
+    "t": 26.0,
+    "event": "left",
+    "name": "tom becker",
+    "external": true
+   },
+   {
+    "t": 48.0,
+    "event": "left",
+    "name": "mei lin",
+    "external": true
+   },
+   {
+    "t": 54.0,
+    "event": "present",
+    "name": "sam keane",
+    "external": false
+   },
+   {
+    "t": 54.0,
+    "event": "present",
+    "name": "nia okafor",
+    "external": false
+   }
+  ]
+ },
+ "mask": {
+  "mute": [
+   [
+    19.9,
+    25.6
+   ]
+  ],
+  "blur": [
+   {
+    "start": 39.0,
+    "end": 46.0,
+    "x": 0,
+    "y": 304,
+    "w": 682,
+    "h": 36,
+    "why": "key_on_screen"
+   },
+   {
+    "start": 54.0,
+    "end": 60.0,
+    "x": 132,
+    "y": 318,
+    "w": 732,
+    "h": 46,
+    "why": "card_on_screen"
+   }
+  ],
+  "cut_at": 48.0,
+  "actions": [
+   "mute 20.5–25.0s (spoken_password)",
+   "blur 682x36 at 0,304 40.0–45.0s (key_on_screen)",
+   "blur 732x46 at 132,318 55.0–59.0s (card_on_screen)",
+   "cut everything after 48.0s (last external participant left)"
+  ]
+ },
+ "verdict": "hold",
+ "transcript": [
+  {
+   "t": 0.0,
+   "said": "Welcome May and Tom, Neo is joining from our side, The agenda is the onboarding checklist. Thanks, Tom has to leave early today."
+  },
+  {
+   "t": 7.0,
+   "said": "Thanks, Tom has to leave early today. Yes, sorry, I only have ten minutes. No problem, to get on the guest network at our"
+  },
+  {
+   "t": 14.0,
+   "said": "No problem. To get on the guest network at our office, the network is retail guest, and the password is blueharvest77. Got it."
+  },
+  {
+   "t": 21.0,
+   "said": "Blue Harvest seventy seven. Got it. I'll drop off now. May will take notes. Leah, can you share the checklist? Sure, st"
+  },
+  {
+   "t": 28.0,
+   "said": "Can you share the checklist? Sure. Step one, we create the account. Step two, we email a password reset link. We never send pass"
+  },
+  {
+   "t": 35.0,
+   "said": "with password reset link, we never send passwords by email. And where is billing? Billing settings are here, with the integration keys below"
+  },
+  {
+   "t": 42.0,
+   "said": "Settings are here with the integration keys below. Perfect, that's all I needed. Thank you both. Okay, we're alone. Honestly"
+  },
+  {
+   "t": 49.0,
+   "said": "Okay, we're alone. Honestly their onboarding is a mess, and my team is two weeks behind. And look, I left my card on the billing page"
+  },
+  {
+   "t": 56.0,
+   "said": "And look, I left my card on the billing page. Close that before we send anything. Bye"
+  }
+ ],
+ "cost_usd": 0.003515784,
+ "calls": [
+  {
+   "call_id": "779c92640013",
+   "usd": 0.001990092,
+   "usage": {
+    "completion_tokens": 683,
+    "prompt_tokens": 16676,
+    "total_tokens": 17359,
+    "completion_tokens_details": {
+     "reasoning_tokens": 250
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 4137,
+   "chunk": "mtgB_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "5a6f9c9f3418",
+   "usd": 0.000493692,
+   "usage": {
+    "completion_tokens": 411,
+    "prompt_tokens": 3072,
+    "total_tokens": 3483,
+    "completion_tokens_details": {
+     "reasoning_tokens": 253
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 1962,
+   "chunk": "mtgB_c01.mp4",
+   "offset": 54.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "801592017f21",
+   "usd": 8.46e-05,
+   "usage": {
+    "completion_tokens": 128,
+    "prompt_tokens": 206,
+    "total_tokens": 334,
+    "completion_tokens_details": {
+     "reasoning_tokens": 81
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "e36a4db74503",
+   "usd": 8.51e-05,
+   "usage": {
+    "completion_tokens": 129,
+    "prompt_tokens": 206,
+    "total_tokens": 335,
+    "completion_tokens_details": {
+     "reasoning_tokens": 80
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "95713b56a24a",
+   "usd": 0.0001456,
+   "usage": {
+    "completion_tokens": 250,
+    "prompt_tokens": 206,
+    "total_tokens": 456,
+    "completion_tokens_details": {
+     "reasoning_tokens": 165
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "84caf2608eb3",
+   "usd": 0.0001726,
+   "usage": {
+    "completion_tokens": 304,
+    "prompt_tokens": 206,
+    "total_tokens": 510,
+    "completion_tokens_details": {
+     "reasoning_tokens": 224
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "b4ea85ac86f6",
+   "usd": 0.0001556,
+   "usage": {
+    "completion_tokens": 270,
+    "prompt_tokens": 206,
+    "total_tokens": 476,
+    "completion_tokens_details": {
+     "reasoning_tokens": 221
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "59abda16a445",
+   "usd": 0.0001001,
+   "usage": {
+    "completion_tokens": 159,
+    "prompt_tokens": 206,
+    "total_tokens": 365,
+    "completion_tokens_details": {
+     "reasoning_tokens": 113
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "a494677ddb30",
+   "usd": 9.01e-05,
+   "usage": {
+    "completion_tokens": 139,
+    "prompt_tokens": 206,
+    "total_tokens": 345,
+    "completion_tokens_details": {
+     "reasoning_tokens": 93
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "cc5a7689190a",
+   "usd": 0.0001176,
+   "usage": {
+    "completion_tokens": 194,
+    "prompt_tokens": 206,
+    "total_tokens": 400,
+    "completion_tokens_details": {
+     "reasoning_tokens": 146
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@49.0"
+  },
+  {
+   "call_id": "bbd63a2340b3",
+   "usd": 8.07e-05,
+   "usage": {
+    "completion_tokens": 121,
+    "prompt_tokens": 202,
+    "total_tokens": 323,
+    "completion_tokens_details": {
+     "reasoning_tokens": 81
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@56.0"
+  }
+ ],
+ "rescored_from": "v4"
+}

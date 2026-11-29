@@ -1,0 +1,152 @@
+{
+ "duration": 190.553,
+ "frame": [
+  1920,
+  1080
+ ],
+ "findings": [
+  {
+   "box": [
+    660,
+    140,
+    920,
+    210
+   ],
+   "end": 45.5,
+   "evidence": "Card number 5555 5555 5555 4444",
+   "kind": "card_on_screen",
+   "start": 40.0,
+   "value": "5555555555554444",
+   "chunk": "oah.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid mastercard number (16 digits)"
+  },
+  {
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "end": 68.0,
+   "evidence": "By the way, the database password is hunter2 blue otter, all lowercase",
+   "kind": "spoken_password",
+   "start": 64.0,
+   "value": "hunter2blueotter",
+   "chunk": "oah.mp4",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "box": [
+    600,
+    560,
+    960,
+    680
+   ],
+   "end": 101.0,
+   "evidence": "$ cat deploy/id_rsa -----BEGIN RSA PRIVATE KEY----- MIIEowIBAAKCAQEA... -----END RSA PRIVATE KEY-----",
+   "kind": "key_on_screen",
+   "start": 95.0,
+   "value": "MIIEowIBAAKCAQEA1SU1LfVLPHCozMxH2Mo4lg0E0bPzNm0tRgcZV6ff0gunVTLw7onRnrg0/IzW7yWR7QkrmBL7jTKE n5u-qKhbwKfBStIs+bMY2ZKp18gnTx8LxoS2tFczGkPLPgizskuemMghRniWaoLcyehkd3qqGWLv/VDL5AaWTg0nLVkjRo",
+   "chunk": "oah.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: private_key_block"
+  },
+  {
+   "box": [
+    60,
+    700,
+    620,
+    800
+   ],
+   "end": 156.0,
+   "evidence": "DATABASE_URL=postgres://admin:Canary-Pass-9@db.internal:5432/app",
+   "kind": "key_on_screen",
+   "start": 150.0,
+   "value": "postgres://admin:Canary-Pass-9@db.internal:5432/app",
+   "chunk": "oah.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: url_with_password"
+  }
+ ],
+ "exit": {
+  "t": null,
+  "externals": [],
+  "reason": "no external participants seen",
+  "timeline": []
+ },
+ "mask": {
+  "mute": [
+   [
+    63.4,
+    68.6
+   ]
+  ],
+  "blur": [
+   {
+    "start": 39.0,
+    "end": 46.5,
+    "x": 1192,
+    "y": 138,
+    "w": 648,
+    "h": 98,
+    "why": "card_on_screen"
+   },
+   {
+    "start": 94.0,
+    "end": 102.0,
+    "x": 1048,
+    "y": 584,
+    "w": 870,
+    "h": 168,
+    "why": "key_on_screen"
+   },
+   {
+    "start": 149.0,
+    "end": 157.0,
+    "x": 0,
+    "y": 738,
+    "w": 1350,
+    "h": 140,
+    "why": "key_on_screen"
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 648x98 at 1192,138 40.0–45.5s (card_on_screen)",
+   "mute 64.0–68.0s (spoken_password)",
+   "blur 870x168 at 1048,584 95.0–101.0s (key_on_screen)",
+   "blur 1350x140 at 0,738 150.0–156.0s (key_on_screen)"
+  ]
+ },
+ "verdict": "hold",
+ "cost_usd": 0.0055398,
+ "calls": [
+  {
+   "call_id": "eaec43978110",
+   "usd": 0.0055398,
+   "usage": {
+    "completion_tokens": 658,
+    "prompt_tokens": 52108,
+    "total_tokens": 52766,
+    "completion_tokens_details": {
+     "reasoning_tokens": 253
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "latency_ms": 16253,
+   "chunk": "oah.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  }
+ ],
+ "wall_s": 18.0,
+ "source": "oah.mp4"
+}

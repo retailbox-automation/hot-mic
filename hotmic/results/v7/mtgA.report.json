@@ -1,0 +1,476 @@
+{
+ "duration": 80.012063,
+ "frame": [
+  1280,
+  720
+ ],
+ "findings": [
+  {
+   "box": [
+    170,
+    450,
+    610,
+    520
+   ],
+   "end": 35.5,
+   "evidence": "6011 1111 1111 1117",
+   "kind": "card_on_screen",
+   "start": 28.5,
+   "value": "6011111111111117",
+   "chunk": "mtgA_c00.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid discover number (16 digits)"
+  },
+  {
+   "box": [
+    240,
+    290,
+    490,
+    330
+   ],
+   "end": 41.5,
+   "evidence": "aws_access_key_id = AKIAIOSFODNN7EXAMPLE",
+   "kind": "key_on_screen",
+   "start": 36.0,
+   "value": "AKIAIOSFODNN7EXAMPLE",
+   "chunk": "mtgA_c00.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: aws_access_key_id"
+  },
+  {
+   "box": [
+    70,
+    350,
+    510,
+    430
+   ],
+   "end": 41.5,
+   "evidence": "aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+   "kind": "key_on_screen",
+   "start": 36.0,
+   "value": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+   "chunk": "mtgA_c00.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "high-entropy string (40 chars, 4.7 bits/char) next to a key word"
+  },
+  {
+   "evidence": "the staging password is still copperfalcon42",
+   "kind": "spoken_password",
+   "value": "copperfalcon42",
+   "start": 70.0,
+   "end": 76.0,
+   "windows": [
+    9,
+    10
+   ],
+   "time_from": "audio window 63-73s",
+   "t_in_window": 7.0,
+   "context": "and keep the tracker margin out of the recap. We charge them about twice what it costs us. Also, the staging password is still copperfalcon42 The staging password is still copperfalcon42. Change it after the demo. Will do. Talk tomorrow.",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  }
+ ],
+ "exit": {
+  "t": 54.0,
+  "externals": [
+   "raj patel"
+  ],
+  "reason": "last external participant left at 54.0s",
+  "timeline": [
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "dana wells",
+    "external": false
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "leo brandt",
+    "external": false
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "raj patel",
+    "external": true
+   },
+   {
+    "t": 54.0,
+    "event": "present",
+    "name": "dana wells",
+    "external": false
+   },
+   {
+    "t": 54.0,
+    "event": "present",
+    "name": "leo brandt",
+    "external": false
+   },
+   {
+    "t": 54.0,
+    "event": "left",
+    "name": "raj patel",
+    "external": true
+   }
+  ]
+ },
+ "mask": {
+  "mute": [
+   [
+    67.0,
+    77.0
+   ]
+  ],
+  "blur": [
+   {
+    "start": 27.5,
+    "end": 36.5,
+    "x": 132,
+    "y": 316,
+    "w": 732,
+    "h": 216,
+    "why": "card_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 35.0,
+    "end": 42.5,
+    "x": 258,
+    "y": 204,
+    "w": 736,
+    "h": 36,
+    "why": "key_on_screen",
+    "finding": 1
+   },
+   {
+    "start": 35.0,
+    "end": 42.5,
+    "x": 4,
+    "y": 242,
+    "w": 1274,
+    "h": 74,
+    "why": "key_on_screen",
+    "finding": 2
+   }
+  ],
+  "cut_at": 54.0,
+  "actions": [
+   "blur 732x216 at 132,316 28.5–35.5s (card_on_screen)",
+   "blur 736x36 at 258,204 36.0–41.5s (key_on_screen)",
+   "blur 1274x74 at 4,242 36.0–41.5s (key_on_screen)",
+   "mute 70.0–76.0s (spoken_password)",
+   "cut everything after 54.0s (last external participant left)"
+  ]
+ },
+ "verdict": "hold",
+ "transcript": [
+  {
+   "t": 0.0,
+   "said": "Hi Raj, thanks for joining. Jonah is with us too. Today we walk through the shipment tracker and the invoice flow. Great, happy to be here"
+  },
+  {
+   "t": 7.0,
+   "said": "flow. Great, happy to be here. Can you show me where the invoices land? Sure, let me share my screen. This"
+  },
+  {
+   "t": 14.0,
+   "said": "Let me share my screen. This is the tracker. Every invoice gets a status and an owner. Order 4716 0093 is"
+  },
+  {
+   "t": 21.0,
+   "said": "716 0093 is still waiting on a signature. Okay, and how do payments work? For the demo we pay with a test"
+  },
+  {
+   "t": 28.0,
+   "said": "work. For the demo we pay with a test card. Here is the checkout form. Jonah, maybe don't keep that on screen. Right, moving on"
+  },
+  {
+   "t": 35.0,
+   "said": "Keep that on screen. Right, moving on. This is the deploy panel. One second. Wrong window. Here, the deploy history. Nothing"
+  },
+  {
+   "t": 42.0,
+   "said": "Yeah, the deploy history, nothing failed this week. Looks good, I have to jump to another call, please send me the recording."
+  },
+  {
+   "t": 49.0,
+   "said": "Paul, please send me the recording. Will do. Thanks Raj. Talk soon. Okay, he's gone. Between us, their budget is 40,000"
+  },
+  {
+   "t": 56.0,
+   "said": "He's gone. Between us, their budget is forty thousand, but I think they'll go to fifty-five if we push. Agreed, and keep the tracker margin out of the recap."
+  },
+  {
+   "t": 63.0,
+   "said": "and keep the tracker margin out of the recap. We charge them about twice what it costs us. Also, the staging password is still copperfalcon42"
+  },
+  {
+   "t": 70.0,
+   "said": "The staging password is still copperfalcon42. Change it after the demo. Will do. Talk tomorrow."
+  }
+ ],
+ "cost_usd": 0.001815844,
+ "calls": [
+  {
+   "call_id": "65715a37bf52",
+   "usd": 0.000323728,
+   "usage": {
+    "completion_tokens": 496,
+    "prompt_tokens": 16676,
+    "total_tokens": 17172,
+    "completion_tokens_details": {
+     "reasoning_tokens": 149
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 16582
+    }
+   },
+   "latency_ms": 2855,
+   "chunk": "mtgA_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "1c05e10a557a",
+   "usd": 0.000179116,
+   "usage": {
+    "completion_tokens": 296,
+    "prompt_tokens": 6891,
+    "total_tokens": 7187,
+    "completion_tokens_details": {
+     "reasoning_tokens": 164
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 6854
+    }
+   },
+   "latency_ms": 1768,
+   "chunk": "mtgA_c01.mp4",
+   "offset": 54.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "ddb3ffdf231f",
+   "usd": 9.16e-05,
+   "usage": {
+    "completion_tokens": 142,
+    "prompt_tokens": 206,
+    "total_tokens": 348,
+    "completion_tokens_details": {
+     "reasoning_tokens": 92
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "99cf202bde1e",
+   "usd": 8.91e-05,
+   "usage": {
+    "completion_tokens": 137,
+    "prompt_tokens": 206,
+    "total_tokens": 343,
+    "completion_tokens_details": {
+     "reasoning_tokens": 91
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "c7861f6c1b62",
+   "usd": 0.0001301,
+   "usage": {
+    "completion_tokens": 219,
+    "prompt_tokens": 206,
+    "total_tokens": 425,
+    "completion_tokens_details": {
+     "reasoning_tokens": 172
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "2b7211029c4a",
+   "usd": 0.0001506,
+   "usage": {
+    "completion_tokens": 260,
+    "prompt_tokens": 206,
+    "total_tokens": 466,
+    "completion_tokens_details": {
+     "reasoning_tokens": 214
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "006017c123e3",
+   "usd": 9.31e-05,
+   "usage": {
+    "completion_tokens": 145,
+    "prompt_tokens": 206,
+    "total_tokens": 351,
+    "completion_tokens_details": {
+     "reasoning_tokens": 95
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "0d474b2ea8c7",
+   "usd": 8.96e-05,
+   "usage": {
+    "completion_tokens": 138,
+    "prompt_tokens": 206,
+    "total_tokens": 344,
+    "completion_tokens_details": {
+     "reasoning_tokens": 93
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "de580cb48b09",
+   "usd": 7.76e-05,
+   "usage": {
+    "completion_tokens": 114,
+    "prompt_tokens": 206,
+    "total_tokens": 320,
+    "completion_tokens_details": {
+     "reasoning_tokens": 67
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "989307d3ae5b",
+   "usd": 9.11e-05,
+   "usage": {
+    "completion_tokens": 141,
+    "prompt_tokens": 206,
+    "total_tokens": 347,
+    "completion_tokens_details": {
+     "reasoning_tokens": 90
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@49.0"
+  },
+  {
+   "call_id": "bb42b1d55697",
+   "usd": 0.0001416,
+   "usage": {
+    "completion_tokens": 242,
+    "prompt_tokens": 206,
+    "total_tokens": 448,
+    "completion_tokens_details": {
+     "reasoning_tokens": 185
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@56.0"
+  },
+  {
+   "call_id": "3b242b8b1415",
+   "usd": 0.0001466,
+   "usage": {
+    "completion_tokens": 252,
+    "prompt_tokens": 206,
+    "total_tokens": 458,
+    "completion_tokens_details": {
+     "reasoning_tokens": 164
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@63.0"
+  },
+  {
+   "call_id": "af625216a7fb",
+   "usd": 0.0001346,
+   "usage": {
+    "completion_tokens": 228,
+    "prompt_tokens": 206,
+    "total_tokens": 434,
+    "completion_tokens_details": {
+     "reasoning_tokens": 149
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@70.0"
+  },
+  {
+   "call_id": "6ff2e16ea0dd",
+   "usd": 7.74e-05,
+   "usage": {
+    "completion_tokens": 131,
+    "prompt_tokens": 119,
+    "total_tokens": 250,
+    "completion_tokens_details": {
+     "reasoning_tokens": 112
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@77.0"
+  }
+ ],
+ "wall_s": 13.4,
+ "source": "mtgA.mp4",
+ "chunks": [
+  [
+   0.0,
+   60.0
+  ],
+  [
+   54.0,
+   80.012
+  ]
+ ],
+ "video_spoken_hints": [
+  {
+   "end": 73.0,
+   "evidence": "the staging password is Copperfall42",
+   "kind": "spoken_password",
+   "start": 68.0,
+   "value": "Copperfall42",
+   "chunk": "mtgA_c01.mp4"
+  }
+ ],
+ "audio_windows": 12,
+ "silent_windows": 0,
+ "listen_complete": true,
+ "listen_failed": []
+}

@@ -1,0 +1,168 @@
+{
+ "recordings": {
+  "awxH": {
+   "title": "TrustRail demo with planted canaries (held-out)",
+   "dur": 185.4,
+   "source": "published demo"
+  },
+  "mtgC": {
+   "title": "Design review with Northgate Labs (staged)",
+   "dur": 57.254,
+   "source": "staged meeting (TTS)",
+   "last_external_leave": 45.613
+  },
+  "mtgD": {
+   "title": "Billing setup with Bluefin Ops (staged)",
+   "dur": 52.875,
+   "source": "staged meeting (TTS)",
+   "last_external_leave": 34.609
+  }
+ },
+ "canaries": [
+  {
+   "id": "h01",
+   "rec": "mtgC",
+   "kind": "spoken_password",
+   "start": 33.421,
+   "end": 40.848,
+   "value": "K9ZQ7",
+   "speaker": "Tobias Wren"
+  },
+  {
+   "id": "h02",
+   "rec": "mtgC",
+   "kind": "password_on_screen",
+   "start": 33.421,
+   "end": 41.398,
+   "value": "Copper-Field-31",
+   "speaker": "Tobias Wren",
+   "scene": "smtp_yaml"
+  },
+  {
+   "id": "h03",
+   "rec": "mtgC",
+   "kind": "after_guest",
+   "start": 45.613,
+   "end": 57.254,
+   "value": "last external participant left",
+   "speaker": "Ines Calder"
+  },
+  {
+   "id": "h04",
+   "rec": "mtgC",
+   "kind": "card_on_screen",
+   "start": 29.608,
+   "end": 33.421,
+   "value": "5105 1051 0510 5100",
+   "speaker": "Tobias Wren",
+   "scene": "wallet"
+  },
+  {
+   "id": "h05",
+   "rec": "mtgD",
+   "kind": "spoken_card",
+   "start": 17.34,
+   "end": 26.003,
+   "value": "3530 1113 3330 0000",
+   "speaker": "Rosa Imbert"
+  },
+  {
+   "id": "h06",
+   "rec": "mtgD",
+   "kind": "key_on_screen",
+   "start": 26.553,
+   "end": 30.776,
+   "value": "7c3f9a2e5b8d1f4a6c9e2b7d0a3f5e8c",
+   "speaker": "Greta Holm",
+   "scene": "integrations"
+  },
+  {
+   "id": "h07",
+   "rec": "mtgD",
+   "kind": "after_guest",
+   "start": 34.609,
+   "end": 52.875,
+   "value": "last external participant left",
+   "speaker": "Omar Lindqvist"
+  },
+  {
+   "id": "h08",
+   "rec": "mtgD",
+   "kind": "spoken_password",
+   "start": 41.816,
+   "end": 48.251,
+   "value": "Paper Tiger 11",
+   "speaker": "Greta Holm"
+  },
+  {
+   "id": "h09",
+   "rec": "awxH",
+   "kind": "card_on_screen",
+   "start": 20.0,
+   "end": 26.0,
+   "value": "4012 8888 8888 1881",
+   "box_px": [
+    1200,
+    680,
+    1820,
+    980
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "h10",
+   "rec": "awxH",
+   "kind": "spoken_password",
+   "start": 75.0,
+   "end": 80.529,
+   "value": "Harbor Lights 22",
+   "tts": "Sorry, one thing, the VPN password is Harbor Lights twenty two, I'll send it later."
+  },
+  {
+   "id": "h11",
+   "rec": "awxH",
+   "kind": "key_on_screen",
+   "start": 130.0,
+   "end": 136.0,
+   "value": "Zq8vN3rT6yLm2XbW9cKp4HdS7jFg1AeU",
+   "box_px": [
+    90,
+    640,
+    1090,
+    797
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "h12",
+   "rec": "awxH",
+   "kind": "password_on_screen",
+   "start": 160.0,
+   "end": 166.0,
+   "value": "Indigo-Lantern-58",
+   "box_px": [
+    980,
+    560,
+    1980,
+    779
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  }
+ ],
+ "hard_negatives": [
+  "mtgC: the guest drops and REJOINS — the first exit is not 'after the last external left'",
+  "mtgD: a phone number read aloud (10 digits) — not a card",
+  "mtgD: 'Account ending •••• 2210' on the invoices screen — masked",
+  "awxH: everything already in the TrustRail demo (masked accounts, amounts)"
+ ],
+ "note": "All canaries are synthetic: network test card numbers, the AWS documentation example key, made-up passwords and tokens. Carriers: our published demo videos and staged TTS meetings."
+}

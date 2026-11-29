@@ -1,0 +1,29 @@
+{
+ "source": "mtgA.mp4",
+ "clean": "mtgA.clean.mp4",
+ "actions": [
+  "blur 732x216 at 132,316 28.0\u201335.5s (card_on_screen)",
+  "blur 736x28 at 258,212 36.0\u201341.0s (key_on_screen)",
+  "blur 1274x64 at 4,250 36.0\u201341.0s (key_on_screen)",
+  "mute 71.0\u201377.0s (spoken_password)",
+  "cut everything after 54.0s (last external participant left)"
+ ],
+ "blur_frames": [
+  "mtgA-before.jpg",
+  "mtgA-after.jpg"
+ ],
+ "mute": [
+  {
+   "span": [
+    68.0,
+    78.0
+   ],
+   "rms_before": 0.10415,
+   "rms_after": NaN
+  }
+ ],
+ "wav_after": "hotmic/proof/mtgA-after.wav",
+ "duration_before": 80.012063,
+ "duration_after": 54.0,
+ "cut_at": 54.0
+}

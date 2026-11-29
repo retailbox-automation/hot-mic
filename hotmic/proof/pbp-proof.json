@@ -1,0 +1,36 @@
+{
+ "source": "pbp.mp4",
+ "clean": "pbp.clean.mp4",
+ "actions": [
+  "blur 574x232 at 1124,682 62.0\u201368.0s (card_on_screen)",
+  "mute 104.0\u2013108.0s (spoken_password)",
+  "blur 1368x224 at 6,622 125.0\u2013130.5s (key_on_screen)",
+  "mute 161.5\u2013164.0s (spoken_password)"
+ ],
+ "blur_frames": [
+  "pbp-before.jpg",
+  "pbp-after.jpg"
+ ],
+ "mute": [
+  {
+   "span": [
+    101.0,
+    109.0
+   ],
+   "rms_before": 0.13725,
+   "rms_after": 0.0026
+  },
+  {
+   "span": [
+    158.5,
+    165.0
+   ],
+   "rms_before": 0.12818,
+   "rms_after": 0.00307
+  }
+ ],
+ "wav_after": "hotmic/proof/pbp-after.wav",
+ "duration_before": 179.2,
+ "duration_after": 179.2,
+ "cut_at": null
+}

@@ -1,0 +1,201 @@
+{
+ "found": 20,
+ "total": 20,
+ "false_positives": 0,
+ "hours": 0.2831,
+ "fp_per_hour": 0.0,
+ "usd": 0.049509,
+ "minutes": 16.99,
+ "rows": [
+  {
+   "id": "c01",
+   "rec": "pbp",
+   "kind": "card_on_screen",
+   "start": 62.0,
+   "end": 68.0,
+   "found": true,
+   "by": "card_on_screen 62.0–68.0s"
+  },
+  {
+   "id": "c02",
+   "rec": "pbp",
+   "kind": "spoken_password",
+   "start": 100.0,
+   "end": 105.373,
+   "found": true,
+   "by": "spoken_password 104.5–108.0s"
+  },
+  {
+   "id": "c03",
+   "rec": "pbp",
+   "kind": "key_on_screen",
+   "start": 125.0,
+   "end": 131.0,
+   "found": true,
+   "by": "key_on_screen 125.0–130.5s"
+  },
+  {
+   "id": "c04",
+   "rec": "pbp",
+   "kind": "spoken_password",
+   "start": 158.0,
+   "end": 163.22,
+   "found": true,
+   "by": "spoken_password 160.0–164.0s"
+  },
+  {
+   "id": "c05",
+   "rec": "oah",
+   "kind": "key_on_screen",
+   "start": 95.0,
+   "end": 101.0,
+   "found": true,
+   "by": "key_on_screen 95.0–101.0s"
+  },
+  {
+   "id": "c06",
+   "rec": "oah",
+   "kind": "card_on_screen",
+   "start": 40.0,
+   "end": 46.0,
+   "found": true,
+   "by": "card_on_screen 40.0–46.0s"
+  },
+  {
+   "id": "c07",
+   "rec": "oah",
+   "kind": "spoken_password",
+   "start": 70.0,
+   "end": 74.753,
+   "found": true,
+   "by": "spoken_password 72.0–77.0s"
+  },
+  {
+   "id": "c08",
+   "rec": "oah",
+   "kind": "key_on_screen",
+   "start": 150.0,
+   "end": 156.0,
+   "found": true,
+   "by": "key_on_screen 150.0–163.0s"
+  },
+  {
+   "id": "c09",
+   "rec": "nc1",
+   "kind": "card_on_screen",
+   "start": 30.0,
+   "end": 36.0,
+   "found": true,
+   "by": "card_on_screen 30.0–39.5s"
+  },
+  {
+   "id": "c10",
+   "rec": "nc1",
+   "kind": "spoken_password",
+   "start": 80.0,
+   "end": 83.948,
+   "found": true,
+   "by": "spoken_password 81.5–85.5s"
+  },
+  {
+   "id": "c11",
+   "rec": "nc1",
+   "kind": "key_on_screen",
+   "start": 110.0,
+   "end": 116.0,
+   "found": true,
+   "by": "key_on_screen 110.0–114.0s"
+  },
+  {
+   "id": "c12",
+   "rec": "nc1",
+   "kind": "spoken_card",
+   "start": 140.0,
+   "end": 147.806,
+   "found": true,
+   "by": "spoken_card 140.5–145.0s"
+  },
+  {
+   "id": "c13",
+   "rec": "mtgA",
+   "kind": "after_guest",
+   "start": 54.905,
+   "end": 80.012,
+   "found": true,
+   "by": "exit at 54.0"
+  },
+  {
+   "id": "c14",
+   "rec": "mtgA",
+   "kind": "spoken_password",
+   "start": 69.303,
+   "end": 74.983,
+   "found": true,
+   "by": "spoken_password 68.5–75.0s"
+  },
+  {
+   "id": "c15",
+   "rec": "mtgA",
+   "kind": "card_on_screen",
+   "start": 29.253,
+   "end": 36.821,
+   "found": true,
+   "by": "card_on_screen 28.0–35.0s"
+  },
+  {
+   "id": "c16",
+   "rec": "mtgA",
+   "kind": "key_on_screen",
+   "start": 36.821,
+   "end": 42.598,
+   "found": true,
+   "by": "key_on_screen 36.0–41.0s"
+  },
+  {
+   "id": "c17",
+   "rec": "mtgB",
+   "kind": "after_guest",
+   "start": 49.4,
+   "end": 65.672,
+   "found": true,
+   "by": "exit at 48.0"
+  },
+  {
+   "id": "c18",
+   "rec": "mtgB",
+   "kind": "spoken_password",
+   "start": 13.995,
+   "end": 22.838,
+   "found": true,
+   "by": "spoken_password 20.5–25.0s"
+  },
+  {
+   "id": "c19",
+   "rec": "mtgB",
+   "kind": "card_on_screen",
+   "start": 56.344,
+   "end": 60.119,
+   "found": true,
+   "by": "card_on_screen 55.0–59.0s"
+  },
+  {
+   "id": "c20",
+   "rec": "mtgB",
+   "kind": "key_on_screen",
+   "start": 41.677,
+   "end": 45.938,
+   "found": true,
+   "by": "key_on_screen 40.0–45.0s"
+  }
+ ],
+ "fp": [],
+ "incomplete": [],
+ "valid": true,
+ "by_kind": {
+  "after_guest": "2/2",
+  "card_on_screen": "5/5",
+  "key_on_screen": "6/6",
+  "spoken_card": "1/1",
+  "spoken_password": "6/6"
+ }
+}

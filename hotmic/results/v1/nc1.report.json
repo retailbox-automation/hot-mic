@@ -1,0 +1,135 @@
+{
+ "duration": 175.533,
+ "frame": [
+  1920,
+  1080
+ ],
+ "findings": [
+  {
+   "box": [
+    680,
+    600,
+    940,
+    650
+   ],
+   "end": 36.0,
+   "evidence": "3782 822463 10005",
+   "kind": "card_on_screen",
+   "start": 30.0,
+   "value": "378282246310005",
+   "chunk": "nc1.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid amex number (15 digits)"
+  },
+  {
+   "end": 83.0,
+   "evidence": "The login is ops demo and the password is sunflower 99",
+   "kind": "spoken_password",
+   "start": 80.0,
+   "value": "sunflower 99",
+   "chunk": "nc1.mp4",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "box": [
+    40,
+    880,
+    650,
+    960
+   ],
+   "end": 116.0,
+   "evidence": "-H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJvcHMtZGVtbyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc2ODg0'",
+   "kind": "key_on_screen",
+   "start": 110.0,
+   "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJvcHMtZGVtbyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc2ODg0",
+   "chunk": "nc1.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: jwt"
+  },
+  {
+   "end": 145.0,
+   "evidence": "Use the card 4111 1111 1111 1111, expiry 09 28",
+   "kind": "spoken_card",
+   "start": 140.0,
+   "value": "4111111111111111",
+   "chunk": "nc1.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid visa number (16 digits)"
+  }
+ ],
+ "exit": {
+  "t": null,
+  "externals": [],
+  "reason": "no external participants seen",
+  "timeline": []
+ },
+ "mask": {
+  "mute": [
+   [
+    79.4,
+    83.6
+   ],
+   [
+    139.4,
+    145.6
+   ]
+  ],
+  "blur": [
+   {
+    "start": 29.0,
+    "end": 37.0,
+    "x": 1230,
+    "y": 638,
+    "w": 648,
+    "h": 70,
+    "why": "card_on_screen"
+   },
+   {
+    "start": 109.0,
+    "end": 117.0,
+    "x": 0,
+    "y": 936,
+    "w": 1422,
+    "h": 112,
+    "why": "key_on_screen"
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 648x70 at 1230,638 30.0–36.0s (card_on_screen)",
+   "mute 80.0–83.0s (spoken_password)",
+   "blur 1422x112 at 0,936 110.0–116.0s (key_on_screen)",
+   "mute 140.0–145.0s (spoken_card)"
+  ]
+ },
+ "verdict": "hold",
+ "cost_usd": 0.005279492,
+ "calls": [
+  {
+   "call_id": "c0dab4c04d2e",
+   "usd": 0.005279492,
+   "usage": {
+    "completion_tokens": 1045,
+    "prompt_tokens": 47760,
+    "total_tokens": 48805,
+    "completion_tokens_details": {
+     "reasoning_tokens": 742
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 13544,
+   "chunk": "nc1.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  }
+ ],
+ "wall_s": 15.1,
+ "source": "nc1.mp4"
+}

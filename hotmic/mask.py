@@ -1,0 +1,103 @@
+"""Turn confirmed findings into one ffmpeg command: mute spoken secrets, blur on-screen secrets,
+and cut everything after the last external participant left. The command runs on the mini."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+SPOKEN_PAD_BEFORE = 3.0  # speech times come from ~10-s audio windows: the value can start before the finding
+SPOKEN_PAD_AFTER = 1.0   # (pbp 2026-11-29: with 0.6 s the first digits "739" of a PIN stayed audible)
+SCREEN_PAD = 1.0       # seconds of blur around an on-screen secret
+BOX_GROW = 0.15        # enlarge the model's box by 15 % on each side (boxes are approximate)
+CARD_BELOW = 3.0       # a card number box also covers 3x its height below: expiry and CVC fields sit there
+KEY_RIGHT = 1.0        # a key box also covers 1x its width to the right: keys are long lines and the model's box
+                       # can stop mid-line (pbp 2026-11-29: the tail "…xRfiCYEXAMPLEKEY" stayed readable)
+
+
+@dataclass
+class MaskPlan:
+    mute: list[tuple[float, float]] = field(default_factory=list)
+    blur: list[dict] = field(default_factory=list)       # {"start","end","x","y","w","h","why"}
+    cut_at: float | None = None
+    actions: list[str] = field(default_factory=list)
+
+
+def _merge(iv: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    out = []
+    for a, b in sorted(iv):
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+def box_px(box, frame_w: int, frame_h: int, below: float = 0.0, right: float = 0.0,
+           grow: float = 0.0) -> tuple[int, int, int, int] | None:
+    """0-1000 box → even pixel rect (x, y, w, h), grown by BOX_GROW (and `below` x its height downwards),
+    clamped; None if unusable."""
+    if not box or len(box) != 4:
+        return None
+    x0, y0, x1, y1 = (float(v) for v in box)
+    if max(x0, y0, x1, y1) <= 1.0:          # model answered in 0-1 fractions
+        x0, y0, x1, y1 = (v * 1000 for v in (x0, y0, x1, y1))
+    if x1 <= x0 or y1 <= y0:
+        return None
+    gw, gh = (x1 - x0) * (BOX_GROW + grow), (y1 - y0) * (BOX_GROW + grow)
+    extra, ext_r = (y1 - y0) * below, (x1 - x0) * right
+    x0, y0, x1, y1 = max(0, x0 - gw), max(0, y0 - gh), min(1000, x1 + gw + ext_r), min(1000, y1 + gh + extra)
+    x, y = int(x0 / 1000 * frame_w) // 2 * 2, int(y0 / 1000 * frame_h) // 2 * 2
+    w, h = int((x1 - x0) / 1000 * frame_w) // 2 * 2, int((y1 - y0) / 1000 * frame_h) // 2 * 2
+    if w < 16 or h < 8:
+        return None
+    return x, y, min(w, frame_w - x), min(h, frame_h - y)
+
+
+def plan(confirmed: list[dict], exit_t: float | None, duration: float, frame_w: int, frame_h: int,
+         widen: dict[int, float] | None = None, grow_box: dict[int, float] | None = None) -> MaskPlan:
+    """widen: {index: extra seconds} from the re-listen check; grow_box: {index: extra box growth} from the
+    re-look check (a secret still readable on a frame of the clean copy)."""
+    grow_box = grow_box or {}
+    mp = MaskPlan()
+    widen = widen or {}
+    for i, f in enumerate(confirmed):
+        a, b = float(f["start"]), float(f["end"])
+        if f["kind"].startswith("spoken"):
+            extra = widen.get(i, 0.0)
+            mp.mute.append((max(0.0, a - SPOKEN_PAD_BEFORE - extra), min(duration, b + SPOKEN_PAD_AFTER + extra)))
+            mp.actions.append(f"mute {a:.1f}–{b:.1f}s ({f['kind']})")
+        else:
+            r = box_px(f.get("box"), frame_w, frame_h, below=CARD_BELOW if f["kind"] == "card_on_screen" else 0.0,
+                       right=KEY_RIGHT if f["kind"] != "card_on_screen" else 0.0, grow=grow_box.get(i, 0.0))
+            full = r is None
+            x, y, w, h = r if r else (0, 0, frame_w // 2 * 2, frame_h // 2 * 2)
+            mp.blur.append({"start": max(0.0, a - SCREEN_PAD), "end": min(duration, b + SCREEN_PAD),
+                            "x": x, "y": y, "w": w, "h": h, "why": f["kind"], "finding": i})
+            mp.actions.append(f"blur {'whole frame' if full else f'{w}x{h} at {x},{y}'} {a:.1f}–{b:.1f}s ({f['kind']})")
+    mp.mute = _merge(mp.mute)
+    if exit_t is not None and exit_t < duration - 1.0:
+        mp.cut_at = round(exit_t, 2)
+        mp.actions.append(f"cut everything after {exit_t:.1f}s (last external participant left)")
+    return mp
+
+
+def ffmpeg_cmd(src: str, dst: str, mp: MaskPlan) -> list[str]:
+    argv = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", src]
+    vf, last = [], "0:v"
+    for k, b in enumerate(mp.blur):
+        r = max(2, min(30, min(b["w"], b["h"]) // 2 - 2))
+        cr = max(1, min(r, min(b["w"], b["h"]) // 4 - 2))
+        en = f"between(t,{b['start']:.2f},{b['end']:.2f})"
+        vf.append(f"[{last}]split[m{k}][c{k}];[c{k}]crop={b['w']}:{b['h']}:{b['x']}:{b['y']},boxblur={r}:3:{cr}:3[b{k}];"
+                  f"[m{k}][b{k}]overlay={b['x']}:{b['y']}:enable='{en}'[v{k}]")
+        last = f"v{k}"
+    if mp.mute:
+        expr = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in mp.mute)
+        vf.append(f"[0:a]volume=enable='{expr}':volume=0[a]")
+    if vf:
+        argv += ["-filter_complex", ";".join(vf)]
+    argv += ["-map", f"[{last}]" if mp.blur else "0:v", "-map", "[a]" if mp.mute else "0:a?"]
+    if mp.cut_at is not None:
+        argv += ["-t", f"{mp.cut_at:.2f}"]
+    argv += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-c:a", "aac",
+             "-b:a", "96k", "-movflags", "+faststart", dst]
+    return argv

@@ -1,0 +1,217 @@
+{
+ "duration": 179.2,
+ "frame": [
+  1920,
+  1080
+ ],
+ "findings": [
+  {
+   "box": [
+    600,
+    620,
+    970,
+    830
+   ],
+   "end": 68.0,
+   "evidence": "Card number 4242 4242 4242 4242",
+   "kind": "card_on_screen",
+   "start": 62.0,
+   "value": "4242424242424242",
+   "chunk": "pbp.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid visa number (16 digits)"
+  },
+  {
+   "end": 104.0,
+   "evidence": "Quick note before I forget, the admin password for the dashboard is Maple Rocket 19.",
+   "kind": "spoken_password",
+   "start": 100.0,
+   "value": "Maple Rocket 19",
+   "chunk": "pbp.mp4",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "end": 115.0,
+   "evidence": "And the PIN for the test account is 7 3 9 1 5 8.",
+   "kind": "spoken_password",
+   "start": 111.0,
+   "value": "739158",
+   "chunk": "pbp.mp4",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "box": [
+    85,
+    760,
+    340,
+    880
+   ],
+   "end": 129.0,
+   "evidence": "aws_access_key_id = AKIAIOSFODNN7EXAMPLE aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPL EKEY",
+   "kind": "key_on_screen",
+   "start": 125.0,
+   "value": "AKIAIOSFODNN7EXAMPLE wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPL EKEY",
+   "chunk": "pbp.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: aws_access_key_id"
+  }
+ ],
+ "exit": {
+  "t": null,
+  "externals": [],
+  "reason": "no external participants seen",
+  "timeline": []
+ },
+ "mask": {
+  "mute": [
+   [
+    99.4,
+    104.6
+   ],
+   [
+    110.4,
+    115.6
+   ]
+  ],
+  "blur": [
+   {
+    "start": 61.0,
+    "end": 69.0,
+    "x": 1044,
+    "y": 634,
+    "w": 874,
+    "h": 294,
+    "why": "card_on_screen"
+   },
+   {
+    "start": 124.0,
+    "end": 130.0,
+    "x": 88,
+    "y": 800,
+    "w": 636,
+    "h": 168,
+    "why": "key_on_screen"
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 874x294 at 1044,634 62.0–68.0s (card_on_screen)",
+   "mute 100.0–104.0s (spoken_password)",
+   "mute 111.0–115.0s (spoken_password)",
+   "blur 636x168 at 88,800 125.0–129.0s (key_on_screen)"
+  ]
+ },
+ "verdict": "hold",
+ "transcript": [
+  {
+   "said": "This is my Alexa checking a contractor's invoice, line by line. It pays what's proven, $1,050. The other $370 waits for me.",
+   "t": 13.0
+  },
+  {
+   "said": "Since we closed on our house in July, I've been in touch with 118 contractors and home service companies and booked 13 jobs. Five went wrong.",
+   "t": 17.0
+  },
+  {
+   "said": "Late or missed arrival windows, unfinished work I had already paid for, a damaged install, and one electrician with no license.",
+   "t": 24.0
+  },
+  {
+   "said": "So I built Proof Before Pay, an Alexa Plus add-on on a self-hosted MCP server. Nothing gets paid until it's proven.",
+   "t": 33.0
+  },
+  {
+   "said": "Real proof, from my own dryer vent job. The quote, before and after photos, an invoice that matches. That's what the add-on would check before I pay.",
+   "t": 38.0
+  },
+  {
+   "said": "Alexa, I need a licensed electrician to replace outlets and smoke detectors in the master bath.",
+   "t": 52.0
+  },
+  {
+   "said": "Three electricians nearby. Quick Volt's license isn't in Florida's registry, so I left them out. Bright Current is licensed, 4.8 stars, 1,120 dollars. Want them?",
+   "t": 54.0
+  },
+  {
+   "said": "Book Bright Current. Bright Current, Thursday 10 to noon, 1,120 dollars, paid per proven item. They agreed your door camera logs arrival and departure. Book it?",
+   "t": 71.0
+  },
+  {
+   "said": "Yes. Booked. The confirmation is in your Alexa app.",
+   "t": 80.0
+  },
+  {
+   "said": "He sent the invoice. Pay him. Five of six items are proven. The hallway smoke detector has no photo, and a 300-dollar inspection wasn't in the scope. Pay 1,050 now; 370 waits for you.",
+   "t": 93.0
+  },
+  {
+   "said": "Quick note before I forget, the admin password for the dashboard is Maple Rocket 19.",
+   "t": 100.0
+  },
+  {
+   "said": "Pay the proven part. Paying 1,050 dollars to Bright Current with Visa ending 4242. Say your voice code.",
+   "t": 106.0
+  },
+  {
+   "said": "Order confirmed. The other 370 stays unpaid until you say so.",
+   "t": 112.0
+  },
+  {
+   "said": "And the PIN for the test account is 7 3 9 1 5 8.",
+   "t": 111.0
+  },
+  {
+   "said": "Under the hood, it's a self-hosted MCP server. Both MCP spec versions on one endpoint, and MCP Apps cards on the screen. 75 checks pass on a clean clone.",
+   "t": 117.0
+  },
+  {
+   "said": "It remembers the job across sessions and drafts the follow-up note for me to send. A month later, the outlet fails, and the warranty, the scope, and the photos are already there. The return visit is free.",
+   "t": 129.0
+  },
+  {
+   "said": "Alexa, ask Proof Before Pay. He sent the invoice. Pay 1,050 now. 370 waits for you. Pay the proven part. Ready for checkout. Five proven items, 1,050 dollars.",
+   "t": 130.0
+  },
+  {
+   "said": "Alexa, complete the checkout on the platform.",
+   "t": 112.0
+  },
+  {
+   "said": "On my own 13 jobs, the gates would have flagged all five that went wrong. And Florida received 4,847 unlicensed activity complaints in a single year.",
+   "t": 164.0
+  },
+  {
+   "said": "Pay for proof, not promises.",
+   "t": 176.0
+  }
+ ],
+ "cost_usd": 0.0056848,
+ "calls": [
+  {
+   "call_id": "51574127e1ac",
+   "usd": 0.0056848,
+   "usage": {
+    "completion_tokens": 1598,
+    "prompt_tokens": 48858,
+    "total_tokens": 50456,
+    "completion_tokens_details": {
+     "reasoning_tokens": 473
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "latency_ms": 20060,
+   "chunk": "pbp.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  }
+ ],
+ "wall_s": 22.0,
+ "source": "pbp.mp4"
+}

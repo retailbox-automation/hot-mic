@@ -1,0 +1,19 @@
+# Hot Mic report — mtgB.mp4
+
+Verdict: **HOLD — clean copy made** · 66 s reviewed · Ember cost $0.00352
+
+## What was removed
+
+- blur 682x36 at 0,304 40.0–45.0s (key_on_screen)
+- blur 732x46 at 132,318 55.0–59.0s (card_on_screen)
+- cut everything after 54.0s (last external participant left)
+
+## Findings
+
+| time | kind | value (masked) | checked by code | |
+|---|---|---|---|---|
+| 20.5–25.0s | spoken_password | `Blue…77` | no password/PIN word next to the value | — rejected |
+| 40.0–45.0s | key_on_screen | `AIza…12` | format: google_api_key | ✅ confirmed |
+| 55.0–59.0s | card_on_screen | `4000…56` | Luhn-valid visa number (16 digits) | ✅ confirmed |
+
+Participants: last external participant left at 54.0s.
