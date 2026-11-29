@@ -296,9 +296,72 @@ def test_media_commands_and_heavy_wrapping():
     assert "volume=enable='between(t,1.000,2.000)+between(t,5.500,6.000)':volume=0" in m and "copy" in m
     b = media.blur_cmd("a.mp4", "b.mp4", 10, 20, 100, 50, start=1, end=3)
     assert "[0:v]split[m][c];[c]crop=100:50:10:20,boxblur=20:2:11:2[b];[m][b]overlay=10:20:enable='between(t,1.000,3.000)'[v]" in b
-    src = str(media.PROJECT_DIR / "data" / "in file.mp4")
-    h = media.heavy_argv(media.extract_audio_cmd(src, "out.wav"), lane="core")
-    assert h[:4] == ["mini-heavy", media.PROJECT_DIR.name, "--lane", "core"] and "'data/in file.mp4'" in h[-1]
-    seen = []
-    media.run(["ffmpeg", "-version"], lane="core", runner=lambda argv, **kw: seen.append(argv))
-    assert seen[0][0] == "mini-heavy"
+
+
+# ---------- media on the mini (fake ssh / rsync / mini-heavy only) --------
+class FakeRunner:
+    def __init__(self, fail_on=None):
+        self.calls, self.fail_on = [], fail_on
+
+    def __call__(self, argv, **kw):
+        self.calls.append(argv)
+        rc = 1 if self.fail_on and self.fail_on(argv) else 0
+        return subprocess.CompletedProcess(argv, rc, "", "boom" if rc else "")
+
+
+def test_heavy_run_copies_inputs_runs_in_remote_dir_and_copies_back(tmp_path):
+    src = tmp_path / "my clip.mp4"
+    src.write_bytes(b"0")
+    fake = FakeRunner()
+    media.run(media.extract_audio_cmd(src, tmp_path / "out" / "a.wav"), lane="CT2911-EMBER-HOTMIC", runner=fake)
+    rd = f"{media.REMOTE_LANES}/2026-11-29-ember-ct2911-ember-hotmic"
+    assert fake.calls[0] == ["ssh", "mini", f"mkdir -p {rd}/in {rd}/out"]
+    assert fake.calls[1] == ["rsync", "-a", str(src.resolve()), f"mini:{rd}/in/in0_my_clip.mp4"]
+    job = fake.calls[2]
+    assert job[:2] == ["mini-heavy", media.PROJECT_DIR.name] and job[job.index("--cwd") + 1] == rd
+    assert "--no-sync-wait" in job and job[-1].startswith("ffmpeg ") and "-i in/in0_my_clip.mp4" in job[-1]
+    assert job[-1].endswith(" out/a.wav") and str(tmp_path) not in job[-1]
+    assert fake.calls[3] == ["rsync", "-a", f"mini:{rd}/out/a.wav", str(tmp_path / "out" / "a.wav")]
+    assert len(fake.calls) == 4 and not any("rm" in " ".join(c).split() for c in fake.calls)
+
+
+def test_heavy_run_stops_at_first_failure(tmp_path):
+    src = tmp_path / "a.mp4"
+    src.write_bytes(b"0")
+    fake = FakeRunner(fail_on=lambda argv: argv[0] == "mini-heavy")
+    with pytest.raises(subprocess.CalledProcessError):
+        media.run(media.cut_cmd(src, tmp_path / "b.mp4", 1, 2), lane="m96", runner=fake)
+    assert [c[0] for c in fake.calls] == ["ssh", "rsync", "mini-heavy"]  # no copy-back after a failed job
+
+
+def test_heavy_run_refuses_logs_keys_and_bad_remote_dirs(tmp_path):
+    bad = tmp_path / "spend" / "x.mp4"
+    bad.parent.mkdir()
+    bad.write_bytes(b"0")
+    fake = FakeRunner()
+    with pytest.raises(ValueError):
+        media.run(media.extract_audio_cmd(bad, tmp_path / "a.wav"), lane="m96", runner=fake)
+    for rd in ["/", media.REMOTE_LANES, media.REMOTE_LANES + "/", media.REMOTE_LANES + "/../x", "/tmp/x",
+               media.REMOTE_LANES + "/a/b", media.REMOTE_LANES + "/a b", media.REMOTE_LANES + "/$HOME",
+               media.REMOTE_LANES + "/..", media.REMOTE_LANES + "/-rf"]:
+        with pytest.raises(ValueError):
+            media.run(media.extract_audio_cmd(tmp_path / "a.mp4", tmp_path / "a.wav"), lane="m96",
+                      remote_dir=rd, runner=fake)
+        with pytest.raises(ValueError):
+            media.cleanup_remote(rd, runner=fake)
+    assert fake.calls == []
+
+
+def test_cleanup_remote_removes_only_the_lane_folder():
+    fake = FakeRunner()
+    media.cleanup_remote(lane="M96", runner=fake)
+    assert fake.calls == [["ssh", "mini", f"rm -rf -- {media.REMOTE_LANES}/2026-11-29-ember-m96"]]
+    with pytest.raises(ValueError):  # under ~/lanes/ but not one of ours
+        media.cleanup_remote(media.REMOTE_LANES + "/other-project", runner=fake)
+    assert len(fake.calls) == 1
+
+
+def test_light_run_stays_local():
+    fake = FakeRunner()
+    media.run(["ffmpeg", "-version"], lane="core", heavy=False, runner=fake)
+    assert fake.calls == [["ffmpeg", "-version"]]

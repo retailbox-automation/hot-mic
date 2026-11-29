@@ -2,11 +2,14 @@
 
 Each `*_cmd` function only builds an argv list (pure, testable). `run()` executes it,
 by default through `mini-heavy` (the shared heavy-job queue on the Mac mini), so that
-cutting and re-encoding never load the main workstation. Inputs and outputs must live
-inside the project folder (synced to the mini); paths are passed project-relative.
+cutting and re-encoding never load the main workstation: the command's input files are
+copied to a per-lane folder on the mini, the job runs there, the output is copied back.
 """
 from __future__ import annotations
 
+import os
+import posixpath
+import re
 import shlex
 import shutil
 import subprocess
@@ -87,35 +90,112 @@ def blur_cmd(src, dst, x: int, y: int, w: int, h: int, *, start: float | None = 
     return _base(src) + ["-filter_complex", fc, "-map", "[v]", "-map", "0:a?", "-c:a", "copy", str(dst)]
 
 
-def _rel(arg: str) -> str:
-    """Absolute paths inside the project become project-relative (valid on the mini too)."""
-    try:
-        p = Path(arg)
-        if p.is_absolute():
-            return str(p.resolve().relative_to(PROJECT_DIR))
-    except (ValueError, OSError):
-        pass
-    return arg
+# ---- running on the mini ------------------------------------------------
+# The campaign folder is not synced to the mini, so a heavy job works in its own folder
+# there: inputs are copied in with rsync, the job runs with --cwd <remote_dir>, outputs are
+# copied back. Nothing but the command's own input files leaves this machine.
+SSH_HOST = "mini"
+MINI_HEAVY = "mini-heavy"
+REMOTE_HOME = os.environ.get("EMBER_REMOTE_HOME", str(Path.home()))
+REMOTE_LANES = f"{REMOTE_HOME}/lanes"
+REMOTE_PREFIX = "2026-11-29-ember-"
+_SAFE = re.compile(r"[^A-Za-z0-9._-]+")
+_FORBIDDEN_INPUT = ("/spend/", "/.git/", "/trace/", ".ember-vault.json", "/.env", ".pem", ".key")
 
 
-def heavy_argv(argv: list[str], *, lane: str, timeout: str = "30m", project: str | None = None) -> list[str]:
-    """Wrap an ffmpeg argv into a mini-heavy job (cwd = project folder on the mini)."""
+def default_remote_dir(lane: str) -> str:
+    return f"{REMOTE_LANES}/{REMOTE_PREFIX}{_SAFE.sub('-', lane).strip('-').lower() or 'lane'}"
+
+
+def check_remote_dir(remote_dir: str) -> str:
+    """Only a direct child of ~/lanes/ with a plain name; anything else is refused."""
+    p = posixpath.normpath(remote_dir)
+    name = posixpath.basename(p)
+    if (p != remote_dir.rstrip("/") or posixpath.dirname(p) != REMOTE_LANES or not name
+            or name in (".", "..") or _SAFE.search(name) or not name[0].isalnum()):
+        raise ValueError(f"remote_dir must be {REMOTE_LANES}/<plain-name>: {remote_dir!r}")
+    return p
+
+
+def _split_io(argv: list[str]) -> tuple[list[int], int]:
+    """Indexes of input files (after -i) and of the output (last argument)."""
+    ins = [i + 1 for i, a in enumerate(argv[:-1]) if a == "-i"]
+    if not ins:
+        raise ValueError("no -i input in the command")
+    return ins, len(argv) - 1
+
+
+def heavy_argv(argv: list[str], *, lane: str, timeout: str = "30m", remote_dir: str | None = None,
+               project: str | None = None) -> list[str]:
+    """mini-heavy job for an argv whose paths are already relative to remote_dir."""
+    remote_dir = check_remote_dir(remote_dir or default_remote_dir(lane))
     project = project or PROJECT_DIR.name
-    cmd = " ".join(shlex.quote(_rel(a)) for a in argv)
-    return ["mini-heavy", project, "--lane", lane, "--timeout", timeout, "--", cmd]
+    cmd = " ".join(shlex.quote(a) for a in argv)
+    return [MINI_HEAVY, project, "--lane", lane, "--timeout", timeout, "--cwd", remote_dir, "--no-sync-wait",
+            "--", cmd]
+
+
+def plan_remote(argv: list[str], *, lane: str, remote_dir: str | None = None, timeout: str = "30m",
+                local_out_dir: str | Path | None = None) -> dict:
+    """Pure: every command a heavy run will execute, in order (used by run() and the tests)."""
+    remote_dir = check_remote_dir(remote_dir or default_remote_dir(lane))
+    ins, out_i = _split_io(argv)
+    remote_argv = list(argv)
+    uploads = []
+    for n, i in enumerate(ins):
+        src = Path(argv[i]).expanduser().resolve()
+        s = str(src)
+        if any(f in s for f in _FORBIDDEN_INPUT):
+            raise ValueError(f"refusing to copy {src.name}: path looks like logs, keys or git data")
+        name = f"in{n}_{_SAFE.sub('_', src.name)}"
+        uploads.append((s, f"in/{name}"))
+        remote_argv[i] = f"in/{name}"
+    out_local = Path(argv[out_i]).expanduser()
+    out_name = _SAFE.sub("_", out_local.name)
+    remote_argv[out_i] = f"out/{out_name}"
+    dest_dir = Path(local_out_dir).expanduser() if local_out_dir else out_local.resolve().parent
+    q = shlex.quote
+    steps = [["ssh", SSH_HOST, f"mkdir -p {q(remote_dir + '/in')} {q(remote_dir + '/out')}"]]
+    steps += [["rsync", "-a", src, f"{SSH_HOST}:{remote_dir}/{dst}"] for src, dst in uploads]
+    steps.append(heavy_argv(remote_argv, lane=lane, timeout=timeout, remote_dir=remote_dir))
+    steps.append(["rsync", "-a", f"{SSH_HOST}:{remote_dir}/out/{out_name}", str(dest_dir / out_local.name)])
+    return {"remote_dir": remote_dir, "steps": steps, "local_output": str(dest_dir / out_local.name),
+            "remote_argv": remote_argv}
 
 
 def run(argv: list[str], *, lane: str, heavy: bool = True, timeout: str = "30m", check: bool = True,
+        remote_dir: str | None = None, local_out_dir: str | Path | None = None,
         runner=subprocess.run) -> subprocess.CompletedProcess:
-    """Run an ffmpeg command; heavy=True (default) queues it on the mini via mini-heavy.
+    """Run an ffmpeg command. heavy=True (default): copy inputs to the mini, queue the job via
+    mini-heavy in remote_dir, copy the output back (to local_out_dir or next to the given output).
 
-    heavy=False is for tiny local jobs only (a few seconds of audio)."""
-    if heavy:
-        if not shutil.which("mini-heavy") and runner is subprocess.run:
-            raise RuntimeError("mini-heavy not found; heavy ffmpeg jobs must go through the mini queue")
-        full = heavy_argv(argv, lane=lane, timeout=timeout)
-        return runner(full, check=check, capture_output=True, text=True)
-    return runner(argv, check=check, capture_output=True, text=True, cwd=str(PROJECT_DIR))
+    heavy=False is for tiny local jobs only (a few seconds of audio). Call cleanup_remote() when
+    the lane no longer needs its folder on the mini."""
+    if not heavy:
+        return runner(argv, check=check, capture_output=True, text=True, cwd=str(PROJECT_DIR))
+    if runner is subprocess.run and not shutil.which(MINI_HEAVY):
+        raise RuntimeError("mini-heavy not found; heavy ffmpeg jobs must go through the mini queue")
+    plan = plan_remote(argv, lane=lane, remote_dir=remote_dir, timeout=timeout, local_out_dir=local_out_dir)
+    Path(plan["local_output"]).parent.mkdir(parents=True, exist_ok=True)
+    last = None
+    for step in plan["steps"]:
+        last = runner(step, check=False, capture_output=True, text=True)
+        if last.returncode != 0:
+            if check:
+                raise subprocess.CalledProcessError(last.returncode, step, last.stdout, last.stderr)
+            return last
+    return last
+
+
+def cleanup_remote(remote_dir: str | None = None, *, lane: str | None = None,
+                   runner=subprocess.run) -> subprocess.CompletedProcess:
+    """Delete this lane's folder on the mini: one explicit, prefix-checked path under ~/lanes/."""
+    if not remote_dir and not lane:
+        raise ValueError("give remote_dir or lane")
+    p = check_remote_dir(remote_dir or default_remote_dir(lane))
+    if not posixpath.basename(p).startswith(REMOTE_PREFIX):
+        raise ValueError(f"only folders named {REMOTE_PREFIX}* are removed: {p}")
+    return runner(["ssh", SSH_HOST, f"rm -rf -- {shlex.quote(p)}"], check=True, capture_output=True, text=True)
 
 
 def in_project(path) -> bool:
@@ -127,4 +207,5 @@ def in_project(path) -> bool:
 
 
 __all__ = ["cut_cmd", "cut_around_cmd", "extract_audio_cmd", "lower_bitrate_cmd", "mute_cmd", "blur_cmd",
-           "heavy_argv", "run", "in_project"]
+           "heavy_argv", "plan_remote", "run", "cleanup_remote", "default_remote_dir", "check_remote_dir",
+           "in_project"]

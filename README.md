@@ -62,7 +62,16 @@ It prints per-lane tokens and $, the recounted total, the sum of logged values a
 
 ### Media preparation
 
-`ember_core.media` builds ffmpeg commands — cut a clip (`cut_cmd`, `cut_around_cmd`), extract audio from mp4 (`extract_audio_cmd`), lower bitrate/height/fps (`lower_bitrate_cmd`), silence intervals (`mute_cmd`), blur a rectangle (`blur_cmd`) — and `media.run()` executes them through the `mini-heavy` job queue by default.
+`ember_core.media` builds ffmpeg commands — cut a clip (`cut_cmd`, `cut_around_cmd`), extract audio from mp4 (`extract_audio_cmd`), lower bitrate/height/fps (`lower_bitrate_cmd`), silence intervals (`mute_cmd`), blur a rectangle (`blur_cmd`).
+
+`media.run(argv, lane=...)` runs one on the Mac mini job queue (`heavy=True`, default):
+
+1. `ssh mini mkdir -p <remote_dir>/in <remote_dir>/out`; `remote_dir` defaults to `~/lanes/2026-11-29-ember-<lane>` and must be a plain-named direct child of `~/lanes/`;
+2. `rsync -a` of the command's own input files (each `-i`) into `in/` — paths that look like logs, keys or git data are refused;
+3. `mini-heavy <project> --lane <lane> --timeout … --cwd <remote_dir> --no-sync-wait -- ffmpeg … in/… out/…`;
+4. `rsync -a` of the output back to `local_out_dir` (or next to the output path you gave).
+
+`media.cleanup_remote(lane=...)` deletes that folder on the mini (only `~/lanes/2026-11-29-ember-*`). `media.plan_remote()` returns the exact command list without running anything. `heavy=False` runs locally (tiny jobs only).
 
 ## Tests
 
