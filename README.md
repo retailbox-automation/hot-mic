@@ -73,6 +73,20 @@ It prints per-lane tokens and $, the recounted total, the sum of logged values a
 
 `media.cleanup_remote(lane=...)` deletes that folder on the mini (only `~/lanes/2026-11-29-ember-*`). `media.plan_remote()` returns the exact command list without running anything. `heavy=False` runs locally (tiny jobs only).
 
+### Listening in windows (`ember_core.listen`)
+
+Ember's timestamps for speech drift by tens of seconds on a long clip (a PIN said at 158 s came back at 111–127 s), but inside a 10 s window they are right to a second or two. `listen()` slices a 16-bit mono wav into overlapping windows (10 s, hop 7 s; pure Python), skips silent ones (RMS < 0.004), sends the rest in parallel through the client's budget stop, and returns findings with absolute time = window offset + time inside the window, merged across overlapping windows.
+
+```python
+from ember_core import EmberClient, listen as L
+ember = EmberClient(lane="hotmic", lane_budget_usd="1.00")
+res = L.listen(ember, "rec.wav", "work/rec", schema=SCHEMA, instructions=INSTRUCTIONS, workers=4)
+res["findings"]   # [{"kind", "value", "evidence", "start", "end", "windows", ...}]
+res["complete"]   # False if any window was refused by the budget or failed (see res["failed"])
+```
+
+The schema should return `findings[].t` in seconds from the start of the clip (or pass your own `parse`). Make the wav on the mini: `media.run([... "-i", "rec.mp4", "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "rec.wav"], lane=...)`.
+
 ## Tests
 
 ```bash
