@@ -1,0 +1,9 @@
+spend/
+*.wav
+*.mp4
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.ember-vault.json
