@@ -1,0 +1,80 @@
+# ember_core
+
+A small, guarded Python client for **Meta Muse Ember** (`muse-ember-1.0`) on the Meta Model API.
+Every call is priced, logged and checked against a hard spend limit before it is sent.
+
+- Chat Completions and Responses API: text, images, audio (wav/mp3), video (mp4), PDF — inline base64, URL or Files API `file_id`.
+- Structured output (JSON Schema), `reasoning_effort` (default `minimal`), `prompt_cache_key`.
+- Retries with exponential backoff and jitter on 429/500/502/503, honouring `Retry-After`; 504 is not retried (per the API docs).
+- **Spend ledger:** one JSON line per call with the full `usage` object and its $ cost.
+- **Hard stop:** before each call the worst-case cost is reserved against the ledger of *all* lanes; the call is refused if it could push the project over **$8.00** or the lane over its own budget.
+- `scripts/recount.py` re-computes the total from raw `usage` with the published prices, so anyone can check the spend.
+
+Python 3.10+, standard library only (pytest for tests).
+
+## Use
+
+```python
+from ember_core import EmberClient, audio, image, pdf, video
+
+ember = EmberClient(lane="m96", lane_budget_usd="1.50", prompt_cache_key="m96-extract")
+
+r = ember.chat(["Transcribe this call. Return only the transcript.", audio("call.wav")], max_tokens=4000)
+print(r.text, r.usage, r.usd)
+
+schema = {"type": "object", "properties": {"label": {"type": "string"}}, "required": ["label"]}
+r = ember.chat(["Classify: 'I was charged twice'"], system="You label support tickets.", schema=schema)
+print(r.data)          # {'label': 'billing'}
+
+fid = ember.upload("screen.mp4")              # Files API, no token cost
+r = ember.ask([video(file_id=fid), "List every action the user takes."])   # ask() picks Responses for file_id
+```
+
+Notes from our probes (2026-11-29):
+- `reasoning_effort` defaults to `"max"` on Ember; with a small `max_tokens` the reasoning can use the whole output budget and return no text. The client defaults to `"minimal"` (`"none"` is rejected).
+- The free `/v1/responses/input_tokens` count under-reports audio about 2.7× (166 counted vs 454 billed for a 34 s clip). Estimates for audio and video are multiplied by 3 before reserving.
+
+### API key
+
+1. `META_MODEL_API_KEY` in the environment (for example under `infisical run -- …`), or
+2. Infisical vault via Universal Auth, configured by `EMBER_VAULT_*` env vars or an untracked `.ember-vault.json` one level above the repo. The key is never printed or written to the logs.
+
+### Where the logs go
+
+By default one level above the repo (outside any worktree), shared by all lanes:
+
+| Path | What |
+|---|---|
+| `spend/<lane>.jsonl` | one line per call: `ts` (UTC), `lane`, `model`, `endpoint`, `status`, full `usage`, `usd`, `billed` (`yes` / `no` / `unknown`), the pre-call estimate, `request_id`, optional `tag` |
+| `trace/<lane>.jsonl` | the same line plus a redacted description of the prompt (text up to 400 chars, media as name/size/sha256 — never the bytes) and the output length/hash; `trace_content="full"` adds a redacted output excerpt |
+| `spend/.pending/` | reservations of calls in flight |
+
+`billed` semantics: `yes` — a 200 with usage; `no` — rejected before inference (4xx, 429, 502, 503), $0; `unknown` — a 500/504 or a lost connection, logged at the worst-case estimate so that the hard stop stays safe. `recount.py` reports confirmed spend and the upper bound separately.
+
+### Re-count the spend
+
+```bash
+python3 scripts/recount.py                    # ../spend by default, or ./trace in the published repo
+python3 scripts/recount.py trace --usage-usd 0.42   # compare with the Meta Usage page total, to the cent
+```
+
+It prints per-lane tokens and $, the recounted total, the sum of logged values and any mismatching line; exit code 1 on a mismatch.
+
+### Media preparation
+
+`ember_core.media` builds ffmpeg commands — cut a clip (`cut_cmd`, `cut_around_cmd`), extract audio from mp4 (`extract_audio_cmd`), lower bitrate/height/fps (`lower_bitrate_cmd`), silence intervals (`mute_cmd`), blur a rectangle (`blur_cmd`) — and `media.run()` executes them through the `mini-heavy` job queue by default.
+
+## Tests
+
+```bash
+python3 -m pytest -q          # offline, fake transport
+python3 scripts/smoke_audio.py AUDIO.wav REFERENCE.txt   # one live call
+```
+
+## Pricing used
+
+`muse-ember-1.0`, per 1M tokens (https://dev.meta.ai/docs/pricing-rate-limits, read 2026-11-29): input $0.10, cached input $0.004, output $0.50 (reasoning tokens count as output). Requests over 200K input tokens are billed at $0.30 / $0.012 / $1.50 in full.
+
+## License
+
+MIT
