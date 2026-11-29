@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from conftest import FAKE_KEY, chat_ok, read_jsonl
-from ember_core import BudgetExceeded, EmberHTTPError, EmberSchemaError, TransportError
+from ember_core import BudgetExceeded, EmberEstimateError, EmberHTTPError, EmberSchemaError, TransportError
 from ember_core import media, parts as P
 from ember_core.client import redact
 from ember_core.ledger import Ledger
@@ -68,26 +68,94 @@ def test_text_only_uses_heuristic_without_count_call(api, make_client, dirs):
     api.add("/chat/completions", body=chat_ok())
     make_client().chat(["short prompt"])
     assert api.paths() == ["/chat/completions"]
-    assert read_jsonl(dirs[0] / "test.jsonl")[0]["est_method"] == "heuristic"
+    assert read_jsonl(dirs[0] / "test.jsonl")[0]["est_method"] == "text heuristic"
 
 
-def test_audio_estimate_counts_and_multiplies_by_3(api, make_client, dirs, tmp_path):
+def test_audio_estimate_from_duration_plus_counted_text(api, make_client, dirs, tmp_path):
     wav = tmp_path / "a.wav"
     wav.write_bytes(b"RIFF" + b"\0" * 2000)
     api.add("/responses/input_tokens", body={"object": "response.input_tokens", "input_tokens": 166})
     api.add("/chat/completions", body=chat_ok(prompt=454, completion=100))
-    make_client().chat(["Transcribe.", P.audio(wav)], max_tokens=2000)
+    c = make_client(duration_probe=lambda path: 33.8)
+    c.chat(["Transcribe.", P.audio(wav)], max_tokens=2000)
     assert api.paths() == ["/responses/input_tokens", "/chat/completions"]
+    # the count request carries only the text part (the server does not count media anyway)
+    assert [x["type"] for x in api.calls[0]["body"]["input"][0]["content"]] == ["input_text"]
     rec = read_jsonl(dirs[0] / "test.jsonl")[0]
-    assert rec["est_input_tokens"] == 498 and rec["est_method"] == "count×3"
-    assert rec["est_usd_max"] == float(cost_tokens(498, 2000))
-    assert rec["est_input_tokens"] >= rec["usage"]["prompt_tokens"]  # 3x covers the 2.7x under-count
-    # the count request is in Responses shape with inline audio
-    cnt = api.calls[0]["body"]["input"][0]["content"]
-    assert cnt[1]["type"] == "input_audio" and cnt[1]["input_audio"]["format"] == "wav"
-    # trace keeps only a description of the audio, never the bytes
+    # text 166×1.2 → 200, audio 33.8 s × 9 tok/s × 1.5 → 457
+    assert rec["est_input_tokens"] == 200 + 457 and "audio 33.8s" in rec["est_method"]
+    assert rec["est_input_tokens"] >= rec["usage"]["prompt_tokens"]
+    # (3) the reservation includes the full output budget
+    assert rec["est_usd_max"] == float(cost_tokens(657, 2000))
     t = read_jsonl(dirs[1] / "test.jsonl")[0]
     assert t["request"][0]["content"][1]["type"] == "audio" and "data" not in json.dumps(t["request"])
+    assert "path" not in json.dumps(t["request"])
+
+
+def test_regression_60s_video_reserves_at_least_20k_tokens(api, make_client, dirs, tmp_path):
+    mp4 = tmp_path / "v.mp4"
+    mp4.write_bytes(b"0" * 100)
+    api.add("/responses/input_tokens", body={"input_tokens": 215})  # what the free count really said
+    api.add("/chat/completions", body=chat_ok(prompt=15892, completion=300))
+    c = make_client(duration_probe=lambda path: 60.1)
+    c.chat(["What happens in this clip?", P.video(mp4)], max_tokens=1000)
+    rec = read_jsonl(dirs[0] / "test.jsonl")[0]
+    assert rec["est_input_tokens"] >= 20_000 and rec["est_input_tokens"] >= rec["usage"]["prompt_tokens"]
+    assert "video 60.1s" in rec["est_method"]
+
+
+def test_parallel_long_videos_cannot_break_the_lane_budget(api, make_client, dirs, tmp_path):
+    mp4 = tmp_path / "v.mp4"
+    mp4.write_bytes(b"0" * 100)
+    api.delay = 0.05
+    api.add("/responses/input_tokens", body={"input_tokens": 20})
+    api.add("/chat/completions", body=chat_ok(prompt=37_000, completion=1000))  # a 143 s clip, ~259 tok/s
+    c = make_client(budget="0.013", duration_probe=lambda path: 143.0)
+    # each reserve: (24 + 56,843) × $0.10/1M + 1000 × $0.50/1M ≈ $0.00619 → two fit in $0.013
+    ok, refused = [], []
+
+    def go():
+        try:
+            ok.append(c.chat(["q", P.video(mp4)], max_tokens=1000))
+        except BudgetExceeded:
+            refused.append(1)
+
+    th = [threading.Thread(target=go) for _ in range(6)]
+    [t.start() for t in th]
+    [t.join() for t in th]
+    spent = sum(r["usd"] for r in read_jsonl(dirs[0] / "test.jsonl"))
+    assert len(ok) == 2 and len(refused) == 4 and spent <= 0.013
+
+
+def test_no_ffprobe_refuses_instead_of_zero_estimate(api, make_client, dirs, tmp_path, monkeypatch):
+    from ember_core import client as C
+    mp4 = tmp_path / "v.mp4"
+    mp4.write_bytes(b"0" * 100)
+    monkeypatch.setattr(C.shutil, "which", lambda name: None)
+    api.add("/chat/completions", body=chat_ok())
+    c = make_client(duration_probe=C.ffprobe_duration)  # the real probe function, with ffprobe "missing"
+    with pytest.raises(EmberEstimateError):
+        c.chat(["x", P.video(mp4)])
+    assert api.calls == [] and not (dirs[0] / "test.jsonl").exists()
+    assert not list((dirs[0] / ".pending").glob("*.json"))
+
+
+def test_remote_media_needs_duration_and_pdf_defaults(api, make_client, dirs, tmp_path):
+    api.add("/responses/input_tokens", body={"input_tokens": 10})
+    api.add("/responses", body={"status": "completed", "output": [], "usage": {"input_tokens": 5, "output_tokens": 1}})
+    api.add("/chat/completions", body=chat_ok())  # image/pdf inline go through Chat Completions
+    c = make_client(budget="1.00")
+    with pytest.raises(EmberEstimateError):
+        c.ask(["x", P.video(file_id="file-v")])
+    assert all(x["path"] != "/responses" for x in api.calls)
+    c.ask(["x", P.video(file_id="file-v", duration_s=10)])
+    c.ask(["x", P.image(url="https://example.com/a.png")])
+    pdf = tmp_path / "d.pdf"
+    pdf.write_bytes(b"%PDF-1.4 <</Type /Pages>> <</Type /Page>> <</Type /Page>> %%EOF")
+    c.ask(["x", P.pdf(pdf)])
+    c.ask(["x", P.pdf(file_id="file-p")])
+    est = [r["est_input_tokens"] for r in read_jsonl(dirs[0] / "test.jsonl")]
+    assert est == [12 + 3975, 12 + 2400, 12 + 6600, 12 + 330_000]  # 10 s video, image, 2-page pdf, unknown pdf → 100 p
 
 
 # ---------- hard stop ----------------------------------------------------

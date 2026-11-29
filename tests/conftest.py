@@ -67,10 +67,17 @@ def dirs(tmp_path):
 def make_client(api, dirs):
     sleeps = []
 
+    probed = []
+
+    def fake_probe(path):  # stands in for ffprobe: never touches the real binary
+        probed.append(path)
+        return 30.0
+
     def _make(lane="test", budget="0.30", **kw):
+        kw.setdefault("duration_probe", fake_probe)
         c = EmberClient(lane, budget, api_key=FAKE_KEY, base_url="https://api.meta.ai/v1", transport=api,
                         spend_dir=dirs[0], trace_dir=dirs[1], sleep=sleeps.append, **kw)
-        c.sleeps = sleeps
+        c.sleeps, c.probed = sleeps, probed
         return c
 
     return _make

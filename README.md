@@ -32,7 +32,7 @@ r = ember.ask([video(file_id=fid), "List every action the user takes."])   # ask
 
 Notes from our probes (2026-11-29):
 - `reasoning_effort` defaults to `"max"` on Ember; with a small `max_tokens` the reasoning can use the whole output budget and return no text. The client defaults to `"minimal"` (`"none"` is rejected).
-- The free `/v1/responses/input_tokens` count under-reports audio about 2.7× (166 counted vs 454 billed for a 34 s clip). Estimates for audio and video are multiplied by 3 before reserving.
+- The free `/v1/responses/input_tokens` count does not count media at all: a 34 s audio clip, a 60 s and a 143 s video all counted 166–215 tokens, while the 60 s video was billed 15,892 prompt tokens. So the pre-call estimate sizes media itself: audio 9 tokens/s and video 265 tokens/s from the clip duration (local `ffprobe`, header read only), 1,600 tokens per image and 2,200 per PDF page (not yet measured), each ×1.5, plus the server count of the text part ×1.2. Remote media (`file_id` / URL) needs `duration_s=` (audio/video) or `pages=` (PDF; otherwise 100 pages are assumed). If a clip cannot be sized (no ffprobe, no duration) the call is refused with `EmberEstimateError` — never a zero estimate. The reservation always includes the full `max_tokens` output budget.
 
 ### API key
 

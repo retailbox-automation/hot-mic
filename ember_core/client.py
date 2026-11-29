@@ -6,11 +6,16 @@ redacted line to trace/<lane>.jsonl.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import math
+import os
 import random
 import re
+import shutil
+import subprocess
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -25,9 +30,17 @@ from .keys import PROJECT_DIR, load_credentials
 from .ledger import Ledger, utc_now
 from .pricing import CONTEXT_WINDOW, MODEL, cost_tokens, cost_usage, normalize_usage, to_float
 
-# The free /responses/input_tokens count under-reports audio about 2.7x (probe 2026-11-29:
-# 166 counted vs 454 billed), so media estimates are multiplied before reserving.
-DEFAULT_MULTIPLIERS = {"text": 1.2, "image": 1.5, "pdf": 1.5, "file": 1.5, "audio": 3.0, "video": 3.0}
+# ---- pre-call estimate constants -----------------------------------------
+# The free /responses/input_tokens count does NOT count media at all: a 34 s audio clip,
+# a 60 s video and a 143 s video all counted 166-215 tokens (probes 2026-11-29), while the
+# 60 s video was billed 15,892 prompt tokens. So media is estimated from its own size:
+AUDIO_TOKENS_PER_S = 9      # probe 2026-11-29: 34 s wav billed 454 prompt tokens, ~150 of them text
+VIDEO_TOKENS_PER_S = 265    # HOTMIC probe 2026-11-29T02:58Z: 60.1 s mp4 with sound billed 15,892
+IMAGE_TOKENS = 1600         # not measured yet: conservative default per image
+PDF_PAGE_TOKENS = 2200      # not measured yet: conservative default per page (text + page image)
+PDF_MAX_PAGES = 100         # the API reads text of the first 100 pages (/docs/file-handling)
+MEDIA_SAFETY = 1.5          # margin on every media estimate
+TEXT_SAFETY = 1.2           # margin on the server count of the text part
 RETRY_NOT_BILLED = {429, 502, 503}   # rejected before inference
 RETRY_MAYBE_BILLED = {500}           # e.g. model output parsing failure after inference
 NO_RETRY_MAYBE_BILLED = {504}        # docs: the same request will time out again
@@ -53,6 +66,26 @@ class EmberSchemaError(EmberError):
 
 class TransportError(EmberError):
     pass
+
+
+class EmberEstimateError(EmberError):
+    """The cost of a call cannot be bounded (e.g. no ffprobe, or a remote clip without duration_s)."""
+
+
+def ffprobe_duration(path: str) -> float:
+    """Media duration in seconds via local ffprobe (a light metadata read)."""
+    exe = shutil.which("ffprobe")
+    if not exe:
+        raise EmberEstimateError("ffprobe not found: cannot bound the cost of an audio/video call")
+    r = subprocess.run([exe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                       capture_output=True, text=True, timeout=60)
+    try:
+        d = float(r.stdout.strip())
+    except ValueError:
+        raise EmberEstimateError(f"ffprobe could not read the duration of {Path(path).name}") from None
+    if d <= 0:
+        raise EmberEstimateError(f"ffprobe returned duration {d} for {Path(path).name}")
+    return d
 
 
 @dataclass
@@ -108,7 +141,7 @@ class EmberClient:
                  model: str = MODEL, timeout: float = 180.0, max_retries: int = 5,
                  reasoning_effort: str = "minimal", max_tokens: int = 4000,
                  prompt_cache_key: str | None = None,
-                 multipliers: dict | None = None, estimate: str = "auto",
+                 duration_probe: Callable[[str], float] | None = None, estimate: str = "auto",
                  trace_content: str = "prompt", sleep: Callable[[float], None] = time.sleep):
         if estimate not in ("auto", "count", "heuristic"):
             raise ValueError("estimate must be auto|count|heuristic")
@@ -123,7 +156,7 @@ class EmberClient:
         self.model, self.timeout, self.max_retries = model, timeout, max_retries
         self.reasoning_effort, self.max_tokens = reasoning_effort, max_tokens
         self.prompt_cache_key = prompt_cache_key
-        self.multipliers = {**DEFAULT_MULTIPLIERS, **(multipliers or {})}
+        self.duration_probe = duration_probe or ffprobe_duration
         self.estimate_mode, self.trace_content = estimate, trace_content
         self.sleep = sleep
         self.stats = {"calls": 0, "count_calls": 0, "retries": 0}
@@ -198,7 +231,7 @@ class EmberClient:
 
     # ---- estimate -----------------------------------------------------
     def count_input_tokens(self, parts_or_messages, *, system: str | None = None) -> int:
-        """Free server-side count (Responses rendering). Under-reports audio; see DEFAULT_MULTIPLIERS."""
+        """Free server-side count (Responses rendering). It does not count media; see VIDEO_TOKENS_PER_S."""
         msgs = self._messages(parts_or_messages, system)
         return self._count(self._responses_input(msgs))
 
@@ -235,18 +268,55 @@ class EmberClient:
                 n += 200_000
         return min(n, CONTEXT_WINDOW)
 
+    def _duration(self, p: P.Part) -> float:
+        if p.meta.get("duration_s"):
+            return float(p.meta["duration_s"])
+        if p.meta.get("path") and os.path.exists(p.meta["path"]):
+            return self.duration_probe(p.meta["path"])
+        if p.data_b64:
+            suffix = ".mp4" if p.kind == "video" else (".mp3" if p.audio_format == "mp3" else ".wav")
+            with tempfile.NamedTemporaryFile(suffix=suffix) as fh:
+                fh.write(base64.b64decode(p.data_b64))
+                fh.flush()
+                return self.duration_probe(fh.name)
+        raise EmberEstimateError(f"{p.kind} by file_id/url: pass duration_s= so the cost can be bounded")
+
+    def _media_tokens(self, p: P.Part) -> tuple[int, str]:
+        if p.kind in ("audio", "video"):
+            d = self._duration(p)
+            rate = AUDIO_TOKENS_PER_S if p.kind == "audio" else VIDEO_TOKENS_PER_S
+            return math.ceil(d * rate * MEDIA_SAFETY), f"{p.kind} {d:.1f}s"
+        if p.kind == "image":
+            return math.ceil(IMAGE_TOKENS * MEDIA_SAFETY), "image"
+        pages = min(int(p.meta.get("pages") or PDF_MAX_PAGES), PDF_MAX_PAGES)
+        return math.ceil(pages * PDF_PAGE_TOKENS * MEDIA_SAFETY), f"pdf {pages}p"
+
     def _estimate(self, msgs: list[dict]) -> tuple[int, str]:
+        """Worst-case input tokens: text part (server count ×1.2, or a pessimistic heuristic) plus
+        each media part sized by duration / pages / count (×1.5). Raises EmberEstimateError when
+        a media part cannot be sized — never a zero estimate."""
         parts = self._all_parts(msgs)
-        kinds = {p.kind for p in parts}
-        media = kinds - {"text"}
+        media = [p for p in parts if p.kind != "text"]
+        texts = [p for p in parts if p.kind == "text"]
+        media_tokens, notes = 0, []
+        for p in media:
+            n, note = self._media_tokens(p)
+            media_tokens += n
+            notes.append(note)
         if self.estimate_mode == "heuristic" or (self.estimate_mode == "auto" and not media):
-            return self._heuristic(parts), "heuristic"
-        try:
-            counted = self._count(self._responses_input(msgs))
-        except EmberError:
-            return self._heuristic(parts), "heuristic-fallback"
-        mult = max(self.multipliers.get(k, 1.5) for k in kinds) if kinds else 1.0
-        return min(math.ceil(counted * mult), CONTEXT_WINDOW), f"count×{mult:g}"
+            text_tokens, how = self._heuristic(texts), "text heuristic"
+        else:
+            text_only = [{"role": m["role"], "content": m["content"] if isinstance(m["content"], str)
+                          else [p for p in m["content"] if p.kind == "text"]} for m in msgs]
+            text_only = [m for m in text_only if m["content"]]
+            try:
+                text_tokens = math.ceil(self._count(self._responses_input(text_only)) * TEXT_SAFETY) \
+                    if text_only else 300
+                how = f"text count×{TEXT_SAFETY:g}"
+            except EmberError:
+                text_tokens, how = self._heuristic(texts), "text heuristic-fallback"
+        method = how + ("; " + ", ".join(notes) + f" ×{MEDIA_SAFETY:g}" if notes else "")
+        return min(text_tokens + media_tokens, CONTEXT_WINDOW), method
 
     # ---- public calls -------------------------------------------------
     def chat(self, parts_or_messages: Iterable, *, system: str | None = None, schema: dict | None = None,

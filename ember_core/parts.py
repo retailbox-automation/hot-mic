@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import mimetypes
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -93,7 +94,7 @@ class Part:
             d["file_id"] = self.file_id
         if self.url:
             d["url"] = self.url
-        d.update({k: v for k, v in self.meta.items() if k in ("bytes", "sha256", "mime", "name")})
+        d.update({k: v for k, v in self.meta.items() if k in ("bytes", "sha256", "mime", "name", "duration_s", "pages")})
         return d
 
 
@@ -103,7 +104,15 @@ def _load(path: str | Path) -> tuple[bytes, dict]:
     raw = p.read_bytes()
     if len(raw) > INLINE_LIMIT:
         raise ValueError(f"{p.name}: {len(raw)} bytes > 50 MB inline limit; upload it and use file_id")
-    return raw, {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()[:16], "name": p.name}
+    # "path" is used locally for the cost estimate (ffprobe); describe() never puts it in the trace
+    return raw, {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()[:16], "name": p.name,
+                 "path": str(p.resolve())}
+
+
+def pdf_page_count(raw: bytes) -> int | None:
+    """Page count from the PDF bytes (/Type /Page objects); None if it cannot be read."""
+    n = len(re.findall(rb"/Type\s*/Page(?![a-zA-Z])", raw))
+    return n or None
 
 
 def text(s: str) -> Part:
@@ -118,34 +127,45 @@ def image(path: str | Path | None = None, *, url: str | None = None, file_id: st
     return Part("image", data_b64=base64.b64encode(raw).decode(), mime=mime, meta={**meta, "mime": mime})
 
 
-def audio(path: str | Path | None = None, *, file_id: str | None = None, url: str | None = None) -> Part:
+def audio(path: str | Path | None = None, *, file_id: str | None = None, url: str | None = None,
+          duration_s: float | None = None) -> Part:
+    """duration_s is required for file_id/url audio (the cost estimate needs it)."""
     if file_id or url:
-        return Part("audio", file_id=file_id, url=url)
+        return Part("audio", file_id=file_id, url=url, meta={"duration_s": duration_s} if duration_s else {})
     ext = Path(path).suffix.lower()
     if ext not in _AUDIO_FMT:
         raise ValueError(f"audio must be .wav or .mp3 (got {ext}); convert with ember_core.media")
     raw, meta = _load(path)
     mime = "audio/wav" if ext == ".wav" else "audio/mpeg"
+    if duration_s:
+        meta["duration_s"] = duration_s
     return Part("audio", data_b64=base64.b64encode(raw).decode(), mime=mime, audio_format=_AUDIO_FMT[ext],
                 meta={**meta, "mime": mime})
 
 
 def video(path: str | Path | None = None, *, url: str | None = None, file_id: str | None = None,
-          fps: float | None = None) -> Part:
+          fps: float | None = None, duration_s: float | None = None) -> Part:
+    """duration_s is required for file_id/url video (the cost estimate needs it)."""
     if file_id or url:
-        return Part("video", url=url, file_id=file_id, meta={"fps": fps} if fps else {})
+        meta = {k: v for k, v in (("fps", fps), ("duration_s", duration_s)) if v}
+        return Part("video", url=url, file_id=file_id, meta=meta)
     if Path(path).suffix.lower() != ".mp4":
         raise ValueError("video must be .mp4")
     raw, meta = _load(path)
     if fps:
         meta["fps"] = fps
+    if duration_s:
+        meta["duration_s"] = duration_s
     return Part("video", data_b64=base64.b64encode(raw).decode(), mime="video/mp4", meta={**meta, "mime": "video/mp4"})
 
 
-def pdf(path: str | Path | None = None, *, url: str | None = None, file_id: str | None = None) -> Part:
+def pdf(path: str | Path | None = None, *, url: str | None = None, file_id: str | None = None,
+        pages: int | None = None) -> Part:
+    """pages: page count for file_id/url PDFs (otherwise the estimate assumes the 100-page maximum)."""
     if file_id or url:
-        return Part("pdf", url=url, file_id=file_id)
+        return Part("pdf", url=url, file_id=file_id, meta={"pages": pages} if pages else {})
     raw, meta = _load(path)
+    meta["pages"] = pages or pdf_page_count(raw)
     return Part("pdf", data_b64=base64.b64encode(raw).decode(), mime="application/pdf",
                 filename=Path(path).name, meta={**meta, "mime": "application/pdf"})
 
