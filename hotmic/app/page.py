@@ -22,9 +22,10 @@ TEST_CARDS = {"4242424242424242", "4111111111111111", "4000056655665556", "40128
 
 TITLES = {"spoken_password": "Password spoken", "spoken_card": "Card number spoken", "spoken_key": "Key read aloud",
           "card_on_screen": "Card number on screen", "key_on_screen": "Key on screen",
-          "password_on_screen": "Password on screen", "after_guest": "Talk after guest left"}
-ACTIONS = {"spoken": "Mute audio", "screen": "Blur area", "after_guest": "Cut tail"}
-DONE = {"spoken": "Muted", "screen": "Blurred", "after_guest": "Cut"}
+          "password_on_screen": "Password on screen", "after_guest": "Talk after guest left",
+          "away": "Talk while the guest was away"}
+ACTIONS = {"spoken": "Mute audio", "screen": "Blur area", "after_guest": "Cut tail", "away": "Mute audio"}
+DONE = {"spoken": "Muted", "screen": "Blurred", "after_guest": "Cut", "away": "Muted"}
 
 
 def esc(s) -> str:
@@ -142,6 +143,10 @@ def moments(rep: dict) -> list[dict]:
         out.append({"kind": kind, "mod": mod, "start": f["start"], "end": f["end"], "title": TITLES.get(kind, kind),
                     "sub": sub, "action": action_done, "done": DONE[mod], "ci": [i],
                     "note": "inside the cut tail" if inside_cut else ""})
+    for a, b in (rep.get("mask") or {}).get("away") or []:   # a mask action from the participant timeline, not a finding
+        out.append({"kind": "away", "mod": "away", "start": float(a), "end": float(b), "title": TITLES["away"],
+                    "sub": "hosts only: the guest had dropped and came back", "action": ACTIONS["away"],
+                    "done": DONE["away"], "ci": [], "note": ""})
     out.sort(key=lambda m: m["start"])
     ex = rep.get("exit") or {}
     if cut is not None:
@@ -321,7 +326,7 @@ def _frame(src: str | None, cls: str, overlay: str = "", label: str = "") -> str
 
 def _card(m: dict, fr: dict, k: int) -> str:
     before, after = fr.get("before"), fr.get("after")
-    if m["mod"] == "spoken":
+    if m["mod"] in ("spoken", "away"):
         after_html = _frame(after or before, "after", f'<div class="ovl">{MUTE}</div>',
                             "cut with the tail" if m["note"] else "")
     elif m["mod"] == "after_guest":
@@ -331,6 +336,7 @@ def _card(m: dict, fr: dict, k: int) -> str:
         after_html = _frame(after, "after")
     label = {"spoken": f"{mmss(m['start'])}–{mmss(m['end'])}",
              "screen": f"{mmss(m['start'])}–{mmss(m['end'])}",
+             "away": f"{mmss(m['start'])}–{mmss(m['end'])}",
              "after_guest": f"after {mmss(m['start'])}"}[m["mod"]]
     if m["note"] and m["mod"] != "after_guest":
         label += " · " + m["note"]

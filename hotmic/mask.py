@@ -17,6 +17,11 @@ CARD_BELOW_MIN = 160   # ...but at least 16 % of the frame height (0-1000 units)
 TEXT_BELOW = 1.5       # a key or password box also covers 1.5x its height below: the value often wraps onto the
                        # next line, and the model can box the label line instead (mtgA 2026-12-02:
                        # "aws_secret_access_key =" boxed, the key itself on the line under it)
+AWAY_PAD_START = 0.75  # a guest away (left → rejoined): the mute starts 0.75 s after the "left" time and ends 0.75 s
+AWAY_PAD_END = 0.75    # after the "joined" time. The model's participant times run early (demo mtgC 2026-12-02, timed
+                       # against the audio of the original: "left" 19.0 vs the guest's last word 19.38 and the host's
+                       # first word 20.16; "joined" 25.0 vs the host's last word 25.30 and the guest's "I'm back" 26.08),
+                       # so [19.75, 25.75] keeps 0.37 / 0.41 s of silence on the left and 0.45 / 0.33 s on the right.
 KEY_RIGHT = 1.0        # a key box also covers 1x its width to the right: keys are long lines and the model's box
                        # can stop mid-line (pbp 2026-11-29: the tail "…xRfiCYEXAMPLEKEY" stayed readable)
 
@@ -26,6 +31,7 @@ class MaskPlan:
     mute: list[tuple[float, float]] = field(default_factory=list)
     blur: list[dict] = field(default_factory=list)       # {"start","end","x","y","w","h","why"}
     cut_at: float | None = None
+    away: list[tuple[float, float]] = field(default_factory=list)   # mutes for a guest who was away and came back
     actions: list[str] = field(default_factory=list)
 
 
@@ -61,8 +67,10 @@ def box_px(box, frame_w: int, frame_h: int, below: float = 0.0, right: float = 0
 
 
 def plan(confirmed: list[dict], exit_t: float | None, duration: float, frame_w: int, frame_h: int,
-         widen: dict[int, float] | None = None, grow_box: dict[int, float] | None = None) -> MaskPlan:
-    """widen: {index: extra seconds} from the re-listen check; grow_box: {index: extra box growth} from the
+         widen: dict[int, float] | None = None, grow_box: dict[int, float] | None = None,
+         away: list | None = None) -> MaskPlan:
+    """away: [(left_t, joined_t, ...)] from verify.away_windows — hosts talking while the guest was out of the call.
+    widen: {index: extra seconds} from the re-listen check; grow_box: {index: extra box growth} from the
     re-look check (a secret still readable on a frame of the clean copy)."""
     grow_box = grow_box or {}
     mp = MaskPlan()
@@ -83,6 +91,12 @@ def plan(confirmed: list[dict], exit_t: float | None, duration: float, frame_w: 
             mp.blur.append({"start": max(0.0, a - SCREEN_PAD), "end": min(duration, b + SCREEN_PAD),
                             "x": x, "y": y, "w": w, "h": h, "why": f["kind"], "finding": i})
             mp.actions.append(f"blur {'whole frame' if full else f'{w}x{h} at {x},{y}'} {a:.1f}–{b:.1f}s ({f['kind']})")
+    for w in away or []:
+        a, b = round(float(w[0]) + AWAY_PAD_START, 2), round(min(duration, float(w[1]) + AWAY_PAD_END), 2)
+        if b > a:
+            mp.away.append((a, b))
+            mp.mute.append((a, b))
+            mp.actions.append(f"mute {a:.1f}–{b:.1f}s (talk while the guest was away)")
     mp.mute = _merge(mp.mute)
     if exit_t is not None and exit_t < duration - 1.0:
         mp.cut_at = round(exit_t, 2)

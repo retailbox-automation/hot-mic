@@ -9,7 +9,8 @@ withholds the recap if any rule below fires; a withheld recap is never attached 
 - the value of any finding of the report (compared as digits and as a normalised string);
 - a run of 13–19 digits that passes Luhn;
 - a password / passcode / PIN word followed by a value;
-- a known key format (the rules of verify.py).
+- a known key format (the rules of verify.py);
+- 2+ significant words heard only in muted talk (a guest away, the cut tail): "recap withheld: mentions muted talk".
 """
 from __future__ import annotations
 
@@ -106,6 +107,65 @@ def password_hit(recap: str) -> bool:
     return False
 
 
+STOPWORDS = set("""a an the and or but if then so to of in on at by for from with about as into over under up out off
+is are was were be been being am do does did done have has had will would shall should can could may might must
+i me my we us our you your he him his she her it its they them their this that these those there here what which who
+whom whose when where why how all any both each few more most other some such no not only own same than too very
+just now also again once okay ok yes yeah right well oh thanks thank sorry bye hi hello please let lets get got go
+going im ill ive id were well youre theyre shes hes its thats dont didnt cant wont isnt arent next step steps
+said say says one two three four five six seven eight nine ten first""".split())
+
+
+def _stem(w: str) -> str:
+    for suf in ("ing", "ed", "es", "s"):
+        if len(w) > len(suf) + 3 and w.endswith(suf):
+            return w[:-len(suf)]
+    return w
+
+
+def _words(s: str) -> list[str]:
+    return [_stem(w) for w in (re.sub(r"[’']", "", x) for x in re.findall(r"[A-Za-z’']+", (s or "").lower()))
+            if len(w) >= 3 and w not in STOPWORDS]
+
+
+def muted_spans(rep: dict) -> list[tuple[float, float]]:
+    """Talk that does not reach the client by design: a guest away (mask "away") and the cut tail."""
+    m = rep.get("mask") or {}
+    spans = [(float(a), float(b)) for a, b in m.get("away") or []]
+    if m.get("cut_at") is not None:
+        spans.append((float(m["cut_at"]), float(rep.get("duration") or m["cut_at"]) + 1.0))
+    return spans
+
+
+def muted_words(rep: dict) -> set[str]:
+    """Significant words heard ONLY inside muted spans. The transcript is per audio window (start time t, ~10 s);
+    a word's time is estimated by its position in the window's text, spread over the window."""
+    spans = muted_spans(rep)
+    rows = sorted(rep.get("transcript") or [], key=lambda r: float(r.get("t", 0)))
+    if not spans or not rows:
+        return set()
+    dur = float(rep.get("duration") or 0)
+    inside, outside = set(), set()
+    for k, r in enumerate(rows):
+        a = float(r["t"])
+        b = min(a + 10.0, dur) if dur else a + 10.0
+        allw = re.findall(r"[A-Za-z’']+", (r.get("said") or "").lower())
+        n = max(len(allw), 1)
+        for i, raw in enumerate(allw):
+            w = _stem(re.sub(r"[’']", "", raw))
+            if len(w) < 3 or w in STOPWORDS:
+                continue
+            t = a + (b - a) * (i + 0.5) / n
+            (inside if any(x <= t <= y for x, y in spans) else outside).add(w)
+    return inside - outside
+
+
+def muted_talk_hit(recap: str, rep: dict, at_least: int = 2) -> bool:
+    """The recap repeats at least `at_least` distinct significant words heard only in muted talk."""
+    mw = muted_words(rep)
+    return len(mw & set(_words(recap))) >= at_least if mw else False
+
+
 def key_hit(recap: str) -> bool:
     ok, _ = check_key(recap, recap)
     return ok
@@ -123,6 +183,8 @@ def screen(recap: str, rep: dict) -> list[str]:
         reasons.append("contains a password/passcode/PIN word with a value after it")
     if key_hit(recap):
         reasons.append("contains a known key format")
+    if muted_talk_hit(recap, rep):
+        reasons.append("mentions muted talk")
     return reasons
 
 
