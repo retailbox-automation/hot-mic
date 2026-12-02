@@ -18,6 +18,7 @@ from .. import mask as M
 from .. import notes as NT
 from .. import recap as RC
 from .. import scan as S
+from .. import scene as SC
 from . import frames as FR
 from . import page as PG
 
@@ -77,6 +78,8 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
                      if f["kind"].startswith("spoken") else f for f in confirmed]
             return plan(moved, *a, **kw)
         M.plan = shifted_plan
+    # the blur of an on-screen secret starts where its screen began (picture jump in its box), never after the model's time
+    cut = SC.FfmpegSceneCut(out / "work", lane=S.MEDIA_LANE, heavy=heavy, lookahead=M.SCENE_AHEAD)
     try:
         if earlier is not None:
             drop = ("mask_check", "clean_copy", "app", "replayed", "recheck_usd", "total_usd", "checked_at",
@@ -85,10 +88,10 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
             rep["findings_from"] = Path(findings_from).name
             if rep["verdict"] == "hold":
                 (out / "work").mkdir(parents=True, exist_ok=True)
-                S.mask_and_check(ember, path, rep, out, heavy=heavy, work=out / "work")
+                S.mask_and_check(ember, path, rep, out, heavy=heavy, work=out / "work", scene_cut=cut)
         else:
             rep = S.scan(path, out, internal_orgs=internal_orgs, do_mask=True, ember=ember, heavy=heavy,
-                         work_dir=out / "work")
+                         work_dir=out / "work", scene_cut=cut)
     finally:
         M.SPOKEN_PAD_BEFORE, M.SPOKEN_PAD_AFTER = pads
         M.plan = plan

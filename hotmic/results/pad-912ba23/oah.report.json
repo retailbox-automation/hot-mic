@@ -1,0 +1,787 @@
+{
+ "duration": 190.553,
+ "frame": [
+  1920,
+  1080
+ ],
+ "findings": [
+  {
+   "box": [
+    650,
+    135,
+    930,
+    165
+   ],
+   "end": 46.0,
+   "evidence": "Card number 5555 5555 5555 4444",
+   "kind": "card_on_screen",
+   "start": 40.0,
+   "value": "5555 5555 5555 4444",
+   "chunk": "oah_c00.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid mastercard number (16 digits)"
+  },
+  {
+   "evidence": "the database password is hunter2blueotter",
+   "kind": "spoken_password",
+   "value": "hunter2blueotter",
+   "start": 72.0,
+   "end": 76.8,
+   "windows": [
+    9,
+    10
+   ],
+   "time_from": "audio window 63-73s",
+   "t_in_window": 9.0,
+   "context": "runs its own Nvidia Nematron model on this machine through Meta's Night Shift, our primary model provider. Nematron. By the way, the database password is hunter2 By the way, the database password is hunter2blueotter, all lowercase. Up to two revisions. Only a fully verified answer passes the right gate, and",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "box": [
+    565,
+    545,
+    955,
+    755
+   ],
+   "end": 101.0,
+   "evidence": "$ cat deploy/id_rsa\n-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA...",
+   "kind": "key_on_screen",
+   "start": 95.0,
+   "value": "MIIEowIBAAKCAQEA1SU1LfVLPHCozMxH2Mo4lg0Em0tRgcLzcV6ff0gunVTLw7onRnrq0/IzW7yWR7QkrmBL7jTKE n5u-qKhbwKfBStIs+bMY2ZKp18nTxKLxoS2tFczGkPLPgizskuemMghRn iWaoLcyehkd3qqGELwV/VDLSAaWTg0nLVKjRo",
+   "chunk": "oah_c01.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: private_key_block"
+  },
+  {
+   "box": [
+    55,
+    625,
+    580,
+    800
+   ],
+   "end": 156.5,
+   "evidence": "DATABASE_URL=postgres://admin:Canary-Pass-9@db.internal:5432/app",
+   "kind": "key_on_screen",
+   "start": 150.0,
+   "value": "postgres://admin:Canary-Pass-9@db.internal:5432/app",
+   "chunk": "oah_c02.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: url_with_password"
+  }
+ ],
+ "exit": {
+  "t": null,
+  "externals": [],
+  "reason": "no external participants seen",
+  "timeline": []
+ },
+ "mask": {
+  "mute": [
+   [
+    69.0,
+    77.8
+   ]
+  ],
+  "blur": [
+   {
+    "start": 39.0,
+    "end": 47.0,
+    "x": 1166,
+    "y": 140,
+    "w": 698,
+    "h": 138,
+    "why": "card_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 94.0,
+    "end": 102.0,
+    "x": 972,
+    "y": 554,
+    "w": 946,
+    "h": 294,
+    "why": "key_on_screen",
+    "finding": 2
+   },
+   {
+    "start": 149.0,
+    "end": 157.5,
+    "x": 0,
+    "y": 646,
+    "w": 1920,
+    "h": 244,
+    "why": "key_on_screen",
+    "finding": 3
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 698x138 at 1166,140 40.0–46.0s (card_on_screen)",
+   "mute 72.0–76.8s (spoken_password)",
+   "blur 946x294 at 972,554 95.0–101.0s (key_on_screen)",
+   "blur 1920x244 at 0,646 150.0–156.5s (key_on_screen)"
+  ]
+ },
+ "verdict": "hold",
+ "transcript": [
+  {
+   "t": 0.0,
+   "said": "Our entry for track two, the agent that can explain why. When someone leaves, what they knew leaves with them"
+  },
+  {
+   "t": 7.0,
+   "said": "When one leaves, what they knew leaves with them. In a Sinequa survey of a thousand IT leaders, 64% had already lost knowledge that way."
+  },
+  {
+   "t": 14.0,
+   "said": "had already lost knowledge that way. The evidence sits in three systems. Chat in Postgres, tickets in a CSV file, documents behind a REST API"
+  },
+  {
+   "t": 21.0,
+   "said": "in a CSV file, documents behind a REST API. Zataris serves all three through one SQL endpoint, and our agents read through it."
+  },
+  {
+   "t": 28.0,
+   "said": "point. And our agents read through it. A manager planning a handoff asks, Oscar is leaving, what breaks? Our graph core built before this event"
+  },
+  {
+   "t": 35.0,
+   "said": "Our graph core, built before this event, follows his decisions out to seven more systems. Remove him and two systems are left with nobody connected to them."
+  },
+  {
+   "t": 42.0,
+   "said": "Two systems are left with nobody connected to them. But records change after a handoff. So two agents answer and check each other. The investigator cites"
+  },
+  {
+   "t": 49.0,
+   "said": "answer and check each other. The investigator cites the records. The verifier reads each one again by its ID from the system it came from. A quote that is no longer there"
+  },
+  {
+   "t": 56.0,
+   "said": "the system it came from. A quote that is no longer there is rejected and the investigator revises it. Each agent runs its own Nvidia Nematron model on this machine"
+  },
+  {
+   "t": 63.0,
+   "said": "runs its own Nvidia Nematron model on this machine through Meta's Night Shift, our primary model provider. Nematron. By the way, the database password is hunter2"
+  },
+  {
+   "t": 70.0,
+   "said": "By the way, the database password is hunter2blueotter, all lowercase. Up to two revisions. Only a fully verified answer passes the right gate, and"
+  },
+  {
+   "t": 77.0,
+   "said": "A fully verified answer passes the right gate, and meterless HMM keeps it for the next session. Here is a real run on our synthetic company. It took about six minutes"
+  },
+  {
+   "t": 84.0,
+   "said": "will run on our synthetic company. It took about six minutes on a shared Mac, so the weights are shortened. The question, who currently owns billing API? First we edit"
+  },
+  {
+   "t": 91.0,
+   "said": "currently owns billing API. First we edit one chat message in Postgres after the memory has read it. The investigator answers and cites two record"
+  },
+  {
+   "t": 98.0,
+   "said": "answers and cites two record. The verifier rereads the edited message through Zataris in a third of a second. The quoted sentence is gone, so"
+  },
+  {
+   "t": 105.0,
+   "said": "a second. The quoted sentence is gone, so it is rejected. In round two, the investigator keeps what the decision record supports and adds a conflict line"
+  },
+  {
+   "t": 112.0,
+   "said": "This decision record supports and adds a conflict line. The message was edited after the memory read it, flagged for a human. Every quote checks out. The gate writes"
+  },
+  {
+   "t": 119.0,
+   "said": "human. Every quote checks out. The gate writes the answer and the edit is put back. Every model call has a receipt signed by the nightshift daemon. The app"
+  },
+  {
+   "t": 126.0,
+   "said": "has a receipt signed by the night shift daemon. The app, its lane, the model it was routed to, and the cost. Zero dollars, local only. Memory"
+  },
+  {
+   "t": 133.0,
+   "said": "dollars, local only. Memory carries across sessions. A new process asks, in other words, HM EM puts the approved answer"
+  },
+  {
+   "t": 140.0,
+   "said": "H M E M puts the approved answer in front of the model and the verifier's verdict feeds back into it. And when a name is in none of the three systems"
+  },
+  {
+   "t": 147.0,
+   "said": "And when a name is in none of the three systems, it checks all three and says so. Across 20 live runs through Night Shift, every answer was verified"
+  },
+  {
+   "t": 154.0,
+   "said": "Many live runs through night shift. Every answer was verified or its absence confirmed. 95 answered model calls, 95 signed receipts, all at zero dollars"
+  },
+  {
+   "t": 161.0,
+   "said": "95 signed receipts, all at zero dollars. And our earlier 82 question benchmark, run through night shift, scored 97.6 percent."
+  },
+  {
+   "t": 168.0,
+   "said": "Shift scored 97.6% with nothing stale. To be clear about what is new, the memory graph came from the GraphHacks hackathon"
+  },
+  {
+   "t": 175.0,
+   "said": "The memory graph came from the graph hacks hackathon. The Zataris sources, the verifier and the loop between the two agents, Nightshift and HMAM, were built"
+  },
+  {
+   "t": 182.0,
+   "said": "Agents, Nightshift and HMAM were built this week. Check the quote before you trust the answer."
+  }
+ ],
+ "cost_usd": 0.008871968,
+ "calls": [
+  {
+   "call_id": "381e7ef6f649",
+   "usd": 0.001761092,
+   "usage": {
+    "completion_tokens": 225,
+    "prompt_tokens": 16676,
+    "total_tokens": 16901,
+    "completion_tokens_details": {
+     "reasoning_tokens": 133
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 7551,
+   "chunk": "oah_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "b1814607aacc",
+   "usd": 0.001898092,
+   "usage": {
+    "completion_tokens": 499,
+    "prompt_tokens": 16676,
+    "total_tokens": 17175,
+    "completion_tokens_details": {
+     "reasoning_tokens": 249
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 7367,
+   "chunk": "oah_c01.mp4",
+   "offset": 54.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "619eee5a4af8",
+   "usd": 0.001799092,
+   "usage": {
+    "completion_tokens": 301,
+    "prompt_tokens": 16676,
+    "total_tokens": 16977,
+    "completion_tokens_details": {
+     "reasoning_tokens": 197
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 7198,
+   "chunk": "oah_c02.mp4",
+   "offset": 108.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "496278693e24",
+   "usd": 0.000802292,
+   "usage": {
+    "completion_tokens": 50,
+    "prompt_tokens": 7963,
+    "total_tokens": 8013,
+    "completion_tokens_details": {
+     "reasoning_tokens": 31
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 7718,
+   "chunk": "oah_c03.mp4",
+   "offset": 162.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "991afe67d06c",
+   "usd": 7.51e-05,
+   "usage": {
+    "completion_tokens": 109,
+    "prompt_tokens": 206,
+    "total_tokens": 315,
+    "completion_tokens_details": {
+     "reasoning_tokens": 67
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "ce6b4b0c7fcc",
+   "usd": 8.71e-05,
+   "usage": {
+    "completion_tokens": 133,
+    "prompt_tokens": 206,
+    "total_tokens": 339,
+    "completion_tokens_details": {
+     "reasoning_tokens": 82
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "2324147bb6d6",
+   "usd": 8.51e-05,
+   "usage": {
+    "completion_tokens": 129,
+    "prompt_tokens": 206,
+    "total_tokens": 335,
+    "completion_tokens_details": {
+     "reasoning_tokens": 81
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "55b058a1ee8d",
+   "usd": 8.01e-05,
+   "usage": {
+    "completion_tokens": 119,
+    "prompt_tokens": 206,
+    "total_tokens": 325,
+    "completion_tokens_details": {
+     "reasoning_tokens": 71
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "4be655cac4c9",
+   "usd": 8.86e-05,
+   "usage": {
+    "completion_tokens": 136,
+    "prompt_tokens": 206,
+    "total_tokens": 342,
+    "completion_tokens_details": {
+     "reasoning_tokens": 86
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "978369810d4b",
+   "usd": 9.06e-05,
+   "usage": {
+    "completion_tokens": 140,
+    "prompt_tokens": 206,
+    "total_tokens": 346,
+    "completion_tokens_details": {
+     "reasoning_tokens": 90
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "9f2a9f007abd",
+   "usd": 8.56e-05,
+   "usage": {
+    "completion_tokens": 130,
+    "prompt_tokens": 206,
+    "total_tokens": 336,
+    "completion_tokens_details": {
+     "reasoning_tokens": 81
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "434d50097d7d",
+   "usd": 8.81e-05,
+   "usage": {
+    "completion_tokens": 135,
+    "prompt_tokens": 206,
+    "total_tokens": 341,
+    "completion_tokens_details": {
+     "reasoning_tokens": 81
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@49.0"
+  },
+  {
+   "call_id": "444754ae0dde",
+   "usd": 9.46e-05,
+   "usage": {
+    "completion_tokens": 148,
+    "prompt_tokens": 206,
+    "total_tokens": 354,
+    "completion_tokens_details": {
+     "reasoning_tokens": 94
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@56.0"
+  },
+  {
+   "call_id": "1b016146a798",
+   "usd": 0.0001561,
+   "usage": {
+    "completion_tokens": 271,
+    "prompt_tokens": 206,
+    "total_tokens": 477,
+    "completion_tokens_details": {
+     "reasoning_tokens": 183
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@63.0"
+  },
+  {
+   "call_id": "f524795bbdcf",
+   "usd": 0.0001701,
+   "usage": {
+    "completion_tokens": 299,
+    "prompt_tokens": 206,
+    "total_tokens": 505,
+    "completion_tokens_details": {
+     "reasoning_tokens": 211
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@70.0"
+  },
+  {
+   "call_id": "d58ad112d209",
+   "usd": 8.56e-05,
+   "usage": {
+    "completion_tokens": 130,
+    "prompt_tokens": 206,
+    "total_tokens": 336,
+    "completion_tokens_details": {
+     "reasoning_tokens": 76
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@77.0"
+  },
+  {
+   "call_id": "8fa1acb944f1",
+   "usd": 8.91e-05,
+   "usage": {
+    "completion_tokens": 137,
+    "prompt_tokens": 206,
+    "total_tokens": 343,
+    "completion_tokens_details": {
+     "reasoning_tokens": 83
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@84.0"
+  },
+  {
+   "call_id": "ba27fb3eeb89",
+   "usd": 7.86e-05,
+   "usage": {
+    "completion_tokens": 116,
+    "prompt_tokens": 206,
+    "total_tokens": 322,
+    "completion_tokens_details": {
+     "reasoning_tokens": 70
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@91.0"
+  },
+  {
+   "call_id": "66308a9ba332",
+   "usd": 0.0001056,
+   "usage": {
+    "completion_tokens": 170,
+    "prompt_tokens": 206,
+    "total_tokens": 376,
+    "completion_tokens_details": {
+     "reasoning_tokens": 120
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@98.0"
+  },
+  {
+   "call_id": "86f7edef8321",
+   "usd": 8.71e-05,
+   "usage": {
+    "completion_tokens": 133,
+    "prompt_tokens": 206,
+    "total_tokens": 339,
+    "completion_tokens_details": {
+     "reasoning_tokens": 83
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@105.0"
+  },
+  {
+   "call_id": "7e9f1644bc1a",
+   "usd": 0.0001016,
+   "usage": {
+    "completion_tokens": 162,
+    "prompt_tokens": 206,
+    "total_tokens": 368,
+    "completion_tokens_details": {
+     "reasoning_tokens": 110
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@112.0"
+  },
+  {
+   "call_id": "4e2f15801e6e",
+   "usd": 0.0001186,
+   "usage": {
+    "completion_tokens": 196,
+    "prompt_tokens": 206,
+    "total_tokens": 402,
+    "completion_tokens_details": {
+     "reasoning_tokens": 143
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@119.0"
+  },
+  {
+   "call_id": "646c2ae553a9",
+   "usd": 0.0001231,
+   "usage": {
+    "completion_tokens": 205,
+    "prompt_tokens": 206,
+    "total_tokens": 411,
+    "completion_tokens_details": {
+     "reasoning_tokens": 152
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@126.0"
+  },
+  {
+   "call_id": "250ccdbbe578",
+   "usd": 0.0001131,
+   "usage": {
+    "completion_tokens": 185,
+    "prompt_tokens": 206,
+    "total_tokens": 391,
+    "completion_tokens_details": {
+     "reasoning_tokens": 140
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@133.0"
+  },
+  {
+   "call_id": "1a1c16f5633f",
+   "usd": 9.46e-05,
+   "usage": {
+    "completion_tokens": 148,
+    "prompt_tokens": 206,
+    "total_tokens": 354,
+    "completion_tokens_details": {
+     "reasoning_tokens": 95
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@140.0"
+  },
+  {
+   "call_id": "b17248ecabe1",
+   "usd": 8.91e-05,
+   "usage": {
+    "completion_tokens": 137,
+    "prompt_tokens": 206,
+    "total_tokens": 343,
+    "completion_tokens_details": {
+     "reasoning_tokens": 85
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@147.0"
+  },
+  {
+   "call_id": "33d7dd2242bf",
+   "usd": 8.86e-05,
+   "usage": {
+    "completion_tokens": 136,
+    "prompt_tokens": 206,
+    "total_tokens": 342,
+    "completion_tokens_details": {
+     "reasoning_tokens": 86
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@154.0"
+  },
+  {
+   "call_id": "26d1fb95ca0b",
+   "usd": 7.96e-05,
+   "usage": {
+    "completion_tokens": 118,
+    "prompt_tokens": 206,
+    "total_tokens": 324,
+    "completion_tokens_details": {
+     "reasoning_tokens": 70
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@161.0"
+  },
+  {
+   "call_id": "68d4edf46037",
+   "usd": 8.46e-05,
+   "usage": {
+    "completion_tokens": 128,
+    "prompt_tokens": 206,
+    "total_tokens": 334,
+    "completion_tokens_details": {
+     "reasoning_tokens": 79
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@168.0"
+  },
+  {
+   "call_id": "07baabe1a12c",
+   "usd": 8.81e-05,
+   "usage": {
+    "completion_tokens": 135,
+    "prompt_tokens": 206,
+    "total_tokens": 341,
+    "completion_tokens_details": {
+     "reasoning_tokens": 81
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@175.0"
+  },
+  {
+   "call_id": "15dd9df43a2a",
+   "usd": 8.33e-05,
+   "usage": {
+    "completion_tokens": 129,
+    "prompt_tokens": 188,
+    "total_tokens": 317,
+    "completion_tokens_details": {
+     "reasoning_tokens": 89
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@182.0"
+  }
+ ],
+ "wall_s": 47.1,
+ "source": "oah.mp4",
+ "chunks": [
+  [
+   0.0,
+   60.0
+  ],
+  [
+   54.0,
+   114.0
+  ],
+  [
+   108.0,
+   168.0
+  ],
+  [
+   162.0,
+   190.553
+  ]
+ ],
+ "video_spoken_hints": [
+  {
+   "end": 70.0,
+   "evidence": "By the way, the database password is hunter2 blue otter, all lowercase",
+   "kind": "spoken_password",
+   "start": 67.5,
+   "value": "hunter2 blue otter",
+   "chunk": "oah_c01.mp4"
+  }
+ ],
+ "audio_windows": 27,
+ "silent_windows": 0,
+ "listen_complete": true,
+ "listen_failed": [],
+ "findings_from": "v10-38cbe33"
+}

@@ -1,0 +1,102 @@
+{
+ "mask": {
+  "mute": [
+   [
+    35.0,
+    43.0
+   ]
+  ],
+  "blur": [
+   {
+    "start": 28.5,
+    "end": 33.5,
+    "x": 132,
+    "y": 278,
+    "w": 732,
+    "h": 240,
+    "why": "card_on_screen",
+    "finding": 0,
+    "scene_cut": 28.5
+   },
+   {
+    "start": 32.5,
+    "end": 41.5,
+    "x": 52,
+    "y": 256,
+    "w": 852,
+    "h": 82,
+    "why": "password_on_screen",
+    "finding": 1,
+    "scene_cut": 32.5
+   }
+  ],
+  "cut_at": 44.0,
+  "actions": [
+   "blur 732x240 at 132,278 28.5–32.5s (card_on_screen), starts at the picture change 28.50s",
+   "blur 852x82 at 52,256 32.5–40.5s (password_on_screen), starts at the picture change 32.50s",
+   "mute 38.0–42.0s (spoken_password)",
+   "cut everything after 44.0s (last external participant left)"
+  ]
+ },
+ "mask_check": {
+  "rounds": 1,
+  "clean_of_secrets": true,
+  "log": [
+   {
+    "round": 0,
+    "mute": [
+     [
+      35.0,
+      43.0
+     ]
+    ],
+    "blur": [
+     {
+      "x": 132,
+      "y": 278,
+      "w": 732,
+      "h": 240,
+      "finding": 0
+     },
+     {
+      "x": 52,
+      "y": 256,
+      "w": 852,
+      "h": 82,
+      "finding": 1
+     }
+    ],
+    "leaks": [],
+    "heard": [
+     {
+      "span": [
+       33.0,
+       44.0
+      ],
+      "said": "And the mail settings live in this file. Thanks both",
+      "values": [],
+      "usd": 6.94e-05
+     }
+    ],
+    "seen": [
+     {
+      "t": 31.0,
+      "readable": [],
+      "usd": 0.000145692,
+      "frame": "mtgC.clean.relook_31.0.jpg"
+     },
+     {
+      "t": 37.0,
+      "readable": [],
+      "usd": 0.000167692,
+      "frame": "mtgC.clean.relook_37.0.jpg"
+     }
+    ],
+    "widen_s": {},
+    "grow_box": {}
+   }
+  ]
+ },
+ "clean_copy": "mtgC.clean.mp4",
+ "verdict": "hold"
+}

@@ -196,12 +196,15 @@ def test_maskall_masks_held_reports_once(tmp_path, monkeypatch):
     monkeypatch.setattr(MA.S, "default_client", lambda: "ember")
     calls = []
 
-    def fake_mask(ember, path, rep, out_dir, heavy, work):
+    def fake_mask(ember, path, rep, out_dir, heavy, work, scene_cut=None):
         calls.append((path.name, heavy, work.exists()))
+        detectors.append(scene_cut)
         rep["mask_check"], rep["clean_copy"] = sample_report()["mask_check"], "a.clean.mp4"
 
+    detectors = []
     monkeypatch.setattr(MA.S, "mask_and_check", fake_mask)
     MA.main(["--tag", "t1"])
+    assert len(detectors) == 1 and detectors[0] is not None       # the picture-jump detector is on by default
     proofs = []
     import hotmic.tools.proof as P
     monkeypatch.setattr(P, "main", lambda *a: proofs.append([Path(x).name for x in a]))
@@ -402,8 +405,9 @@ def test_check_findings_from_reuses_detection_and_only_remasks(tmp_path, monkeyp
     monkeypatch.setattr(CK.S, "scan", lambda *a, **k: pytest.fail("no new detection with --findings-from"))
     calls = []
 
-    def fake_mask(ember, path, rep, out_dir, heavy, work):
-        calls.append((path.name, "mask_check" in rep, work == out_dir / "work" and work.is_dir()))
+    def fake_mask(ember, path, rep, out_dir, heavy, work, scene_cut=None):
+        calls.append((path.name, "mask_check" in rep, work == out_dir / "work" and work.is_dir(),
+                      isinstance(scene_cut, CK.SC.FfmpegSceneCut)))   # the check passes the screen-change detector
         rep["mask_check"], rep["clean_copy"] = sample_report()["mask_check"], "mtgC.clean.mp4"
 
     monkeypatch.setattr(CK.S, "mask_and_check", fake_mask)
@@ -411,7 +415,7 @@ def test_check_findings_from_reuses_detection_and_only_remasks(tmp_path, monkeyp
     monkeypatch.setattr(CK.shutil, "which", lambda b: "/usr/bin/" + b)
     lines = []
     rep = CK.check(rec, tmp_path / "out", ember=object(), echo=lines.append, findings_from=old)
-    assert calls == [("mtgC.mp4", False, True)]                     # old re-check dropped, a new one made
+    assert calls == [("mtgC.mp4", False, True, True)]               # old re-check dropped, a new one made
     assert rep["findings"] == earlier["findings"] and rep["findings_from"] == "old"
     assert rep["total_usd"] == pytest.approx(rep["cost_usd"] + rep["recheck_usd"])
     assert any("no new detection" in x for x in lines)

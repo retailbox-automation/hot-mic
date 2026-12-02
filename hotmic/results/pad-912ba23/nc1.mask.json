@@ -1,0 +1,144 @@
+{
+ "mask": {
+  "mute": [
+   [
+    81.0,
+    88.0
+   ],
+   [
+    137.5,
+    146.0
+   ]
+  ],
+  "blur": [
+   {
+    "start": 29.9,
+    "end": 40.5,
+    "x": 1150,
+    "y": 688,
+    "w": 424,
+    "h": 228,
+    "why": "card_on_screen",
+    "finding": 0,
+    "scene_cut": 29.9
+   },
+   {
+    "start": 109.0,
+    "end": 115.0,
+    "x": 0,
+    "y": 910,
+    "w": 1920,
+    "h": 134,
+    "why": "key_on_screen",
+    "finding": 2,
+    "scene_cut": null
+   },
+   {
+    "start": 109.9,
+    "end": 117.0,
+    "x": 0,
+    "y": 734,
+    "w": 1920,
+    "h": 202,
+    "why": "key_on_screen",
+    "finding": 3,
+    "scene_cut": 109.9
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 424x228 at 1150,688 30.0–39.5s (card_on_screen), starts at the picture change 29.90s",
+   "mute 84.0–87.0s (spoken_password)",
+   "blur 1920x134 at 0,910 110.0–114.0s (key_on_screen)",
+   "blur 1920x202 at 0,734 110.0–116.0s (key_on_screen), starts at the picture change 109.90s",
+   "mute 140.5–145.0s (spoken_card)"
+  ]
+ },
+ "mask_check": {
+  "rounds": 1,
+  "clean_of_secrets": true,
+  "log": [
+   {
+    "round": 0,
+    "mute": [
+     [
+      81.0,
+      88.0
+     ],
+     [
+      137.5,
+      146.0
+     ]
+    ],
+    "blur": [
+     {
+      "x": 1150,
+      "y": 688,
+      "w": 424,
+      "h": 228,
+      "finding": 0
+     },
+     {
+      "x": 0,
+      "y": 910,
+      "w": 1920,
+      "h": 134,
+      "finding": 2
+     },
+     {
+      "x": 0,
+      "y": 734,
+      "w": 1920,
+      "h": 202,
+      "finding": 3
+     }
+    ],
+    "leaks": [],
+    "heard": [
+     {
+      "span": [
+       79.0,
+       90.0
+      ],
+      "said": "The 26 call sites... The login is off step... Ask them. Then the ladder runs",
+      "values": [],
+      "usd": 0.0001084
+     },
+     {
+      "span": [
+       135.5,
+       148.0
+      ],
+      "said": "senses chose. Nothing is de... Expire on 9 28",
+      "values": [],
+      "usd": 0.0001748
+     }
+    ],
+    "seen": [
+     {
+      "t": 35.2,
+      "readable": [],
+      "usd": 0.0003078,
+      "frame": "nc1.clean.relook_35.2.jpg"
+     },
+     {
+      "t": 112.0,
+      "readable": [],
+      "usd": 0.000312192,
+      "frame": "nc1.clean.relook_112.0.jpg"
+     },
+     {
+      "t": 113.45,
+      "readable": [],
+      "usd": 0.0003388,
+      "frame": "nc1.clean.relook_113.5.jpg"
+     }
+    ],
+    "widen_s": {},
+    "grow_box": {}
+   }
+  ]
+ },
+ "clean_copy": "nc1.clean.mp4",
+ "verdict": "hold"
+}
