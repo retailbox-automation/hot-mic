@@ -390,6 +390,11 @@ def test_heavy_run_copies_inputs_runs_in_remote_dir_and_copies_back(tmp_path):
     job = fake.calls[2]
     assert job[:2] == ["mini-heavy", media.PROJECT_DIR.name] and job[job.index("--cwd") + 1] == rd
     assert "--no-sync-wait" in job and job[-1].startswith("ffmpeg ") and "-i in/in0_my_clip.mp4" in job[-1]
+    assert job[job.index("--mem-gb") + 1] == "1"                     # default memory estimate for the queue gate
+    fake2 = FakeRunner()
+    media.run(media.extract_audio_cmd(src, tmp_path / "out" / "a.wav"), lane="CT2911-EMBER-HOTMIC", runner=fake2,
+              mem_gb=3.5)
+    assert fake2.calls[2][fake2.calls[2].index("--mem-gb") + 1] == "3.5"
     assert job[-1].endswith(" out/a.wav") and str(tmp_path) not in job[-1]
     assert fake.calls[3] == ["rsync", "-a", f"mini:{rd}/out/a.wav", str(tmp_path / "out" / "a.wav")]
     assert len(fake.calls) == 4 and not any("rm" in " ".join(c).split() for c in fake.calls)

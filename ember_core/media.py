@@ -125,18 +125,21 @@ def _split_io(argv: list[str]) -> tuple[list[int], int]:
     return ins, len(argv) - 1
 
 
+DEFAULT_MEM_GB = 1.0   # memory estimate for the queue's admission gate; cutting, muting and audio extraction stay well below
+
+
 def heavy_argv(argv: list[str], *, lane: str, timeout: str = "30m", remote_dir: str | None = None,
-               project: str | None = None) -> list[str]:
+               project: str | None = None, mem_gb: float = DEFAULT_MEM_GB) -> list[str]:
     """Queue job for an argv whose paths are already relative to remote_dir."""
     remote_dir = check_remote_dir(remote_dir or default_remote_dir(lane))
     project = project or PROJECT_DIR.name
     cmd = " ".join(shlex.quote(a) for a in argv)
-    return [MINI_HEAVY, project, "--lane", lane, "--timeout", timeout, "--cwd", remote_dir, "--no-sync-wait",
-            "--", cmd]
+    return [MINI_HEAVY, project, "--lane", lane, "--timeout", timeout, "--mem-gb", f"{float(mem_gb):g}",
+            "--cwd", remote_dir, "--no-sync-wait", "--", cmd]
 
 
 def plan_remote(argv: list[str], *, lane: str, remote_dir: str | None = None, timeout: str = "30m",
-                local_out_dir: str | Path | None = None) -> dict:
+                local_out_dir: str | Path | None = None, mem_gb: float = DEFAULT_MEM_GB) -> dict:
     """Pure: every command a heavy run will execute, in order (used by run() and the tests)."""
     remote_dir = check_remote_dir(remote_dir or default_remote_dir(lane))
     ins, out_i = _split_io(argv)
@@ -157,7 +160,7 @@ def plan_remote(argv: list[str], *, lane: str, remote_dir: str | None = None, ti
     q = shlex.quote
     steps = [["ssh", SSH_HOST, f"mkdir -p {q(remote_dir + '/in')} {q(remote_dir + '/out')}"]]
     steps += [["rsync", "-a", src, f"{SSH_HOST}:{remote_dir}/{dst}"] for src, dst in uploads]
-    steps.append(heavy_argv(remote_argv, lane=lane, timeout=timeout, remote_dir=remote_dir))
+    steps.append(heavy_argv(remote_argv, lane=lane, timeout=timeout, remote_dir=remote_dir, mem_gb=mem_gb))
     steps.append(["rsync", "-a", f"{SSH_HOST}:{remote_dir}/out/{out_name}", str(dest_dir / out_local.name)])
     return {"remote_dir": remote_dir, "steps": steps, "local_output": str(dest_dir / out_local.name),
             "remote_argv": remote_argv}
@@ -165,7 +168,7 @@ def plan_remote(argv: list[str], *, lane: str, remote_dir: str | None = None, ti
 
 def run(argv: list[str], *, lane: str, heavy: bool = True, timeout: str = "30m", check: bool = True,
         remote_dir: str | None = None, local_out_dir: str | Path | None = None,
-        runner=subprocess.run) -> subprocess.CompletedProcess:
+        runner=subprocess.run, mem_gb: float = DEFAULT_MEM_GB) -> subprocess.CompletedProcess:
     """Run an ffmpeg command. heavy=True (default): copy inputs to the queue host, queue the job in
     remote_dir, copy the output back (to local_out_dir or next to the given output).
 
@@ -175,7 +178,8 @@ def run(argv: list[str], *, lane: str, heavy: bool = True, timeout: str = "30m",
         return runner(argv, check=check, capture_output=True, text=True, cwd=str(PROJECT_DIR))
     if runner is subprocess.run and not shutil.which(MINI_HEAVY):
         raise RuntimeError(f"{MINI_HEAVY} not found: use heavy=False to run ffmpeg on this machine")
-    plan = plan_remote(argv, lane=lane, remote_dir=remote_dir, timeout=timeout, local_out_dir=local_out_dir)
+    plan = plan_remote(argv, lane=lane, remote_dir=remote_dir, timeout=timeout, local_out_dir=local_out_dir,
+                       mem_gb=mem_gb)
     Path(plan["local_output"]).parent.mkdir(parents=True, exist_ok=True)
     last = None
     for step in plan["steps"]:
