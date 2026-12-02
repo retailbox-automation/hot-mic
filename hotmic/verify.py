@@ -252,3 +252,26 @@ def last_external_exit(events: list[dict], internal_orgs=("retailbox",), interna
     if last_exit is None:
         return Exit(None, sorted(externals), tl, "an external participant is still present at the end")
     return Exit(last_exit, sorted(externals), tl, f"last external participant left at {last_exit:.1f}s")
+
+
+def away_windows(timeline: list[dict]) -> list[tuple[float, float, str]]:
+    """[(left_t, joined_t, name)]: an external guest left, no other external was in the call, and the SAME guest
+    joined again. The talk in between is hosts only (a mask action, not a finding). A final exit with no rejoin is
+    not a window (the tail cut covers it); another external still in the call means there was a listener: no window;
+    internal participants never open or close one. timeline: the rows of Exit.timeline (with their "external" flag)."""
+    present: set[str] = set()
+    out, away = [], None          # away: (left_t, name) while no external is in the call
+    for e in sorted(timeline, key=lambda e: float(e.get("t", 0))):
+        if not e.get("external"):
+            continue
+        name, ev, t = e.get("name", ""), e.get("event"), float(e.get("t", 0))
+        if ev in ("present", "joined"):
+            if away and ev == "joined" and name == away[1] and t > away[0]:
+                out.append((away[0], t, name))
+            away = None
+            present.add(name)
+        elif ev == "left":
+            present.discard(name)
+            if not present:
+                away = (t, name)
+    return out

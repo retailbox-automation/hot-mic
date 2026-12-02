@@ -15,7 +15,7 @@ from ember_core import EmberClient, media
 
 from . import detect as D
 from . import mask as M
-from .verify import last_external_exit, verify_finding
+from .verify import away_windows, last_external_exit, verify_finding
 
 LANE = "hotmic"
 LANE_BUDGET = "0.80"
@@ -50,11 +50,11 @@ def review(det: D.Detection, duration: float, frame: tuple[int, int], internal_o
         rows.append({**f, "confirmed": v.confirmed, "check": v.check, "reason": v.reason})
     ex = last_external_exit(det.participants, internal_orgs=internal_orgs)
     confirmed = [r for r in rows if r["confirmed"]]
-    mp = M.plan(confirmed, ex.t, duration, *frame)
+    mp = M.plan(confirmed, ex.t, duration, *frame, away=away_windows(ex.timeline))
     return {"duration": duration, "frame": list(frame), "findings": rows,
             "exit": {"t": ex.t, "externals": ex.externals, "reason": ex.reason, "timeline": ex.timeline},
-            "mask": {"mute": mp.mute, "blur": mp.blur, "cut_at": mp.cut_at, "actions": mp.actions},
-            "verdict": "hold" if (confirmed or mp.cut_at is not None) else "clear",
+            "mask": {"mute": mp.mute, "blur": mp.blur, "cut_at": mp.cut_at, "actions": mp.actions, "away": mp.away},
+            "verdict": "hold" if (confirmed or mp.cut_at is not None or mp.away) else "clear",
             "transcript": det.transcript,
             "cost_usd": det.usd, "calls": det.calls}
 
@@ -202,7 +202,8 @@ def mask_and_check(ember: EmberClient, path: Path, rep: dict, out_dir: Path, rou
     grow: dict[int, float] = {}
     log = []
     for rnd in range(rounds):
-        mp = M.plan(confirmed, rep["exit"]["t"], rep["duration"], *rep["frame"], widen=widen, grow_box=grow)
+        mp = M.plan(confirmed, rep["exit"]["t"], rep["duration"], *rep["frame"], widen=widen, grow_box=grow,
+                    away=away_windows(rep["exit"].get("timeline") or []))
         media.run(M.ffmpeg_cmd(str(path), str(clean), mp), lane=MEDIA_LANE, timeout="30m", heavy=heavy)
         cut = mp.cut_at if mp.cut_at is not None else rep["duration"] + 1
         entry = {"round": rnd, "mute": mp.mute, "blur": [{k: b[k] for k in ("x", "y", "w", "h", "finding")}
@@ -239,6 +240,7 @@ def mask_and_check(ember: EmberClient, path: Path, rep: dict, out_dir: Path, rou
             break
     rep["mask"]["actions"] = mp.actions
     rep["mask"]["mute"], rep["mask"]["blur"], rep["mask"]["cut_at"] = mp.mute, mp.blur, mp.cut_at
+    rep["mask"]["away"] = mp.away
     rep["mask_check"] = {"rounds": len(log), "clean_of_secrets": not (log and log[-1].get("leaks")), "log": log}
     if log and log[-1].get("leaks"):
         rep["verdict"] = "hold"
