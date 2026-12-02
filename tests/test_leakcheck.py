@@ -121,6 +121,24 @@ def test_value_evidence_rough_line_and_heard_words_leak(rep):
     assert not run("nothing of it", rep2)["leaks"]
 
 
+def seen_rep(rep, readable):
+    log = {"round": 1, "heard": [], "seen": [{"t": 36.5, "readable": readable, "usd": 0.0, "frame": "f.jpg"}]}
+    return dict(rep, findings=[], transcript=[], mask_check={"log": [log]})
+
+
+def test_what_the_recheck_read_on_the_screen_leaks_wherever_it_stands(rep):
+    rp = seen_rep(rep, ["Plumtree-Orbit-77", "xRfiCYEXAMPLEKEY"])
+    res = LC.check({"index.html": "<p>ok</p>", "report.json": '{"a": "plumtree-orbit-77"}'}, rp)
+    assert [lk["file"] for lk in res["leaks"]] == ["report.json"]
+    assert res["leaks"][0]["sources"] == ["seen-readable:1.0"]
+    assert LC.check({"x.txt": "the tail ...xRfiCYEXAMPLEKEY"}, rp)["leaks"]       # as written
+    assert LC.check({"x.txt": "only EXAMPLEKEY is left"}, rp)["leaks"]            # a partial read: a piece at a word edge
+    assert not LC.check({"x.txt": "the guest dropped; a sunny day"}, rp)["leaks"]       # control: nothing of it
+    assert not LC.check({"x.txt": "a Plumtree-Orbit-77"}, seen_rep(rep, []))["leaks"]     # nothing read, nothing to find
+    out = json.dumps(res) + LC.format_result(res, Path("/x/e"), Path("/x/r.json"), ["report.json"])
+    assert "plumtree" not in out.lower()
+
+
 def test_a_phrase_written_with_html_entities_is_found(rep):
     line = [r["said"] for r in rep["transcript"] if "'" in r["said"]][0]
     assert run(line.replace("'", "&#x27;"), rep)["leaks"]

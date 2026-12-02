@@ -13,12 +13,13 @@ The rule (what is a leak, from the values of the findings of the original report
    (card, password, pin, passcode, key, token, secret, code, account, ending). Digits of the value are taken without
    spaces and hyphens, and so are the digits of the text.
 3. The whole value (as written, without spaces, letters and digits only), the evidence of a finding, a line of the rough
-   transcript of the original and what the re-check heard are leaks wherever they stand.
+   transcript of the original, what the re-check heard (mask_check.log[].heard) and what it read on the screen
+   (mask_check.log[].seen[].readable; handled as a value, so its pieces follow rules 1 and 2) are leaks wherever they stand.
 4. A match that the rule lets pass is not swallowed: it is listed as excluded, with the match, its place, 20 characters
    around it and the reason ("inside a word", "not standalone", "no label nearby").
 
-Values shorter than 4 characters are not looked for (they match everyday text); a phrase (evidence, a rough line, a heard
-line) shorter than 8 characters is the same. The page's own <style> and the notes.json key "field" are not content.
+Thresholds: a value shorter than 4 characters and a phrase (evidence, a rough line, a heard line) shorter than 8 characters
+are not looked for - shorter ones give false alarms on service words. The page's own <style> and the notes.json key "field" are not content.
 A leak is reported by its place only, never by its text: the check does not repeat a secret.
 """
 from __future__ import annotations
@@ -101,6 +102,9 @@ def _sources(rep: dict):
             phrases.append((f"heard:{e.get('round')}.{j}", h.get("said") or ""))
             for v in h.get("values") or []:
                 values.append((f"heard-value:{e.get('round')}.{j}", str(v)))
+        for j, seen in enumerate(e.get("seen") or []):          # what the re-look still read on a frame of the clean copy
+            for v in seen.get("readable") or []:
+                values.append((f"seen-readable:{e.get('round')}.{j}", str(v)))
     return values, phrases
 
 
