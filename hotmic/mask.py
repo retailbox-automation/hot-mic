@@ -2,19 +2,28 @@
 and cut everything after the last external participant left. The command runs locally or on a job queue (ember_core.media)."""
 from __future__ import annotations
 
+import math
+
 from dataclasses import dataclass, field
 
 SPOKEN_PAD_BEFORE = 3.0  # speech times come from ~10-s audio windows: the value can start before the finding
 SPOKEN_PAD_AFTER = 1.0   # (pbp 2026-11-29: with 0.6 s the first digits "739" of a PIN stayed audible)
 SCREEN_PAD = 1.0       # seconds of blur around an on-screen secret
 BOX_GROW = 0.15        # enlarge the model's box by 15 % of its width on the left and right (boxes are approximate)
-BOX_GROW_Y = 0.6       # ...and by 60 % of its height above and below: the box often sits half a line too high or
-                       # low, and a blur that stops mid-line leaves half of every character readable (demo mtgC,
-                       # 2026-12-02: the lower half of a password stayed readable with 15 %)
+BOX_GROW_Y = 0.6       # ...by 60 % of its height below: the box often sits half a line too high, and a blur that
+                       # stops mid-line leaves half of every character readable (demo mtgC, 2026-12-02)...
+BOX_UP = 0.15          # ...and by only 15 % of its height above: measured on all 24 on-screen findings of the 8 held
+                       # recordings and the demo (hotmic/results/box-offsets.md), the most the box top sat below the
+                       # value's top was 3.8 px on a 54 px box (pbp); (3.8 + 4) / 54 = 0.144. With 60 % above, the
+                       # line over a password ("user: noreply") was half blurred.
 CARD_BELOW = 3.0       # a card number box also covers 3x its height below: expiry, CVC and name fields sit there...
 CARD_BELOW_MIN = 160   # ...but at least 16 % of the frame height (0-1000 units): with a tight box on the number
                        # row, 3x its height stopped above the expiry/CVC/name row (mtgA 2026-12-02)
-TEXT_BELOW = 1.5       # a key or password box also covers 1.5x its height below: the value often wraps onto the
+ONE_LINE_MAX = 0.045   # a box at most 4.5 % of the frame height is one text line (measured: one-line boxes 3-4 %,
+                       # boxes over several lines 5 % and more, hotmic/results/box-offsets.md)
+LINE_H = 35            # one text line in 0-1000 units (3.5 % of the frame height): the down margin of a box over
+                       # several lines (a key) is counted from one line, not from the whole box (pbp: "TOTAL 75 checks" line)
+TEXT_BELOW = 1.5       # a one-line key or password box also covers 1.5x its height below: the value often wraps onto the
                        # next line, and the model can box the label line instead (mtgA 2026-12-02:
                        # "aws_secret_access_key =" boxed, the key itself on the line under it)
 AWAY_PAD_START = 0.75  # a guest away (left → rejoined): the mute starts 0.75 s after the "left" time and ends 0.75 s
@@ -45,10 +54,22 @@ def _merge(iv: list[tuple[float, float]]) -> list[tuple[float, float]]:
     return out
 
 
+def one_line(box) -> bool:
+    """The model's box is one text line tall. A box over several lines already holds the line under the first one;
+    growing it by 1.5x its height again hid unrelated lines below (pbp 2026-12-02: "TOTAL 75 checks: 75 PASS")."""
+    if not box or len(box) != 4:
+        return False
+    y0, y1 = float(box[1]), float(box[3])
+    if max(box) <= 1.0:
+        y0, y1 = y0 * 1000, y1 * 1000
+    return (y1 - y0) / 1000 <= ONE_LINE_MAX
+
+
 def box_px(box, frame_w: int, frame_h: int, below: float = 0.0, right: float = 0.0,
-           grow: float = 0.0, below_min: float = 0.0) -> tuple[int, int, int, int] | None:
-    """0-1000 box → even pixel rect (x, y, w, h), grown by BOX_GROW sideways and BOX_GROW_Y up and down (plus
-    `grow` both ways, and `below` x its height downwards, at least `below_min` units), clamped; None if unusable."""
+           grow: float = 0.0, below_min: float = 0.0, down_line: bool = False) -> tuple[int, int, int, int] | None:
+    """0-1000 box → even pixel rect (x, y, w, h), grown by BOX_GROW sideways and BOX_UP up and BOX_GROW_Y down (plus
+    `grow` both ways, and `below` x its height downwards, at least `below_min` units), clamped; None if unusable.
+    `down_line`: BOX_GROW_Y is counted from one line (LINE_H), not from the box height (a box over several lines)."""
     if not box or len(box) != 4:
         return None
     x0, y0, x1, y1 = (float(v) for v in box)
@@ -56,11 +77,13 @@ def box_px(box, frame_w: int, frame_h: int, below: float = 0.0, right: float = 0
         x0, y0, x1, y1 = (v * 1000 for v in (x0, y0, x1, y1))
     if x1 <= x0 or y1 <= y0:
         return None
-    gw, gh = (x1 - x0) * (BOX_GROW + grow), (y1 - y0) * (BOX_GROW_Y + grow)
+    gw, up, down = (x1 - x0) * (BOX_GROW + grow), (y1 - y0) * (BOX_UP + grow), (min(y1 - y0, LINE_H) if down_line else y1 - y0) * BOX_GROW_Y + (y1 - y0) * grow
     extra, ext_r = max((y1 - y0) * below, below_min if below else 0.0), (x1 - x0) * right
-    x0, y0, x1, y1 = max(0, x0 - gw), max(0, y0 - gh), min(1000, x1 + gw + ext_r), min(1000, y1 + gh + extra)
-    x, y = int(x0 / 1000 * frame_w) // 2 * 2, int(y0 / 1000 * frame_h) // 2 * 2
-    w, h = int((x1 - x0) / 1000 * frame_w) // 2 * 2, int((y1 - y0) / 1000 * frame_h) // 2 * 2
+    x0, y0, x1, y1 = max(0, x0 - gw), max(0, y0 - up), min(1000, x1 + gw + ext_r), min(1000, y1 + down + extra)
+    x = int(x0 / 1000 * frame_w) // 2 * 2
+    y = -(-math.ceil(y0 / 1000 * frame_h) // 2) * 2        # top rounded DOWN the frame: never into the line above
+    yb = -(-math.ceil(y1 / 1000 * frame_h) // 2) * 2       # bottom rounded down the frame too: never short of the value
+    w, h = int((x1 - x0) / 1000 * frame_w) // 2 * 2, yb - y
     if w < 16 or h < 8:
         return None
     return x, y, min(w, frame_w - x), min(h, frame_h - y)
@@ -83,9 +106,11 @@ def plan(confirmed: list[dict], exit_t: float | None, duration: float, frame_w: 
             mp.actions.append(f"mute {a:.1f}–{b:.1f}s ({f['kind']})")
         else:
             card = f["kind"] == "card_on_screen"
-            r = box_px(f.get("box"), frame_w, frame_h, below=CARD_BELOW if card else TEXT_BELOW,
+            r = box_px(f.get("box"), frame_w, frame_h,
+                       below=CARD_BELOW if card else TEXT_BELOW if one_line(f.get("box")) else 0.0,
                        right=0.0 if card else KEY_RIGHT, grow=grow_box.get(i, 0.0),
-                       below_min=CARD_BELOW_MIN if card else 0.0)
+                       below_min=CARD_BELOW_MIN if card else 0.0,
+                       down_line=f["kind"] == "key_on_screen" and not one_line(f.get("box")))
             full = r is None
             x, y, w, h = r if r else (0, 0, frame_w // 2 * 2, frame_h // 2 * 2)
             mp.blur.append({"start": max(0.0, a - SCREEN_PAD), "end": min(duration, b + SCREEN_PAD),

@@ -499,7 +499,7 @@ def test_password_blur_covers_the_whole_line_demo_mtgC():
 
 def test_key_blur_reaches_the_value_on_the_line_below_mtgA():
     x0, y0, x1, y1 = _blur_for("key_on_screen", [70, 360, 510, 390])   # the model boxed "aws_secret_access_key ="
-    assert y0 <= 254 - MARGIN and y1 >= 306 + MARGIN          # label rows 254-275, key value rows 287-306
+    assert y0 <= 287 - MARGIN and y1 >= 306 + MARGIN          # label rows 254-275 boxed, key value rows 287-306
 
 
 def test_card_blur_covers_the_whole_payment_form_mtgA():
@@ -508,8 +508,47 @@ def test_card_blur_covers_the_whole_payment_form_mtgA():
     assert x0 <= 217 - MARGIN and x1 >= 780 + MARGIN          # expiry field starts at x 217, the name ends at 780
 
 
-def test_text_lines_grow_more_up_and_down_than_sideways():
+def test_line_above_the_password_stays_readable_demo_mtgC():
+    # demo mtgC frame m1: "user: noreply" ink rows 253-275 (letters 253-270, descenders of p/y 271-275),
+    # the password "Copper-Field-31" rows 287-309; the model's box [180, 380, 380, 420] = rows 273.6-302.4
+    x0, y0, x1, y1 = _blur_for("password_on_screen", [180, 380, 380, 420])
+    assert y0 >= 270                                          # the letters of "noreply" are not under the blur
+    assert y0 <= 287 - MARGIN and y1 >= 309 + MARGIN          # the password is, with 8 px to spare
+
+
+def test_blur_grows_less_up_than_down_and_sideways_is_unchanged():
     plain = M.box_px([100, 400, 500, 440], 1280, 720)
-    raw_w, raw_h = (500 - 100) / 1000 * 1280, (440 - 400) / 1000 * 720
+    raw_w = (500 - 100) / 1000 * 1280
+    top, bottom = 400 / 1000 * 720, 440 / 1000 * 720
     assert plain[2] <= raw_w * (1 + 2 * M.BOX_GROW) + 2
-    assert plain[3] >= raw_h * (1 + 2 * M.BOX_GROW_Y) - 2
+    assert top - plain[1] <= (bottom - top) * M.BOX_UP + 2
+    assert plain[1] + plain[3] >= bottom + (bottom - top) * M.BOX_GROW_Y - 2
+
+
+def test_key_blur_on_a_multi_line_box_leaves_the_line_below_readable_pbp():
+    # pbp 1920x1080: model boxes for the two AWS key lines; key ink rows 732-749 and 763-784; region line inside the
+    # model's own box; "$ npm run verify -> TOTAL 75 checks: 75 PASS, 0 FAIL" ink rows 867-896
+    mp = M.plan([{"kind": "key_on_screen", "start": 125.0, "end": 131.0, "box": [55, 680, 430, 760]},
+                 {"kind": "key_on_screen", "start": 125.0, "end": 131.0, "box": [55, 710, 430, 760]}],
+                None, 200.0, 1920, 1080)
+    bottom = max(b["y"] + b["h"] for b in mp.blur)
+    top = min(b["y"] for b in mp.blur)
+    assert top <= 732 - MARGIN and bottom >= 784 + MARGIN     # both key lines under the blur
+    assert bottom <= 867                                      # the TOTAL line fully out of the blur
+    assert bottom >= 784 + 40                                 # the key's value: at least 40 px of margin below
+
+
+def test_text_below_only_for_a_one_line_box():
+    one = _blur_for("key_on_screen", [100, 400, 500, 430])        # 3 % of the frame: one line
+    multi = _blur_for("key_on_screen", [100, 400, 500, 480])      # 8 %: several lines
+    pw = _blur_for("password_on_screen", [100, 400, 500, 480])    # a password box keeps the margin from its height
+    h1, h8 = 0.03 * 720, 0.08 * 720
+    assert one[3] >= 430 / 1000 * 720 + h1 * (M.BOX_GROW_Y + M.TEXT_BELOW) - 2
+    assert multi[3] <= 480 / 1000 * 720 + M.LINE_H / 1000 * 720 * M.BOX_GROW_Y + 2   # down margin from one line
+    assert pw[3] >= 480 / 1000 * 720 + h8 * M.BOX_GROW_Y - 2
+
+
+def test_card_blur_is_not_cut_by_the_one_line_down_margin():
+    box = [550, 300, 950, 400]                                   # 10 % of the frame: the margin from one line must not apply
+    x, y, w, h = M.box_px(box, 1280, 720, below=M.CARD_BELOW, below_min=M.CARD_BELOW_MIN)
+    assert _blur_for("card_on_screen", box)[3] == y + h

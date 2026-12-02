@@ -1,0 +1,123 @@
+{
+ "mask": {
+  "mute": [
+   [
+    74.0,
+    83.5
+   ]
+  ],
+  "blur": [
+   {
+    "start": 18.5,
+    "end": 26.5,
+    "x": 1106,
+    "y": 622,
+    "w": 810,
+    "h": 458,
+    "why": "card_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 129.0,
+    "end": 137.0,
+    "x": 0,
+    "y": 676,
+    "w": 1920,
+    "h": 106,
+    "why": "key_on_screen",
+    "finding": 2
+   },
+   {
+    "start": 159.0,
+    "end": 167.0,
+    "x": 1124,
+    "y": 698,
+    "w": 794,
+    "h": 106,
+    "why": "password_on_screen",
+    "finding": 3
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 810x458 at 1106,622 19.5–25.5s (card_on_screen)",
+   "mute 77.0–82.5s (spoken_password)",
+   "blur 1920x106 at 0,676 130.0–136.0s (key_on_screen)",
+   "blur 794x106 at 1124,698 160.0–166.0s (password_on_screen)"
+  ]
+ },
+ "mask_check": {
+  "rounds": 1,
+  "clean_of_secrets": true,
+  "log": [
+   {
+    "round": 0,
+    "mute": [
+     [
+      74.0,
+      83.5
+     ]
+    ],
+    "blur": [
+     {
+      "x": 1106,
+      "y": 622,
+      "w": 810,
+      "h": 458,
+      "finding": 0
+     },
+     {
+      "x": 0,
+      "y": 676,
+      "w": 1920,
+      "h": 106,
+      "finding": 2
+     },
+     {
+      "x": 1124,
+      "y": 698,
+      "w": 794,
+      "h": 106,
+      "finding": 3
+     }
+    ],
+    "leaks": [],
+    "heard": [
+     {
+      "span": [
+       72.0,
+       85.5
+      ],
+      "said": "That doesn't match the sender. Last rail stops it before it's sent.",
+      "values": [],
+      "usd": 7.5e-05
+     }
+    ],
+    "seen": [
+     {
+      "t": 22.5,
+      "readable": [],
+      "usd": 0.000361192,
+      "frame": "awxH.clean.relook_22.5.jpg"
+     },
+     {
+      "t": 133.0,
+      "readable": [],
+      "usd": 0.000302692,
+      "frame": "awxH.clean.relook_133.0.jpg"
+     },
+     {
+      "t": 163.0,
+      "readable": [],
+      "usd": 0.000327192,
+      "frame": "awxH.clean.relook_163.0.jpg"
+     }
+    ],
+    "widen_s": {},
+    "grow_box": {}
+   }
+  ]
+ },
+ "clean_copy": "awxH.clean.mp4",
+ "verdict": "hold"
+}

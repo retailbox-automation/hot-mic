@@ -1,0 +1,505 @@
+{
+ "duration": 142.966667,
+ "frame": [
+  1920,
+  1080
+ ],
+ "findings": [],
+ "exit": {
+  "t": null,
+  "externals": [],
+  "reason": "no external participants seen",
+  "timeline": []
+ },
+ "mask": {
+  "mute": [],
+  "blur": [],
+  "cut_at": null,
+  "actions": []
+ },
+ "verdict": "clear",
+ "transcript": [
+  {
+   "t": 0.0,
+   "said": "It's seven in the morning and eight customer replies are waiting. The shop's code caught one stop request on its own."
+  },
+  {
+   "t": 7.0,
+   "said": "The shop's code caught one stop request on its own. Nvidia Nematron 3 Super on Nebius Token Factory read the other seven. Six offers are ready."
+  },
+  {
+   "t": 14.0,
+   "said": "The other seven. Six offers are ready. This customer needs the job done by Thursday the 12th and wants to book. Nematron read the deadline and the yes."
+  },
+  {
+   "t": 21.0,
+   "said": "Nematron read the deadline and the yes. The code picked the earliest open day, the eighth, before the deadline, at the listed six hundred dollars, and Nematron wrote"
+  },
+  {
+   "t": 28.0,
+   "said": "At the listed $600, and Nematron wrote the message. No tap needed. It goes out at 8 when quiet hours end. This one writes in Spanish."
+  },
+  {
+   "t": 35.0,
+   "said": "ers end. This one writes in Spanish. The most they can pay is $360 and their landlord has to agree. That is a discount, so the code keeps it a"
+  },
+  {
+   "t": 42.0,
+   "said": "That is a discount. So the code keeps it above the owner's floor and waits for one tap. Two customers asked the shop to stop. One of them partly in Spanish."
+  },
+  {
+   "t": 49.0,
+   "said": "shop to stop. One of them partly in Spanish. No more messages go out and that rule lives in code. Nematron gets things wrong too. In our test, it took"
+  },
+  {
+   "t": 56.0,
+   "said": "just things wrong too. In our test, it took a price this customer repeated as their limit. This morning, it read it right. When it does misread like that, the price"
+  },
+  {
+   "t": 63.0,
+   "said": "Right. When it does misread like that, the price drops below the list and the code holds it for the owner's tap. The whole morning cost less than a cent of Nematron."
+  },
+  {
+   "t": 70.0,
+   "said": "The whole morning cost less than a cent of Nematron. Why does the code decide the price? In our first tests, in a simulator, Nematron chose the shop's move"
+  },
+  {
+   "t": 77.0,
+   "said": "In a simulator, Nematron chose the shop's moves, and it never beat a good rule book. Our first design came out $181 per customer behind in simul..."
+  },
+  {
+   "t": 84.0,
+   "said": "$181 per customer behind in simulated margin and still $71 behind with the rules going first. Reading is where Nemo..."
+  },
+  {
+   "t": 91.0,
+   "said": "The rules going first. Reading is where Nematron holds up. On 600 synthetic replies with the rule written before the run, the shop sent the same offer"
+  },
+  {
+   "t": 98.0,
+   "said": "Before the run, the shop sent the same offer as a perfect read 99.0% of the time with Nematron Super and 99.33%"
+  },
+  {
+   "t": 105.0,
+   "said": "super and 99.33% with a hardened rulebook. No clear difference. Of 48 requests to stop, the rulebook missed two and"
+  },
+  {
+   "t": 112.0,
+   "said": "was to stop the rulebook missed two and Nematron Super none. The replies are generated, so that is the kind of miss rules make, not a real rate."
+  },
+  {
+   "t": 119.0,
+   "said": "The kind of misrules make, not a real rate. Quiet hours, Florida's three a day limit and stop are enforced in code, and every message says it comes from"
+  },
+  {
+   "t": 126.0,
+   "said": "First in code, and every message says it comes from an assistant. Second ask runs Nvidia Nematron on Nebius Token Factory. The shop is made up"
+  },
+  {
+   "t": 133.0,
+   "said": "Nebius token factory. The shop is made up, the replies are synthetic, and every number, including the ones we lost, is in the repo."
+  }
+ ],
+ "cost_usd": 0.006385476,
+ "calls": [
+  {
+   "call_id": "e8c523169219",
+   "usd": 0.001666092,
+   "usage": {
+    "completion_tokens": 35,
+    "prompt_tokens": 16676,
+    "total_tokens": 16711,
+    "completion_tokens_details": {
+     "reasoning_tokens": 19
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 5979,
+   "chunk": "nb2_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "ca0909aeda88",
+   "usd": 0.001692092,
+   "usage": {
+    "completion_tokens": 87,
+    "prompt_tokens": 16676,
+    "total_tokens": 16763,
+    "completion_tokens_details": {
+     "reasoning_tokens": 68
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 5169,
+   "chunk": "nb2_c01.mp4",
+   "offset": 54.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "aa212a3746d4",
+   "usd": 0.000970792,
+   "usage": {
+    "completion_tokens": 59,
+    "prompt_tokens": 9603,
+    "total_tokens": 9662,
+    "completion_tokens_details": {
+     "reasoning_tokens": 43
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 7113,
+   "chunk": "nb2_c02.mp4",
+   "offset": 108.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "4f9acd5969d1",
+   "usd": 8.31e-05,
+   "usage": {
+    "completion_tokens": 125,
+    "prompt_tokens": 206,
+    "total_tokens": 331,
+    "completion_tokens_details": {
+     "reasoning_tokens": 85
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "cb91f9fc847f",
+   "usd": 8.41e-05,
+   "usage": {
+    "completion_tokens": 127,
+    "prompt_tokens": 206,
+    "total_tokens": 333,
+    "completion_tokens_details": {
+     "reasoning_tokens": 74
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "c382e6aa7b9d",
+   "usd": 9.31e-05,
+   "usage": {
+    "completion_tokens": 145,
+    "prompt_tokens": 206,
+    "total_tokens": 351,
+    "completion_tokens_details": {
+     "reasoning_tokens": 90
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "7665107845d3",
+   "usd": 0.0001031,
+   "usage": {
+    "completion_tokens": 165,
+    "prompt_tokens": 206,
+    "total_tokens": 371,
+    "completion_tokens_details": {
+     "reasoning_tokens": 109
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "e5e90a8cb488",
+   "usd": 9.81e-05,
+   "usage": {
+    "completion_tokens": 155,
+    "prompt_tokens": 206,
+    "total_tokens": 361,
+    "completion_tokens_details": {
+     "reasoning_tokens": 101
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "d3c610b4b825",
+   "usd": 0.0001261,
+   "usage": {
+    "completion_tokens": 211,
+    "prompt_tokens": 206,
+    "total_tokens": 417,
+    "completion_tokens_details": {
+     "reasoning_tokens": 157
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "cd3a94e68142",
+   "usd": 8.56e-05,
+   "usage": {
+    "completion_tokens": 130,
+    "prompt_tokens": 206,
+    "total_tokens": 336,
+    "completion_tokens_details": {
+     "reasoning_tokens": 76
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "db8447efa49c",
+   "usd": 0.0001161,
+   "usage": {
+    "completion_tokens": 191,
+    "prompt_tokens": 206,
+    "total_tokens": 397,
+    "completion_tokens_details": {
+     "reasoning_tokens": 135
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@49.0"
+  },
+  {
+   "call_id": "12367d6e934c",
+   "usd": 0.0001116,
+   "usage": {
+    "completion_tokens": 182,
+    "prompt_tokens": 206,
+    "total_tokens": 388,
+    "completion_tokens_details": {
+     "reasoning_tokens": 125
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@56.0"
+  },
+  {
+   "call_id": "b69c62c3cd3c",
+   "usd": 9.91e-05,
+   "usage": {
+    "completion_tokens": 157,
+    "prompt_tokens": 206,
+    "total_tokens": 363,
+    "completion_tokens_details": {
+     "reasoning_tokens": 99
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@63.0"
+  },
+  {
+   "call_id": "901d6db080b9",
+   "usd": 9.86e-05,
+   "usage": {
+    "completion_tokens": 156,
+    "prompt_tokens": 206,
+    "total_tokens": 362,
+    "completion_tokens_details": {
+     "reasoning_tokens": 99
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@70.0"
+  },
+  {
+   "call_id": "225a05f1e3d5",
+   "usd": 0.0001131,
+   "usage": {
+    "completion_tokens": 185,
+    "prompt_tokens": 206,
+    "total_tokens": 391,
+    "completion_tokens_details": {
+     "reasoning_tokens": 131
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@77.0"
+  },
+  {
+   "call_id": "f23445bed945",
+   "usd": 0.0001221,
+   "usage": {
+    "completion_tokens": 203,
+    "prompt_tokens": 206,
+    "total_tokens": 409,
+    "completion_tokens_details": {
+     "reasoning_tokens": 160
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@84.0"
+  },
+  {
+   "call_id": "d884a8365d9c",
+   "usd": 9.96e-05,
+   "usage": {
+    "completion_tokens": 158,
+    "prompt_tokens": 206,
+    "total_tokens": 364,
+    "completion_tokens_details": {
+     "reasoning_tokens": 106
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@91.0"
+  },
+  {
+   "call_id": "66831ddce080",
+   "usd": 0.0001191,
+   "usage": {
+    "completion_tokens": 197,
+    "prompt_tokens": 206,
+    "total_tokens": 403,
+    "completion_tokens_details": {
+     "reasoning_tokens": 145
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@98.0"
+  },
+  {
+   "call_id": "4a8101b9c325",
+   "usd": 8.76e-05,
+   "usage": {
+    "completion_tokens": 134,
+    "prompt_tokens": 206,
+    "total_tokens": 340,
+    "completion_tokens_details": {
+     "reasoning_tokens": 85
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@105.0"
+  },
+  {
+   "call_id": "b6839053e26c",
+   "usd": 9.36e-05,
+   "usage": {
+    "completion_tokens": 146,
+    "prompt_tokens": 206,
+    "total_tokens": 352,
+    "completion_tokens_details": {
+     "reasoning_tokens": 92
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@112.0"
+  },
+  {
+   "call_id": "dd4ef5756f3a",
+   "usd": 0.0001031,
+   "usage": {
+    "completion_tokens": 165,
+    "prompt_tokens": 206,
+    "total_tokens": 371,
+    "completion_tokens_details": {
+     "reasoning_tokens": 111
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@119.0"
+  },
+  {
+   "call_id": "fad39bc1d912",
+   "usd": 0.0001286,
+   "usage": {
+    "completion_tokens": 216,
+    "prompt_tokens": 206,
+    "total_tokens": 422,
+    "completion_tokens_details": {
+     "reasoning_tokens": 165
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@126.0"
+  },
+  {
+   "call_id": "96372ab899e2",
+   "usd": 9.11e-05,
+   "usage": {
+    "completion_tokens": 141,
+    "prompt_tokens": 206,
+    "total_tokens": 347,
+    "completion_tokens_details": {
+     "reasoning_tokens": 91
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@133.0"
+  }
+ ],
+ "wall_s": 30.4,
+ "source": "nb2.mp4",
+ "chunks": [
+  [
+   0.0,
+   60.0
+  ],
+  [
+   54.0,
+   114.0
+  ],
+  [
+   108.0,
+   142.967
+  ]
+ ],
+ "video_spoken_hints": [],
+ "audio_windows": 20,
+ "silent_windows": 0,
+ "listen_complete": true,
+ "listen_failed": [],
+ "findings_from": "v10-38cbe33"
+}

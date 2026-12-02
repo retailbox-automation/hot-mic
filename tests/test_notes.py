@@ -106,8 +106,9 @@ def test_each_field_with_a_secret_is_withheld_without_its_text(tmp_path, field, 
 
 
 def demo_report():
-    rep = json.loads(DEMO.read_text())          # older check: no mask["away"] stored; notes fill it from the timeline
-    assert "away" not in rep["mask"]
+    rep = json.loads(DEMO.read_text())
+    assert rep["mask"].get("away"), "the demo check stores the away window"
+    del rep["mask"]["away"]                     # as an older check: notes fill it from the timeline
     return rep
 
 

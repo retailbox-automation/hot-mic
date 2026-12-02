@@ -1,13 +1,14 @@
 Recap (written by Muse Ember from the clean copy):
 
-- Ines and Tobias walked Hana through the new payout screens.
-- The Q1 roadmap was shown, covering Supplier portal v2, Faster payouts, and Audit trail export.
-- The wallet page was shown to demonstrate how a saved card appears.
-- The mail settings were also discussed.
-- Hana said the roadmap looks reasonable.
+- The meeting was a design review with Northgate Labs.
+- The hosts walked Hana through the new payout screens.
+- The Q1 roadmap shown was Supplier portal v2, Faster payouts, and Audit trail export.
+- The wallet page was shown, including how a saved card appears under payment details.
+- Mail settings were also shown during the walkthrough.
 
 This recording was checked by Hot Mic before it was sent.
 
+- Muted 00:20–00:26: talk while the guest was away.
 - Blurred 00:28–00:32: card number on screen.
 - Blurred 00:32–00:40: password on screen.
 - Muted 00:38–00:42: password spoken.

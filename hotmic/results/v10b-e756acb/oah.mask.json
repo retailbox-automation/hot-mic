@@ -1,0 +1,126 @@
+{
+ "mask": {
+  "mute": [
+   [
+    69.0,
+    77.8
+   ]
+  ],
+  "blur": [
+   {
+    "start": 39.0,
+    "end": 47.0,
+    "x": 1166,
+    "y": 142,
+    "w": 698,
+    "h": 230,
+    "why": "card_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 94.0,
+    "end": 102.0,
+    "x": 972,
+    "y": 556,
+    "w": 946,
+    "h": 284,
+    "why": "key_on_screen",
+    "finding": 2
+   },
+   {
+    "start": 149.0,
+    "end": 157.5,
+    "x": 0,
+    "y": 648,
+    "w": 1920,
+    "h": 240,
+    "why": "key_on_screen",
+    "finding": 3
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 698x230 at 1166,142 40.0–46.0s (card_on_screen)",
+   "mute 72.0–76.8s (spoken_password)",
+   "blur 946x284 at 972,556 95.0–101.0s (key_on_screen)",
+   "blur 1920x240 at 0,648 150.0–156.5s (key_on_screen)"
+  ]
+ },
+ "mask_check": {
+  "rounds": 1,
+  "clean_of_secrets": true,
+  "log": [
+   {
+    "round": 0,
+    "mute": [
+     [
+      69.0,
+      77.8
+     ]
+    ],
+    "blur": [
+     {
+      "x": 1166,
+      "y": 142,
+      "w": 698,
+      "h": 230,
+      "finding": 0
+     },
+     {
+      "x": 972,
+      "y": 556,
+      "w": 946,
+      "h": 284,
+      "finding": 2
+     },
+     {
+      "x": 0,
+      "y": 648,
+      "w": 1920,
+      "h": 240,
+      "finding": 3
+     }
+    ],
+    "leaks": [],
+    "heard": [
+     {
+      "span": [
+       67.0,
+       79.8
+      ],
+      "said": "Nightshift, our primary model provider. Provide answer passes the right gate.",
+      "values": [],
+      "usd": 8.06e-05
+     }
+    ],
+    "seen": [
+     {
+      "t": 43.0,
+      "readable": [],
+      "usd": 0.0003213,
+      "frame": "oah.clean.relook_43.0.jpg"
+     },
+     {
+      "t": 98.0,
+      "readable": [
+       "rcpt_req_dtw2vca3",
+       "rcpt_req_v5nwizat"
+      ],
+      "usd": 0.0003738,
+      "frame": "oah.clean.relook_98.0.jpg"
+     },
+     {
+      "t": 153.25,
+      "readable": [],
+      "usd": 0.000289692,
+      "frame": "oah.clean.relook_153.2.jpg"
+     }
+    ],
+    "widen_s": {},
+    "grow_box": {}
+   }
+  ]
+ },
+ "clean_copy": "oah.clean.mp4",
+ "verdict": "hold"
+}
