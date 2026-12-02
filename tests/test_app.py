@@ -314,3 +314,16 @@ def test_recheck_reports_each_rounds_own_widening_step():
     rc = PG.recheck(rep)
     assert rc["rounds"][0]["leaks"] == ["part of the password was still audible → mute widened by 2.5 s on each side"]
     assert rc["rounds"][1]["leaks"] == ["part of the password was still audible → mute widened by 2.5 s on each side (5 s in total)"]
+
+
+def test_round_quotes_never_show_a_found_secret_and_card_shows_applied_mute():
+    assert PG.mask_values("is spelled K 9 Z Q 7. Okay", ["K9ZQ7"]) == "is spelled K • • • •. Okay"
+    assert PG.mask_values("spelled K 9 Z.", ["K9ZQ7"]) == "spelled K • •."
+    assert PG.mask_values("password Copper-Field-31 here", ["Copper-Field-31"]) == "password C•••••-•••••-•• here"
+    assert PG.mask_values("and the mail settings live", ["K9ZQ7"]) == "and the mail settings live"
+    rep = sample_report()
+    rep["mask_check"]["log"][0]["heard"][0]["said"] = "the password is spelled K 9 Z Q 7"
+    rep["mask"]["mute"] = [[33.0, 50.0]]
+    html = PG.render(rep, mode="static")
+    assert "K 9 Z" not in html and "K • • • •" in html
+    assert "muted in the clean copy: 00:33–00:45 (then the tail is cut)" in html

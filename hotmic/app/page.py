@@ -72,6 +72,38 @@ def hide_in_evidence(evidence: str, value: str) -> str:
     return "…"
 
 
+def mask_values(text: str, values) -> str:
+    """Hide any run of 3+ characters of a found secret inside free text (separators allowed between them):
+    the first character stays, the rest become •. 'spelled K 9 Z Q 7' → 'spelled K • • • •'."""
+    out = text or ""
+    for v in values:
+        chars = [c for c in (v or "") if c.isalnum()]
+        if len(chars) < 3:
+            continue
+        for n in range(len(chars), 2, -1):
+            for i in range(len(chars) - n + 1):
+                pat = r"(?<![A-Za-z0-9])" + r"[\W_]*".join(re.escape(c) for c in chars[i:i + n])
+                out = re.sub(pat, lambda m: m.group(0)[0] + re.sub(r"[A-Za-z0-9]", "•", m.group(0)[1:]), out,
+                             flags=re.I)
+    return out
+
+
+def applied_mute(rep: dict, ci: list[int]) -> tuple[float, float] | None:
+    """The mute that is really in the clean copy for this spoken finding (after margins, shifts and widening),
+    clipped to the cut."""
+    conf = [f for f in rep.get("findings", []) if f.get("confirmed")]
+    m = rep.get("mask") or {}
+    cut = m.get("cut_at")
+    for i in ci:
+        if i >= len(conf):
+            continue
+        a, b = conf[i]["start"], conf[i]["end"]
+        for x, y in m.get("mute") or []:
+            if x < b and y > a:
+                return x, (min(y, cut) if cut is not None else y)
+    return None
+
+
 def card_line(value: str, reason: str) -> str:
     digits = re.sub(r"\D", "", value or "")
     kind = "test card" if digits in TEST_CARDS else "card"
@@ -126,12 +158,13 @@ def recheck(rep: dict) -> dict:
         return {"ran": False}
     conf = [f for f in rep.get("findings", []) if f.get("confirmed")]
     rounds, usd, n, prev = [], 0.0, 0, {}
+    secrets = [f.get("value", "") for f in conf]
     for e in mc.get("log", []):
         lines = []
         for h in e.get("heard", []):
             a, b = h["span"]
             usd, n = usd + h.get("usd", 0), n + 1
-            said = (h.get("said") or "").strip()
+            said = mask_values((h.get("said") or "").strip(), secrets)
             lines.append({"how": "heard", "at": f"{mmss(a)}–{mmss(b)}",
                           "text": f"re-listened {mmss(a)}–{mmss(b)}: " + (f"“{said[:90]}”" if said else "silence")})
         for s in e.get("seen", []):
@@ -208,7 +241,7 @@ h1{font-size:56px;line-height:1.1;margin:8px 0 6px;font-weight:800;letter-spacin
 .stamp{position:absolute;right:70px;top:128px;transform:rotate(-7deg);border:7px solid var(--red);background:var(--pink);color:var(--red);font-size:52px;font-weight:800;padding:4px 26px;border-radius:16px;letter-spacing:-.5px}
 .stamp.ok{border-color:#17793b;background:#e3f4e8;color:#17793b}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;margin:26px 0 0}
-.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 18px 16px;display:grid;grid-template-rows:auto 1fr auto}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 18px 16px;display:grid;grid-template-rows:auto 1fr auto auto}
 .top{display:flex;gap:18px;align-items:flex-start}
 .cards.dense .top{gap:12px}.cards.dense .ttl{font-size:23px}.cards.dense .sub{font-size:17px}.cards.dense .tc{font-size:21px;padding:2px 10px}
 .cards.dense .card{padding:16px 14px 14px}.cards.dense .btn{width:auto;padding:4px 16px;font-size:21px}
@@ -228,6 +261,7 @@ h1{font-size:56px;line-height:1.1;margin:8px 0 6px;font-weight:800;letter-spacin
 .chk{width:40px;height:40px;border-radius:7px;background:var(--red);display:flex;align-items:center;justify-content:center;flex:none;border:0;cursor:pointer}
 .chk svg{width:26px;height:26px}
 .chk.off{background:#fff;border:3px solid var(--red)}.chk.off svg{display:none}
+.applied{margin-top:8px;font-size:14px;color:var(--muted)}
 .lbl{flex:1;font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn{border:3px solid var(--red);color:var(--red);background:#fff;font-weight:600;font-size:25px;border-radius:12px;padding:4px 0;width:212px;text-align:center;cursor:pointer;font-family:inherit}
 .btn.on{background:var(--pink)}
@@ -283,12 +317,17 @@ def _card(m: dict, fr: dict, k: int) -> str:
              "after_guest": f"after {mmss(m['start'])}"}[m["mod"]]
     if m["note"] and m["mod"] != "after_guest":
         label += " · " + m["note"]
+    applied = ""
+    if m["mod"] == "spoken" and m.get("applied"):
+        x, y = m["applied"]
+        applied = (f'<div class="applied">muted in the clean copy: {mmss(x)}–{mmss(y)}'
+                   f'{" (then the tail is cut)" if m.get("cut_after") else ""}</div>')
     return (f'<section class="card" data-k="{k}"><div class="top"><span class="tc">{mmss(m["start"])}</span><div>'
             f'<div class="ttl">{esc(m["title"])}</div><div class="sub">{esc(m["sub"])}</div></div></div>'
             f'<div class="ba">{_frame(before, "before")}<div class="arrow">→</div>{after_html}</div>'
             f'<div class="act"><button class="chk" aria-label="included in the clean copy" title="Included in the clean copy">{TICK}</button>'
             f'<span class="lbl">{esc(label)}</span>'
-            f'<button class="btn on" data-k="{k}">{esc(m["action"])}</button></div></section>')
+            f'<button class="btn on" data-k="{k}">{esc(m["action"])}</button></div>{applied}</section>')
 
 
 def tabs_html(tabs) -> str:
@@ -329,6 +368,12 @@ def render(rep: dict, *, mode: str = "server", sent_path: str = "", tabs=None) -
     body = [f'<div class="brand">Hot Mic</div>{tabs_html(tabs)}<header><div class="meta">{esc(meta)}</div>'
             f'<div id="head">{head}</div></header>', mail]
     fm = frames.get("moments") or []
+    cut = (rep.get("mask") or {}).get("cut_at")
+    for m in ms:
+        if m["mod"] == "spoken" and rep.get("mask_check"):
+            m["applied"] = applied_mute(rep, m["ci"])
+            if m["applied"] and cut is not None:
+                m["cut_after"] = any(y > cut for x, y in (rep["mask"].get("mute") or []) if (x, min(y, cut)) == m["applied"])
     review = [f'<div class="cards{" dense" if n >= 4 else ""}">' + "".join(_card(m, fm[k] if k < len(fm) else {}, k) for k, m in enumerate(ms))
               + "</div>"]
     if rc["ran"]:
