@@ -21,6 +21,8 @@ CARD_BELOW_MIN = 160   # ...but at least 16 % of the frame height (0-1000 units)
                        # row, 3x its height stopped above the expiry/CVC/name row (mtgA 2026-12-02)
 ONE_LINE_MAX = 0.045   # a box at most 4.5 % of the frame height is one text line (measured: one-line boxes 3-4 %,
                        # boxes over several lines 5 % and more, hotmic/results/box-offsets.md)
+LINE_H = 35            # one text line in 0-1000 units (3.5 % of the frame height): the down margin of a box over
+                       # several lines (a key) is counted from one line, not from the whole box (pbp: "TOTAL 75 checks" line)
 TEXT_BELOW = 1.5       # a one-line key or password box also covers 1.5x its height below: the value often wraps onto the
                        # next line, and the model can box the label line instead (mtgA 2026-12-02:
                        # "aws_secret_access_key =" boxed, the key itself on the line under it)
@@ -58,9 +60,10 @@ def one_line(box) -> bool:
 
 
 def box_px(box, frame_w: int, frame_h: int, below: float = 0.0, right: float = 0.0,
-           grow: float = 0.0, below_min: float = 0.0) -> tuple[int, int, int, int] | None:
+           grow: float = 0.0, below_min: float = 0.0, down_line: bool = False) -> tuple[int, int, int, int] | None:
     """0-1000 box → even pixel rect (x, y, w, h), grown by BOX_GROW sideways and BOX_UP up and BOX_GROW_Y down (plus
-    `grow` both ways, and `below` x its height downwards, at least `below_min` units), clamped; None if unusable."""
+    `grow` both ways, and `below` x its height downwards, at least `below_min` units), clamped; None if unusable.
+    `down_line`: BOX_GROW_Y is counted from one line (LINE_H), not from the box height (a box over several lines)."""
     if not box or len(box) != 4:
         return None
     x0, y0, x1, y1 = (float(v) for v in box)
@@ -68,7 +71,7 @@ def box_px(box, frame_w: int, frame_h: int, below: float = 0.0, right: float = 0
         x0, y0, x1, y1 = (v * 1000 for v in (x0, y0, x1, y1))
     if x1 <= x0 or y1 <= y0:
         return None
-    gw, up, down = (x1 - x0) * (BOX_GROW + grow), (y1 - y0) * (BOX_UP + grow), (y1 - y0) * (BOX_GROW_Y + grow)
+    gw, up, down = (x1 - x0) * (BOX_GROW + grow), (y1 - y0) * (BOX_UP + grow), (min(y1 - y0, LINE_H) if down_line else y1 - y0) * BOX_GROW_Y + (y1 - y0) * grow
     extra, ext_r = max((y1 - y0) * below, below_min if below else 0.0), (x1 - x0) * right
     x0, y0, x1, y1 = max(0, x0 - gw), max(0, y0 - up), min(1000, x1 + gw + ext_r), min(1000, y1 + down + extra)
     x = int(x0 / 1000 * frame_w) // 2 * 2
@@ -98,7 +101,8 @@ def plan(confirmed: list[dict], exit_t: float | None, duration: float, frame_w: 
             r = box_px(f.get("box"), frame_w, frame_h,
                        below=CARD_BELOW if card else TEXT_BELOW if one_line(f.get("box")) else 0.0,
                        right=0.0 if card else KEY_RIGHT, grow=grow_box.get(i, 0.0),
-                       below_min=CARD_BELOW_MIN if card else 0.0)
+                       below_min=CARD_BELOW_MIN if card else 0.0,
+                       down_line=f["kind"] == "key_on_screen" and not one_line(f.get("box")))
             full = r is None
             x, y, w, h = r if r else (0, 0, frame_w // 2 * 2, frame_h // 2 * 2)
             mp.blur.append({"start": max(0.0, a - SCREEN_PAD), "end": min(duration, b + SCREEN_PAD),

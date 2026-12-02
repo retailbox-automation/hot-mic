@@ -534,12 +534,21 @@ def test_key_blur_on_a_multi_line_box_leaves_the_line_below_readable_pbp():
     bottom = max(b["y"] + b["h"] for b in mp.blur)
     top = min(b["y"] for b in mp.blur)
     assert top <= 732 - MARGIN and bottom >= 784 + MARGIN     # both key lines under the blur
-    assert bottom <= 867 + 0.25 * (896 - 867)                 # the TOTAL line: at most its top quarter at the edge
+    assert bottom <= 867                                      # the TOTAL line fully out of the blur
+    assert bottom >= 784 + 40                                 # the key's value: at least 40 px of margin below
 
 
 def test_text_below_only_for_a_one_line_box():
     one = _blur_for("key_on_screen", [100, 400, 500, 430])        # 3 % of the frame: one line
     multi = _blur_for("key_on_screen", [100, 400, 500, 480])      # 8 %: several lines
+    pw = _blur_for("password_on_screen", [100, 400, 500, 480])    # a password box keeps the margin from its height
     h1, h8 = 0.03 * 720, 0.08 * 720
     assert one[3] >= 430 / 1000 * 720 + h1 * (M.BOX_GROW_Y + M.TEXT_BELOW) - 2
-    assert multi[3] <= 480 / 1000 * 720 + h8 * M.BOX_GROW_Y + 2
+    assert multi[3] <= 480 / 1000 * 720 + M.LINE_H / 1000 * 720 * M.BOX_GROW_Y + 2   # down margin from one line
+    assert pw[3] >= 480 / 1000 * 720 + h8 * M.BOX_GROW_Y - 2
+
+
+def test_card_blur_is_not_cut_by_the_one_line_down_margin():
+    box = [550, 300, 950, 400]                                   # 10 % of the frame: the margin from one line must not apply
+    x, y, w, h = M.box_px(box, 1280, 720, below=M.CARD_BELOW, below_min=M.CARD_BELOW_MIN)
+    assert _blur_for("card_on_screen", box)[3] == y + h
