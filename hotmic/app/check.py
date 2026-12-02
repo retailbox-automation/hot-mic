@@ -21,7 +21,7 @@ from . import page as PG
 
 DEFAULT_LANE, DEFAULT_BUDGET = "hotmic-check", "1.00"
 STRESS_NOTE = ("Stress test: the mute for spoken secrets is deliberately shifted by {s:g} s to mimic the timestamp drift "
-               "we measured. The re-check has to catch it.")
+               "I measured. The re-check has to catch it.")
 
 
 def _day(path: Path) -> str:

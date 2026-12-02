@@ -5,7 +5,7 @@ Everything secret-looking here is fake on purpose:
 - the AWS key pair is the example pair from the AWS documentation (…EXAMPLE / …EXAMPLEKEY);
 - passwords, PINs, tokens and the private key body are made up for this corpus.
 
-Carrier recordings are our own already-published hackathon demo videos (fictional data on screen) and two
+Carrier recordings are my own already-published hackathon demo videos (fictional data on screen) and two
 staged internal meetings voiced with macOS TTS. No client data, no real people's voices.
 
 Ground truth times for demo canaries are set here; meeting canary times are computed when the meeting

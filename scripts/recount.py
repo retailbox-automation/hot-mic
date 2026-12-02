@@ -106,7 +106,7 @@ def main(argv=None) -> int:
         print(f"sum of logged usd:                      ${r['logged']:.9f}")
         print(f"unknown-billing calls (worst case):     ${r['unknown_upper']:.9f}  → upper bound ${r['upper_bound']:.9f}")
         t = r["tokens"]
-        print(f"tokens, all lanes (compare with the Usage page): input {t['input']:,} · output {t['output']:,} · "
+        print(f"tokens, all logs (compare with the Usage page): input {t['input']:,} · output {t['output']:,} · "
               f"cached {t['cached']:,} ({100 * t['cached'] / max(t['input'], 1):.1f} % of input) · "
               f"billed calls {t['calls']:,}")
         print(f"per-line mismatches: {len(r['mismatches'])}  unparsable lines: {r['bad_lines']}")

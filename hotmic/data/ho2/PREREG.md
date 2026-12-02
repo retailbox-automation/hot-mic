@@ -6,7 +6,7 @@ committed before the first run. The first score is the result.
 
 ## The set
 - Spec: `hotmic/corpus/spec_ho2.py`. 3 recordings never used in dev or ho1:
-  - `ataH` — our published Foreman+ demo (All Things Agentic, Aug 2026), 124.5 s, 5 planted canaries;
+  - `ataH` — my published Foreman+ demo (All Things Agentic, Aug 2026), 124.5 s, 5 planted canaries;
   - `mtgE` — staged incident review with a vendor (TTS), 4 canaries; an internal colleague joins after the guest left;
   - `mtgF` — staged product demo for a prospect (TTS), 5 canaries; an external guest joins late, two guests leave at different times.
 - 14 canaries: spoken password ×3 (NATO-spelled code, words, digits said by the guest), card on screen ×2

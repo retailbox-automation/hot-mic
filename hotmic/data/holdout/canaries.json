@@ -164,5 +164,5 @@
   "mtgD: 'Account ending •••• 2210' on the invoices screen — masked",
   "awxH: everything already in the TrustRail demo (masked accounts, amounts)"
  ],
- "note": "All canaries are synthetic: network test card numbers, the AWS documentation example key, made-up passwords and tokens. Carriers: our published demo videos and staged TTS meetings."
+ "note": "All canaries are synthetic: network test card numbers, the AWS documentation example key, made-up passwords and tokens. Carriers: my published demo videos and staged TTS meetings."
 }

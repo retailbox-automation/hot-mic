@@ -2,7 +2,7 @@
 
 Why chunks: on a whole 3-minute mp4 Ember's timestamps drift by tens of seconds in the second half (pbp run
 2026-11-29: a PIN said at 158 s reported at 111 s, transcript times out of order); on 60-second clips they
-were accurate. Offsets are exact because we cut with re-encoding at the planned times.
+were accurate. Offsets are exact because I cut with re-encoding at the planned times.
 """
 from __future__ import annotations
 

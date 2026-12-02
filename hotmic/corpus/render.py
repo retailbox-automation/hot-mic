@@ -1,6 +1,6 @@
 """Pillow renderers: canary overlays for the demo videos and frames of the staged meetings.
 
-ffmpeg on our machines has no drawtext, so every piece of text is drawn here into PNGs."""
+ffmpeg on my machines has no drawtext, so every piece of text is drawn here into PNGs."""
 from __future__ import annotations
 
 from functools import lru_cache

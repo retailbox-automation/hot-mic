@@ -210,7 +210,7 @@ def is_external(name: str, org: str | None, internal_orgs: set[str], internal_na
     m = re.search(r"\(([^)]+)\)\s*$", name)
     if m:
         return m.group(1).strip().lower() not in internal_orgs
-    return False   # unknown affiliation: treat as internal (we only cut when we are sure a guest was there)
+    return False   # unknown affiliation: treat as internal (cut only when a guest surely was there)
 
 
 def _base(name: str) -> str:

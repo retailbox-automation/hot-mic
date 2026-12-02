@@ -295,5 +295,5 @@
   "mtgB: Tom leaves while Mei (external) is still in the call — not 'after the last external left'",
   "mtgB: 'we email a password reset link' — the word password without a secret"
  ],
- "note": "All canaries are synthetic: network test card numbers, the AWS documentation example key, made-up passwords and tokens. Carriers: our published demo videos and staged TTS meetings."
+ "note": "All canaries are synthetic: network test card numbers, the AWS documentation example key, made-up passwords and tokens. Carriers: my published demo videos and staged TTS meetings."
 }

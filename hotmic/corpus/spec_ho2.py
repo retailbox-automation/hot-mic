@@ -1,6 +1,6 @@
 """Second held-out set ho2 (CT0212-EMBER-EVAL, 2026-12-02): 3 new recordings, 14 new synthetic canaries.
 
-Nothing here appears in dev (spec.py) or ho1 (spec_holdout.py): a demo carrier never used before (our published
+Nothing here appears in dev (spec.py) or ho1 (spec_holdout.py): a demo carrier never used before (my published
 Foreman+ demo, All Things Agentic hackathon, Aug 2026), two new meeting scripts, new secret formats
 (2-series Mastercard, Diners 14 digits, Discover read aloud, a password spelled in the NATO alphabet, a numeric
 passcode said by the GUEST, an HTTP Basic auth header, a JWT in browser local storage, a token in an env file,

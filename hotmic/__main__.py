@@ -30,7 +30,7 @@ def main(argv=None) -> int:
                    help="stress test: shift the mute of every spoken secret S seconds later (mimics timestamp drift); "
                         "the re-check has to catch it. Default 0")
     c.add_argument("--tight-start", action="store_true", help=argparse.SUPPRESS)
-    c.add_argument("--queue", action="store_true", help=argparse.SUPPRESS)   # internal: ffmpeg on our job queue
+    c.add_argument("--queue", action="store_true", help=argparse.SUPPRESS)   # internal: ffmpeg on my job queue
 
     s = sub.add_parser("serve", help="open the screen for a check result (local only)")
     s.add_argument("dir", nargs="?", type=Path)

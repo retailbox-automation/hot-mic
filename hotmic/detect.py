@@ -16,7 +16,7 @@ from ember_core import EmberClient, text, video
 
 CHUNK_S = 300.0        # ≈80k input tokens per chunk at ≈265 tokens/s — stays in the $0.10/1M tier
 OVERLAP_S = 8.0
-INLINE_MAX_BYTES = 45_000_000   # inline base64 limit is 50 MB; above this we upload via the Files API
+INLINE_MAX_BYTES = 45_000_000   # inline base64 limit is 50 MB; above this the file goes up via the Files API
 
 KINDS = ["spoken_password", "spoken_card", "spoken_key", "card_on_screen", "key_on_screen", "password_on_screen",
          "other_secret"]

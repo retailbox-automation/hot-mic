@@ -22,7 +22,7 @@ LANE_BUDGET = "0.80"
 
 
 def default_client() -> EmberClient:
-    """Spend lane and its budget: env HOTMIC_LANE / HOTMIC_LANE_BUDGET (each run of ours gets its own lane)."""
+    """Spend lane and its budget: env HOTMIC_LANE / HOTMIC_LANE_BUDGET (each run gets its own lane)."""
     return EmberClient(lane=os.environ.get("HOTMIC_LANE", LANE),
                        lane_budget_usd=os.environ.get("HOTMIC_LANE_BUDGET", LANE_BUDGET))
 MEDIA_LANE = "CT2911-EMBER-HOTMIC"
@@ -107,7 +107,7 @@ def scan(path: Path, out_dir: Path, *, internal_orgs=INTERNAL_ORGS, do_mask: boo
     rep["listen_complete"] = heard["complete"]      # False = a window was refused by the budget or failed
     rep["listen_failed"] = heard["failed"]
     if not heard["complete"]:
-        rep["verdict"] = "hold"                      # never clear a recording we did not fully hear
+        rep["verdict"] = "hold"                      # never clear a recording that was not fully heard
     if do_mask and rep["verdict"] == "hold":
         mask_and_check(ember, path, rep, out_dir, heavy=heavy, work=work)
     (out_dir / f"{path.stem}.report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
@@ -207,7 +207,7 @@ def mask_and_check(ember: EmberClient, path: Path, rep: dict, out_dir: Path, rou
         cut = mp.cut_at if mp.cut_at is not None else rep["duration"] + 1
         entry = {"round": rnd, "mute": mp.mute, "blur": [{k: b[k] for k in ("x", "y", "w", "h", "finding")}
                                                           for b in mp.blur], "leaks": []}
-        # by ear: what can still be heard where we muted?
+        # by ear: what can still be heard where the mute is?
         live = [i for i in spoken if confirmed[i]["start"] < cut]
         if live:
             wav = out_dir / f"{path.stem}.clean.wav"
@@ -221,7 +221,7 @@ def mask_and_check(ember: EmberClient, path: Path, rep: dict, out_dir: Path, rou
                         leaked(confirmed[i].get("value", ""), h["said"]):
                     entry["leaks"].append({"finding": i, "how": "heard"})
                     widen[i] = widen.get(i, 0.0) + 2.5
-            wav.unlink()                   # our own temporary file, removed by explicit path
+            wav.unlink()                   # this run's own temporary file, removed by explicit path
         # by eye: can a blurred secret still be read?
         blurs = [b for b in mp.blur if (b["start"] + b["end"]) / 2 < cut]
         if blurs:
