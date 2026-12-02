@@ -30,7 +30,7 @@ pytest                                                 # offline tests
 | `evaluate.py` | scores a run against `data/canaries.json` (dev) or `data/holdout/canaries.json` (held-out) |
 | `corpus/` | builds the synthetic corpus (macOS `say` + Pillow + ffmpeg) |
 | `tools/` | `maskall` (mask + re-check a whole run), `proof` (before/after frames and muted-span levels), `frames`, `sheets` |
-| `probe/` | platform probes behind the findings in the root README (media token cost, speech time drift) |
+| `probe/` | platform probe: what one minute of mp4 really costs in tokens (`video_cost.py`) |
 | `data/` | ground truth: synthetic canaries and hard negatives (`CANARIES.md`) |
 | `results/`, `proof/` | evaluation runs and proof files referenced from the root README |
 
