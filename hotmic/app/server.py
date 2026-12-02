@@ -27,6 +27,65 @@ def load(run_dir: Path) -> dict:
     return json.loads(p.read_text())
 
 
+def load_extras(run_dir: Path) -> dict:
+    """transcript.json / notes.json of the check folder: a missing file is None, an unreadable one is {} (held)."""
+    out = {}
+    for key in ("transcript", "notes"):
+        p = Path(run_dir) / f"{key}.json"
+        if not p.exists():
+            out[key] = None
+            continue
+        try:
+            doc = json.loads(p.read_text())
+            out[key] = doc if isinstance(doc, dict) else {}
+        except (OSError, ValueError):
+            out[key] = {}
+    return out
+
+
+def attached_files(rep: dict, run_dir: Path, extras: dict) -> list[Path]:
+    """The transcript/notes files that may travel with the clean copy (the gate is open for them)."""
+    g = PG.gates(rep, extras)
+    return [Path(run_dir) / f"{k}.json" for k in ("transcript", "notes") if g[k][0] == "ok"]
+
+
+# What the exported report.json and GET /report.json carry: only what the page itself needs. Never the rough text
+# of the ORIGINAL (transcript), the values/evidence of findings, the words heard by the re-check, or the spoken hints.
+PUBLIC_TOP = ("source", "duration", "frame", "verdict", "clean_copy", "replayed", "stress_shift_s", "tight_start",
+              "cost_usd", "recheck_usd", "total_usd", "checked_at", "app")
+PUBLIC_FINDING = ("kind", "start", "end", "confirmed")
+PUBLIC_MASK = ("mute", "blur", "cut_at", "away")
+PUBLIC_BLUR = ("start", "end", "x", "y", "w", "h", "why", "finding")
+
+
+def public_report(rep: dict) -> dict:
+    out = {k: rep[k] for k in PUBLIC_TOP if k in rep}
+    out["findings"] = [{k: f[k] for k in PUBLIC_FINDING if k in f} for f in rep.get("findings") or []]
+    if rep.get("exit"):
+        out["exit"] = {k: rep["exit"][k] for k in ("t", "reason") if k in rep["exit"]}
+    if rep.get("mask"):
+        m = {k: rep["mask"][k] for k in PUBLIC_MASK if k in rep["mask"]}
+        if "blur" in m:
+            m["blur"] = [{k: b[k] for k in PUBLIC_BLUR if k in b} for b in m["blur"]]
+        out["mask"] = m
+    if rep.get("recap"):
+        rc = rep["recap"]
+        out["recap"] = {k: rc[k] for k in ("attached", "withheld", "lines", "by", "at") if k in rc}
+    mc = rep.get("mask_check")
+    if mc:
+        log = []
+        for e in mc.get("log") or []:
+            log.append({"round": e.get("round"), "widen_s": e.get("widen_s") or {},
+                        "leaks": [{k: lk[k] for k in ("finding", "how") if k in lk} for lk in e.get("leaks") or []],
+                        # status and time only: no words heard, no values read
+                        "heard": [{"span": h["span"], "values": ["•"] * len(h.get("values") or []), "usd": h.get("usd", 0)}
+                                  for h in e.get("heard") or []],
+                        "seen": [{"t": x["t"], "readable": ["•"] * len(x.get("readable") or []), "usd": x.get("usd", 0)}
+                                 for x in e.get("seen") or []]})
+        out["mask_check"] = {"rounds": mc.get("rounds"), "clean_of_secrets": mc.get("clean_of_secrets"), "log": log}
+    return out
+
+
 def media_paths(rep: dict, run_dir: Path) -> dict[str, Path]:
     """original / clean video files for this result, if they are on this machine."""
     app = rep.get("app") or {}
@@ -42,25 +101,31 @@ def media_paths(rep: dict, run_dir: Path) -> dict[str, Path]:
     return out
 
 
-def send_to_outbox(rep: dict, run_dir: Path, outbox: Path) -> Path:
+def send_to_outbox(rep: dict, run_dir: Path, outbox: Path, extras: dict | None = None) -> Path:
     app = rep.get("app") or {}
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     box = outbox / stamp
     box.mkdir(parents=True, exist_ok=True)
-    report = PG.recipient_report(rep)
+    extras = extras if extras is not None else load_extras(run_dir)
+    report = PG.recipient_report(rep, extras)
     clean = media_paths(rep, run_dir).get("clean")
-    attach = clean.name if clean else (rep.get("clean_copy") or "(clean copy not on this machine)")
+    docs = attached_files(rep, run_dir, extras)
+    attach = ", ".join([clean.name if clean else (rep.get("clean_copy") or "(clean copy not on this machine)")]
+                       + [d.name for d in docs])
     (box / "message.txt").write_text(
         f"To: {app.get('to', 'client@example.com')}\nSubject: {app.get('subject', 'Recap and recording from today')}\n"
         f"Attachment: {attach}\n\nHi,\n\nHere is the recording from today.\n\n{report}")
     (box / "recipient-report.txt").write_text(report)
     if clean:
         shutil.copy2(clean, box / clean.name)
+    for d in docs:
+        shutil.copy2(d, box / d.name)
     return box
 
 
 def make_handler(rep: dict, run_dir: Path, outbox: Path):
     media = media_paths(rep, run_dir)
+    extras = load_extras(run_dir)
     app = rep.setdefault("app", {})
     if "original" in media:
         app["original_url"] = "media/original.mp4"
@@ -103,9 +168,9 @@ def make_handler(rep: dict, run_dir: Path, outbox: Path):
         def do_GET(self):
             path = self.path.split("?", 1)[0]
             if path in ("/", "/index.html"):
-                return self._send(200, PG.render(rep, mode="server").encode(), "text/html; charset=utf-8")
+                return self._send(200, PG.render(rep, mode="server", extras=extras).encode(), "text/html; charset=utf-8")
             if path == "/report.json":
-                return self._send(200, json.dumps(rep, ensure_ascii=False).encode(), "application/json")
+                return self._send(200, json.dumps(public_report(rep), ensure_ascii=False).encode(), "application/json")
             if path.startswith("/frames/") and SAFE.match(path[8:]) and path.endswith(".jpg"):
                 p = run_dir / "frames" / path[8:]
                 if p.exists():
@@ -119,7 +184,7 @@ def make_handler(rep: dict, run_dir: Path, outbox: Path):
         def do_POST(self):
             if self.path.split("?", 1)[0] != "/send":
                 return self._send(404, b"not found", "text/plain")
-            box = send_to_outbox(rep, run_dir, outbox)
+            box = send_to_outbox(rep, run_dir, outbox, extras)
             print(f"  sent to the outbox: {box}")
             return self._send(200, json.dumps({"path": str(box)}).encode(), "application/json")
 
@@ -203,9 +268,14 @@ def export(run_dir: Path, dest: Path, *, original: Path | None = None, clean: Pa
     rep["replayed"] = True
     if note:
         app["replay_note"] = note
-    (dest / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
-    (dest / "recipient-report.txt").write_text(PG.recipient_report(rep))
-    (dest / "index.html").write_text(PG.render(rep, mode="static", tabs=tabs))
+    extras = load_extras(run_dir)
+    for stale in ("transcript.json", "notes.json"):   # a folder exported into before must not keep a file that is now held
+        (dest / stale).unlink(missing_ok=True)
+    for d in attached_files(rep, run_dir, extras):
+        shutil.copy2(d, dest / d.name)
+    (dest / "report.json").write_text(json.dumps(public_report(rep), indent=1, ensure_ascii=False))
+    (dest / "recipient-report.txt").write_text(PG.recipient_report(rep, extras))
+    (dest / "index.html").write_text(PG.render(rep, mode="static", tabs=tabs, extras=extras))
     return dest
 
 

@@ -44,8 +44,8 @@ def sample_report():
 def test_moments_group_and_hide_the_secret():
     ms = PG.moments(sample_report())
     assert [m["kind"] for m in ms] == ["card_on_screen", "password_on_screen", "spoken_password", "after_guest"]
-    assert ms[0]["sub"] == "test card •••• 5100 · passes Luhn check" and ms[0]["action"] == "Blur area"
-    assert ms[2]["sub"] == "heard: “The admin password for this box is spelled …”" and ms[2]["action"] == "Mute audio"
+    assert ms[0]["sub"] == "card number on screen · 00:28" and ms[0]["action"] == "Blur area"
+    assert ms[2]["sub"] == "password spoken · 00:36" and ms[2]["action"] == "Mute audio"
     assert ms[3]["sub"] == "12 seconds of internal talk" and ms[3]["action"] == "Cut tail"
     page = PG.render(sample_report(), mode="static")
     for secret in ("Copper-Field-31", "K9ZQ7", "K 9 Z Q 7", "5105 1051", "5105105105105100"):
@@ -316,16 +316,13 @@ def test_recheck_reports_each_rounds_own_widening_step():
     assert rc["rounds"][1]["leaks"] == ["part of the password was still audible → mute widened by 2.5 s on each side (5 s in total)"]
 
 
-def test_round_quotes_never_show_a_found_secret_and_card_shows_applied_mute():
-    assert PG.mask_values("is spelled K 9 Z Q 7. Okay", ["K9ZQ7"]) == "is spelled K • • • •. Okay"
-    assert PG.mask_values("spelled K 9 Z.", ["K9ZQ7"]) == "spelled K • •."
-    assert PG.mask_values("password Copper-Field-31 here", ["Copper-Field-31"]) == "password C•••••-•••••-•• here"
-    assert PG.mask_values("and the mail settings live", ["K9ZQ7"]) == "and the mail settings live"
+def test_round_never_quotes_what_was_heard_and_card_shows_applied_mute():
     rep = sample_report()
     rep["mask_check"]["log"][0]["heard"][0]["said"] = "the password is spelled K 9 Z Q 7"
     rep["mask"]["mute"] = [[33.0, 50.0]]
     html = PG.render(rep, mode="static")
-    assert "K 9 Z" not in html and "K • • • •" in html
+    assert "K 9 Z" not in html and "K •" not in html and "the password is spelled" not in html
+    assert "re-listened 00:31–00:43: a secret still audible" in html and "no secret audible" in html
     assert "muted in the clean copy: 00:33–00:45 (then the tail is cut)" in html
 
 
