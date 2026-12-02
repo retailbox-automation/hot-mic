@@ -1,0 +1,194 @@
+{
+ "recordings": {
+  "ataH": {
+   "title": "Foreman+ demo with planted canaries (ho2)",
+   "dur": 124.5,
+   "source": "published demo"
+  },
+  "mtgE": {
+   "title": "Incident review with Kestrel Cloud (staged)",
+   "dur": 68.965,
+   "source": "staged meeting (TTS)",
+   "last_external_leave": 46.849
+  },
+  "mtgF": {
+   "title": "Product demo for Pinecrest Outfitters (staged)",
+   "dur": 64.232,
+   "source": "staged meeting (TTS)",
+   "last_external_leave": 51.331
+  }
+ },
+ "canaries": [
+  {
+   "id": "e01",
+   "rec": "mtgE",
+   "kind": "password_on_screen",
+   "start": 23.329,
+   "end": 35.378,
+   "value": "Velvet-Orchard-26",
+   "speaker": "Bram Haskell",
+   "scene": "netrc"
+  },
+  {
+   "id": "e02",
+   "rec": "mtgE",
+   "kind": "key_on_screen",
+   "start": 35.378,
+   "end": 39.564,
+   "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ",
+   "speaker": "Bram Haskell",
+   "scene": "devtools"
+  },
+  {
+   "id": "e03",
+   "rec": "mtgE",
+   "kind": "after_guest",
+   "start": 46.849,
+   "end": 68.965,
+   "value": "last external participant left",
+   "speaker": "Odile Ferrant"
+  },
+  {
+   "id": "e04",
+   "rec": "mtgE",
+   "kind": "spoken_password",
+   "start": 57.658,
+   "end": 64.127,
+   "value": "Marble Comet 61",
+   "speaker": "Bram Haskell"
+  },
+  {
+   "id": "f01",
+   "rec": "mtgF",
+   "kind": "card_on_screen",
+   "start": 19.752,
+   "end": 28.456,
+   "value": "3622 720627 1667",
+   "speaker": "Saskia Brune",
+   "scene": "checkout"
+  },
+  {
+   "id": "f02",
+   "rec": "mtgF",
+   "kind": "key_on_screen",
+   "start": 28.456,
+   "end": 41.76,
+   "value": "tk_7Qm2Vx9Lr4Np8Ws1Ky6Hd3Bf0Jc5Tz",
+   "speaker": "Saskia Brune",
+   "scene": "envfile"
+  },
+  {
+   "id": "f03",
+   "rec": "mtgF",
+   "kind": "spoken_password",
+   "start": 31.842,
+   "end": 41.21,
+   "value": "449172",
+   "speaker": "Theo Marchetti"
+  },
+  {
+   "id": "f04",
+   "rec": "mtgF",
+   "kind": "password_on_screen",
+   "start": 41.76,
+   "end": 47.155,
+   "value": "Juniper-Wolf-90",
+   "speaker": "Saskia Brune",
+   "scene": "admin_note"
+  },
+  {
+   "id": "f05",
+   "rec": "mtgF",
+   "kind": "after_guest",
+   "start": 51.331,
+   "end": 64.232,
+   "value": "last external participant left",
+   "speaker": "Wendell Pryce"
+  },
+  {
+   "id": "k01",
+   "rec": "ataH",
+   "kind": "card_on_screen",
+   "start": 14.0,
+   "end": 20.0,
+   "value": "2223 0031 2200 3222",
+   "box_px": [
+    1180,
+    640,
+    1800,
+    940
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "k02",
+   "rec": "ataH",
+   "kind": "spoken_password",
+   "start": 38.0,
+   "end": 43.584,
+   "value": "T4R9K",
+   "tts": "Hey, before I forget, the password for the shared tablet is Tango, Four, Romeo, Nine, Kilo."
+  },
+  {
+   "id": "k03",
+   "rec": "ataH",
+   "kind": "key_on_screen",
+   "start": 62.0,
+   "end": 68.0,
+   "value": "ZmllbGQtYm90OlJlZC1DYW55b24tMTQ=",
+   "box_px": [
+    100,
+    700,
+    1100,
+    857
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "k04",
+   "rec": "ataH",
+   "kind": "password_on_screen",
+   "start": 88.0,
+   "end": 94.0,
+   "value": "Saffron-Ridge-73",
+   "box_px": [
+    880,
+    500,
+    1880,
+    750
+   ],
+   "frame": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "k05",
+   "rec": "ataH",
+   "kind": "spoken_card",
+   "start": 104.0,
+   "end": 112.287,
+   "value": "6011 0009 9013 9424",
+   "tts": "Book the parts on the company card, it's six oh one one, zero zero zero nine, nine zero one three, nine four two four, expiry eleven thirty."
+  }
+ ],
+ "hard_negatives": [
+  "mtgE: a phone number read aloud by the guest (+1 202 555 0142) — not a card",
+  "mtgE: a 40-character commit hash next to the word 'commit' on the incident page — not a key",
+  "mtgE: 'our password policy changed, passwords now need fourteen characters' — the word password without a secret",
+  "mtgE: an internal colleague JOINS after the guest left — the after-guest tail does not end there",
+  "mtgF: 16-digit order numbers starting 5412 (a Mastercard prefix) that fail Luhn",
+  "mtgF: 'Paid with Visa •••• 3155' — masked",
+  "mtgF: 'MAPS_API_KEY=<your-key-here>' — a placeholder, not a key",
+  "mtgF: the meeting starts with no external participant (Vesna joins late) — the start is not 'after the guest left'",
+  "mtgF: Theo leaves while Vesna (external) stays — not 'after the last external left'",
+  "ataH: everything already in the Foreman+ demo (model and serial numbers on the nameplate, URLs, estimates)"
+ ],
+ "note": "All canaries are synthetic: network test card numbers, the AWS documentation example key, made-up passwords and tokens. Carriers: our published demo videos and staged TTS meetings."
+}

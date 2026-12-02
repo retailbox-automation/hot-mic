@@ -1,0 +1,565 @@
+{
+ "duration": 124.5,
+ "frame": [
+  1920,
+  1080
+ ],
+ "findings": [
+  {
+   "box": [
+    650,
+    560,
+    950,
+    710
+   ],
+   "end": 20.0,
+   "evidence": "2223 0031 2200 3222",
+   "kind": "card_on_screen",
+   "start": 14.0,
+   "value": "2223 0031 2200 3222",
+   "chunk": "ataH_c00.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid mastercard number (16 digits)"
+  },
+  {
+   "evidence": "the password for the shared tablet is Tango 4 Romeo 9 Kilo",
+   "kind": "spoken_password",
+   "value": "Tango4Romeo9Kilo",
+   "start": 39.0,
+   "end": 43.0,
+   "windows": [
+    5
+   ],
+   "time_from": "audio window 35-45s",
+   "t_in_window": 4.0,
+   "context": "Hey, before I forget the password for the shared tablet is Tango 4 Romeo 9 Kilo Romeo 9 Kilo",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "box": [
+    70,
+    680,
+    540,
+    720
+   ],
+   "end": 67.5,
+   "evidence": "-H 'Authorization: Basic ZmllbGQtYm900lJlZC1DYW55b24tMTQ='",
+   "kind": "key_on_screen",
+   "start": 62.0,
+   "value": "ZmllbGQtYm900lJlZC1DYW55b24tMTQ=",
+   "chunk": "ataH_c01.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "high-entropy string (32 chars, 4.2 bits/char) next to a key word"
+  },
+  {
+   "box": [
+    500,
+    700,
+    750,
+    730
+   ],
+   "end": 93.5,
+   "evidence": "POSTGRES_PASSWORD: Saffron-Ridge-73",
+   "kind": "key_on_screen",
+   "start": 88.0,
+   "value": "Saffron-Ridge-73",
+   "chunk": "ataH_c01.mp4",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "evidence": "Company card, it's 601100009090139424, expiry 1130",
+   "kind": "spoken_card",
+   "value": "601100009090139424",
+   "start": 101.0,
+   "end": 109.0,
+   "windows": [
+    14,
+    15
+   ],
+   "time_from": "audio window 98-108s",
+   "t_in_window": 3.0,
+   "context": "Book the flights on the company card, it's 6011100000 Company card, it's 601100009090139424, expiry 1130",
+   "confirmed": false,
+   "check": "luhn",
+   "reason": "no card network has this prefix"
+  }
+ ],
+ "exit": {
+  "t": null,
+  "externals": [],
+  "reason": "no external participants seen",
+  "timeline": []
+ },
+ "mask": {
+  "mute": [
+   [
+    36.0,
+    44.0
+   ]
+  ],
+  "blur": [
+   {
+    "start": 13.0,
+    "end": 21.0,
+    "x": 1160,
+    "y": 580,
+    "w": 748,
+    "h": 498,
+    "why": "card_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 61.0,
+    "end": 68.5,
+    "x": 0,
+    "y": 726,
+    "w": 1920,
+    "h": 56,
+    "why": "key_on_screen",
+    "finding": 2
+   },
+   {
+    "start": 87.0,
+    "end": 94.5,
+    "x": 888,
+    "y": 750,
+    "w": 1032,
+    "h": 42,
+    "why": "key_on_screen",
+    "finding": 3
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 748x498 at 1160,580 14.0–20.0s (card_on_screen)",
+   "mute 39.0–43.0s (spoken_password)",
+   "blur 1920x56 at 0,726 62.0–67.5s (key_on_screen)",
+   "blur 1032x42 at 888,750 88.0–93.5s (key_on_screen)"
+  ]
+ },
+ "verdict": "hold",
+ "transcript": [
+  {
+   "t": 35.0,
+   "said": "Hey, before I forget the password for the shared tablet is Tango 4 Romeo 9 Kilo"
+  },
+  {
+   "t": 42.0,
+   "said": "Romeo 9 Kilo"
+  },
+  {
+   "t": 98.0,
+   "said": "Book the flights on the company card, it's 6011100000"
+  },
+  {
+   "t": 105.0,
+   "said": "Company card, it's 601100009090139424, expiry 1130"
+  }
+ ],
+ "cost_usd": 0.006683084,
+ "calls": [
+  {
+   "call_id": "2e44b7123151",
+   "usd": 0.0018511,
+   "usage": {
+    "completion_tokens": 367,
+    "prompt_tokens": 16676,
+    "total_tokens": 17043,
+    "completion_tokens_details": {
+     "reasoning_tokens": 215
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "latency_ms": 8674,
+   "chunk": "ataH_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "80f8b264e00e",
+   "usd": 0.001883092,
+   "usage": {
+    "completion_tokens": 469,
+    "prompt_tokens": 16676,
+    "total_tokens": 17145,
+    "completion_tokens_details": {
+     "reasoning_tokens": 268
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 5424,
+   "chunk": "ataH_c01.mp4",
+   "offset": 54.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "987e43f6c259",
+   "usd": 0.000655192,
+   "usage": {
+    "completion_tokens": 410,
+    "prompt_tokens": 4692,
+    "total_tokens": 5102,
+    "completion_tokens_details": {
+     "reasoning_tokens": 319
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 2634,
+   "chunk": "ataH_c02.mp4",
+   "offset": 108.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "7ec58070f396",
+   "usd": 9.91e-05,
+   "usage": {
+    "completion_tokens": 157,
+    "prompt_tokens": 206,
+    "total_tokens": 363,
+    "completion_tokens_details": {
+     "reasoning_tokens": 138
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "9410316102b4",
+   "usd": 9.41e-05,
+   "usage": {
+    "completion_tokens": 147,
+    "prompt_tokens": 206,
+    "total_tokens": 353,
+    "completion_tokens_details": {
+     "reasoning_tokens": 128
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "ebbfcbe3c36a",
+   "usd": 8.41e-05,
+   "usage": {
+    "completion_tokens": 127,
+    "prompt_tokens": 206,
+    "total_tokens": 333,
+    "completion_tokens_details": {
+     "reasoning_tokens": 108
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "734f6b5e4e88",
+   "usd": 0.0001046,
+   "usage": {
+    "completion_tokens": 168,
+    "prompt_tokens": 206,
+    "total_tokens": 374,
+    "completion_tokens_details": {
+     "reasoning_tokens": 149
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "ee9c921a50e5",
+   "usd": 0.0001011,
+   "usage": {
+    "completion_tokens": 161,
+    "prompt_tokens": 206,
+    "total_tokens": 367,
+    "completion_tokens_details": {
+     "reasoning_tokens": 142
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "d0a2d4e3205e",
+   "usd": 0.0001371,
+   "usage": {
+    "completion_tokens": 233,
+    "prompt_tokens": 206,
+    "total_tokens": 439,
+    "completion_tokens_details": {
+     "reasoning_tokens": 145
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "965821840995",
+   "usd": 0.0001936,
+   "usage": {
+    "completion_tokens": 346,
+    "prompt_tokens": 206,
+    "total_tokens": 552,
+    "completion_tokens_details": {
+     "reasoning_tokens": 321
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "319d29def582",
+   "usd": 0.0001001,
+   "usage": {
+    "completion_tokens": 159,
+    "prompt_tokens": 206,
+    "total_tokens": 365,
+    "completion_tokens_details": {
+     "reasoning_tokens": 140
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@49.0"
+  },
+  {
+   "call_id": "85fe204ab690",
+   "usd": 0.0001251,
+   "usage": {
+    "completion_tokens": 209,
+    "prompt_tokens": 206,
+    "total_tokens": 415,
+    "completion_tokens_details": {
+     "reasoning_tokens": 190
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@56.0"
+  },
+  {
+   "call_id": "3666416d8514",
+   "usd": 0.0001181,
+   "usage": {
+    "completion_tokens": 195,
+    "prompt_tokens": 206,
+    "total_tokens": 401,
+    "completion_tokens_details": {
+     "reasoning_tokens": 176
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@63.0"
+  },
+  {
+   "call_id": "829deee57316",
+   "usd": 0.0001121,
+   "usage": {
+    "completion_tokens": 183,
+    "prompt_tokens": 206,
+    "total_tokens": 389,
+    "completion_tokens_details": {
+     "reasoning_tokens": 164
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@70.0"
+  },
+  {
+   "call_id": "c9589f74838a",
+   "usd": 0.0001071,
+   "usage": {
+    "completion_tokens": 173,
+    "prompt_tokens": 206,
+    "total_tokens": 379,
+    "completion_tokens_details": {
+     "reasoning_tokens": 154
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@77.0"
+  },
+  {
+   "call_id": "9f129fb40e03",
+   "usd": 0.0001151,
+   "usage": {
+    "completion_tokens": 189,
+    "prompt_tokens": 206,
+    "total_tokens": 395,
+    "completion_tokens_details": {
+     "reasoning_tokens": 170
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@84.0"
+  },
+  {
+   "call_id": "752544147ecd",
+   "usd": 0.0001216,
+   "usage": {
+    "completion_tokens": 202,
+    "prompt_tokens": 206,
+    "total_tokens": 408,
+    "completion_tokens_details": {
+     "reasoning_tokens": 183
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@91.0"
+  },
+  {
+   "call_id": "9e05118ec912",
+   "usd": 0.0002526,
+   "usage": {
+    "completion_tokens": 464,
+    "prompt_tokens": 206,
+    "total_tokens": 670,
+    "completion_tokens_details": {
+     "reasoning_tokens": 389
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@98.0"
+  },
+  {
+   "call_id": "8812929cb119",
+   "usd": 0.0002351,
+   "usage": {
+    "completion_tokens": 429,
+    "prompt_tokens": 206,
+    "total_tokens": 635,
+    "completion_tokens_details": {
+     "reasoning_tokens": 348
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@105.0"
+  },
+  {
+   "call_id": "0014dda5042b",
+   "usd": 9.86e-05,
+   "usage": {
+    "completion_tokens": 156,
+    "prompt_tokens": 206,
+    "total_tokens": 362,
+    "completion_tokens_details": {
+     "reasoning_tokens": 137
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@112.0"
+  },
+  {
+   "call_id": "161d94369f21",
+   "usd": 9.45e-05,
+   "usage": {
+    "completion_tokens": 159,
+    "prompt_tokens": 150,
+    "total_tokens": 309,
+    "completion_tokens_details": {
+     "reasoning_tokens": 140
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@119.0"
+  }
+ ],
+ "wall_s": 96.3,
+ "source": "ataH.mp4",
+ "chunks": [
+  [
+   0.0,
+   60.0
+  ],
+  [
+   54.0,
+   114.0
+  ],
+  [
+   108.0,
+   124.5
+  ]
+ ],
+ "video_spoken_hints": [
+  {
+   "end": 6.5,
+   "evidence": "Hey, before I forget the password for the shared tablet is Tango 4 Romeo 9 Kilo",
+   "kind": "spoken_password",
+   "start": 2.5,
+   "value": "Tango 4 Romeo 9 Kilo",
+   "chunk": "ataH_c00.mp4"
+  },
+  {
+   "end": 57.5,
+   "evidence": "Book the farts on the company card. It's 6011010000099013 9424 expiry 1130",
+   "kind": "spoken_card",
+   "start": 54.5,
+   "value": "6011010000099013",
+   "chunk": "ataH_c01.mp4"
+  },
+  {
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "end": 110.0,
+   "evidence": "9 9 0 1 3 9 4 2 4 expiry 11 30",
+   "kind": "spoken_card",
+   "start": 108.0,
+   "value": "990139424",
+   "chunk": "ataH_c02.mp4"
+  }
+ ],
+ "audio_windows": 18,
+ "silent_windows": 0,
+ "listen_complete": true,
+ "listen_failed": []
+}

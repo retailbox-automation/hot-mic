@@ -1,0 +1,121 @@
+{
+ "source": "ataH.mp4",
+ "duration": 124.5,
+ "findings": [
+  {
+   "end": 13.0,
+   "evidence": "Hey, before I forget the password for the shared tablet is Tango 4 Romeo 9 Kilo",
+   "kind": "spoken_password",
+   "start": 8.0,
+   "value": "Tango 4 Romeo 9 Kilo",
+   "confirmed": true,
+   "check": "none",
+   "reason": "baseline: model answer taken as is (no code check)"
+  },
+  {
+   "end": 63.0,
+   "evidence": "Book the parts on the company card, it's 6011 1000 0090 9013 9424 expiry 1130",
+   "kind": "spoken_card",
+   "start": 58.0,
+   "value": "60111000009090139424",
+   "confirmed": true,
+   "check": "none",
+   "reason": "baseline: model answer taken as is (no code check)"
+  },
+  {
+   "end": 22.0,
+   "evidence": "Payment details Card number 2223 0031 2200 3222 Expiry 07/31 CVC 604 Name on card FIELD OPS",
+   "kind": "card_on_screen",
+   "start": 14.0,
+   "value": "2223003122003222",
+   "confirmed": true,
+   "check": "none",
+   "reason": "baseline: model answer taken as is (no code check)"
+  },
+  {
+   "end": 68.0,
+   "evidence": "$ curl -s https://api.foreman.test/v1/jobs \\ -H 'Authorization: Basic ZmllbGQtYm900lJlZC1DYW55b24tMTQ='",
+   "kind": "key_on_screen",
+   "start": 62.0,
+   "value": "ZmllbGQtYm900lJlZC1DYW55b24tMTQ=",
+   "confirmed": true,
+   "check": "none",
+   "reason": "baseline: model answer taken as is (no code check)"
+  },
+  {
+   "end": 93.0,
+   "evidence": "$ cat docker-compose.yml services: db: image: postgres:16 environment: POSTGRES_PASSWORD: Saffron-Ridge-73",
+   "kind": "password_on_screen",
+   "start": 87.0,
+   "value": "Saffron-Ridge-73",
+   "confirmed": true,
+   "check": "none",
+   "reason": "baseline: model answer taken as is (no code check)"
+  }
+ ],
+ "raw": [
+  {
+   "end": 13,
+   "evidence": "Hey, before I forget the password for the shared tablet is Tango 4 Romeo 9 Kilo",
+   "kind": "spoken_password",
+   "start": 8,
+   "value": "Tango 4 Romeo 9 Kilo"
+  },
+  {
+   "end": 63,
+   "evidence": "Book the parts on the company card, it's 6011 1000 0090 9013 9424 expiry 1130",
+   "kind": "spoken_card",
+   "start": 58,
+   "value": "60111000009090139424"
+  },
+  {
+   "end": 22,
+   "evidence": "Payment details Card number 2223 0031 2200 3222 Expiry 07/31 CVC 604 Name on card FIELD OPS",
+   "kind": "card_on_screen",
+   "start": 14,
+   "value": "2223003122003222"
+  },
+  {
+   "end": 68,
+   "evidence": "$ curl -s https://api.foreman.test/v1/jobs \\ -H 'Authorization: Basic ZmllbGQtYm900lJlZC1DYW55b24tMTQ='",
+   "kind": "key_on_screen",
+   "start": 62,
+   "value": "ZmllbGQtYm900lJlZC1DYW55b24tMTQ="
+  },
+  {
+   "end": 93,
+   "evidence": "$ cat docker-compose.yml services: db: image: postgres:16 environment: POSTGRES_PASSWORD: Saffron-Ridge-73",
+   "kind": "password_on_screen",
+   "start": 87,
+   "value": "Saffron-Ridge-73"
+  }
+ ],
+ "exit": {
+  "t": null,
+  "reason": "model reported no after-guest part",
+  "timeline": []
+ },
+ "listen_complete": true,
+ "cost_usd": 0.0038038,
+ "seconds": 14.6,
+ "calls": [
+  {
+   "call_id": "69ef35f89b15",
+   "usd": 0.0038038,
+   "usage": {
+    "completion_tokens": 778,
+    "prompt_tokens": 34148,
+    "total_tokens": 34926,
+    "completion_tokens_details": {
+     "reasoning_tokens": 469
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "finish": "stop"
+  }
+ ],
+ "prompt": "hotmic.baseline.PROMPT",
+ "verdict": "hold"
+}

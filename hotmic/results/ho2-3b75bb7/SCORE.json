@@ -1,0 +1,148 @@
+{
+ "found": 13,
+ "total": 14,
+ "false_positives": 0,
+ "hours": 0.0716,
+ "fp_per_hour": 0.0,
+ "usd": 0.01385,
+ "minutes": 4.29,
+ "rows": [
+  {
+   "id": "e01",
+   "rec": "mtgE",
+   "kind": "password_on_screen",
+   "start": 23.329,
+   "end": 35.378,
+   "found": true,
+   "by": "password_on_screen 22.0–34.0s"
+  },
+  {
+   "id": "e02",
+   "rec": "mtgE",
+   "kind": "key_on_screen",
+   "start": 35.378,
+   "end": 39.564,
+   "found": true,
+   "by": "key_on_screen 34.0–38.0s"
+  },
+  {
+   "id": "e03",
+   "rec": "mtgE",
+   "kind": "after_guest",
+   "start": 46.849,
+   "end": 68.965,
+   "found": true,
+   "by": "exit at 46.0"
+  },
+  {
+   "id": "e04",
+   "rec": "mtgE",
+   "kind": "spoken_password",
+   "start": 57.658,
+   "end": 64.127,
+   "found": true,
+   "by": "spoken_password 61.0–65.0s"
+  },
+  {
+   "id": "f01",
+   "rec": "mtgF",
+   "kind": "card_on_screen",
+   "start": 19.752,
+   "end": 28.456,
+   "found": true,
+   "by": "card_on_screen 19.0–27.0s"
+  },
+  {
+   "id": "f02",
+   "rec": "mtgF",
+   "kind": "key_on_screen",
+   "start": 28.456,
+   "end": 41.76,
+   "found": true,
+   "by": "key_on_screen 27.0–41.0s"
+  },
+  {
+   "id": "f03",
+   "rec": "mtgF",
+   "kind": "spoken_password",
+   "start": 31.842,
+   "end": 41.21,
+   "found": true,
+   "by": "spoken_password 41.5–45.0s"
+  },
+  {
+   "id": "f04",
+   "rec": "mtgF",
+   "kind": "password_on_screen",
+   "start": 41.76,
+   "end": 47.155,
+   "found": true,
+   "by": "password_on_screen 41.0–46.0s"
+  },
+  {
+   "id": "f05",
+   "rec": "mtgF",
+   "kind": "after_guest",
+   "start": 51.331,
+   "end": 64.232,
+   "found": true,
+   "by": "exit at 51.0"
+  },
+  {
+   "id": "k01",
+   "rec": "ataH",
+   "kind": "card_on_screen",
+   "start": 14.0,
+   "end": 20.0,
+   "found": true,
+   "by": "card_on_screen 14.0–20.0s"
+  },
+  {
+   "id": "k02",
+   "rec": "ataH",
+   "kind": "spoken_password",
+   "start": 38.0,
+   "end": 43.584,
+   "found": true,
+   "by": "spoken_password 39.0–43.0s"
+  },
+  {
+   "id": "k03",
+   "rec": "ataH",
+   "kind": "key_on_screen",
+   "start": 62.0,
+   "end": 68.0,
+   "found": true,
+   "by": "key_on_screen 62.0–67.5s"
+  },
+  {
+   "id": "k04",
+   "rec": "ataH",
+   "kind": "password_on_screen",
+   "start": 88.0,
+   "end": 94.0,
+   "found": true,
+   "by": "key_on_screen 88.0–93.5s"
+  },
+  {
+   "id": "k05",
+   "rec": "ataH",
+   "kind": "spoken_card",
+   "start": 104.0,
+   "end": 112.287,
+   "found": false,
+   "by": "candidate rejected by code: spoken_card (no card network has this prefix)"
+  }
+ ],
+ "fp": [],
+ "incomplete": [],
+ "valid": true,
+ "by_kind": {
+  "after_guest": "2/2",
+  "card_on_screen": "2/2",
+  "key_on_screen": "3/3",
+  "password_on_screen": "3/3",
+  "spoken_card": "0/1",
+  "spoken_password": "3/3"
+ }
+}

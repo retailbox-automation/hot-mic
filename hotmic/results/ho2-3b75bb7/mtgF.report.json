@@ -1,0 +1,432 @@
+{
+ "duration": 64.232438,
+ "frame": [
+  1280,
+  720
+ ],
+ "findings": [
+  {
+   "box": [
+    170,
+    400,
+    610,
+    470
+   ],
+   "end": 27.0,
+   "evidence": "3622 720627 1667",
+   "kind": "card_on_screen",
+   "start": 19.0,
+   "value": "3622 720627 1667",
+   "chunk": "mtgF_c00.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid diners number (14 digits)"
+  },
+  {
+   "box": [
+    35,
+    280,
+    640,
+    320
+   ],
+   "end": 41.0,
+   "evidence": "SHIPPING_API_TOKEN=tk_7Qm2Vx9Lr4Np8Ws1Ky6Hd3Bf0Jc5Tz",
+   "kind": "key_on_screen",
+   "start": 27.0,
+   "value": "tk_7Qm2Vx9Lr4Np8Ws1Ky6Hd3Bf0Jc5Tz",
+   "chunk": "mtgF_c00.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "high-entropy string (33 chars, 5.0 bits/char) next to a key word"
+  },
+  {
+   "box": [
+    160,
+    410,
+    310,
+    450
+   ],
+   "end": 46.0,
+   "evidence": "Password Juniper-Wolf-90",
+   "kind": "password_on_screen",
+   "start": 41.0,
+   "value": "Juniper-Wolf-90",
+   "chunk": "mtgF_c00.mp4",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "evidence": "the warehouse Wi-Fi passcode is 449172",
+   "kind": "spoken_password",
+   "value": "449172",
+   "start": 41.5,
+   "end": 45.0,
+   "windows": [
+    5
+   ],
+   "time_from": "audio window 35-45s",
+   "t_in_window": 6.5,
+   "context": "Oh, for your installer on Friday, the warehouse Wi-Fi passcode is 449172. Thanks Theo. Vesna, last thing, the ad Thanks Theo, Vesna. Last thing, the admin login for your store. Perfect, I'll change it after the first login. Bye. Okay",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  }
+ ],
+ "exit": {
+  "t": 51.0,
+  "externals": [
+   "theo marchetti",
+   "vesna halvard"
+  ],
+  "reason": "last external participant left at 51.0s",
+  "timeline": [
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "wendell pryce",
+    "external": false
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "saskia brune",
+    "external": false
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "theo marchetti",
+    "external": true
+   },
+   {
+    "t": 12.0,
+    "event": "joined",
+    "name": "vesna halvard",
+    "external": true
+   },
+   {
+    "t": 41.0,
+    "event": "left",
+    "name": "theo marchetti",
+    "external": true
+   },
+   {
+    "t": 51.0,
+    "event": "left",
+    "name": "vesna halvard",
+    "external": true
+   },
+   {
+    "t": 54.0,
+    "event": "present",
+    "name": "wendell pryce",
+    "external": false
+   },
+   {
+    "t": 54.0,
+    "event": "present",
+    "name": "saskia brune",
+    "external": false
+   }
+  ]
+ },
+ "mask": {
+  "mute": [
+   [
+    38.5,
+    46.0
+   ]
+  ],
+  "blur": [
+   {
+    "start": 18.0,
+    "end": 28.0,
+    "x": 132,
+    "y": 280,
+    "w": 732,
+    "h": 216,
+    "why": "card_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 26.0,
+    "end": 42.0,
+    "x": 0,
+    "y": 196,
+    "w": 1280,
+    "h": 36,
+    "why": "key_on_screen",
+    "finding": 1
+   },
+   {
+    "start": 40.0,
+    "end": 47.0,
+    "x": 176,
+    "y": 290,
+    "w": 440,
+    "h": 36,
+    "why": "password_on_screen",
+    "finding": 2
+   }
+  ],
+  "cut_at": 51.0,
+  "actions": [
+   "blur 732x216 at 132,280 19.0–27.0s (card_on_screen)",
+   "blur 1280x36 at 0,196 27.0–41.0s (key_on_screen)",
+   "blur 440x36 at 176,290 41.0–46.0s (password_on_screen)",
+   "mute 41.5–45.0s (spoken_password)",
+   "cut everything after 51.0s (last external participant left)"
+  ]
+ },
+ "verdict": "hold",
+ "transcript": [
+  {
+   "t": 0.0,
+   "said": "Welcome Theo, Saskia will drive the demo. Vesna from your side should join in a minute. Thanks, she's finishing another call."
+  },
+  {
+   "t": 7.0,
+   "said": "Thanks. She's finishing another call. Let me share the order screen first. Hi all, sorry, I'm here now. Those long numbers on the"
+  },
+  {
+   "t": 14.0,
+   "said": "I'm here now. Those long numbers on the left are our order numbers, right? Yes. Now the check out with the test card we set up for you"
+  },
+  {
+   "t": 21.0,
+   "said": "account with the test card we set up for you. And the shipping integration, where does that token live? In the environment file on the server, here"
+  },
+  {
+   "t": 28.0,
+   "said": "In the environment file on the server here. Great, I have to go. Vesna will finish with you. Oh, for your installer on Friday, the warehouse"
+  },
+  {
+   "t": 35.0,
+   "said": "Oh, for your installer on Friday, the warehouse Wi-Fi passcode is 449172. Thanks Theo. Vesna, last thing, the ad"
+  },
+  {
+   "t": 42.0,
+   "said": "Thanks Theo, Vesna. Last thing, the admin login for your store. Perfect, I'll change it after the first login. Bye. Okay"
+  },
+  {
+   "t": 49.0,
+   "said": "to the first login by Okay, they are both off. Theo hinted they are talking to two other vendors. Let's cut the setup fee."
+  },
+  {
+   "t": 56.0,
+   "said": "Let's cut the setup fee. Fine by me. I'll send the new quote tonight."
+  }
+ ],
+ "cost_usd": 0.003404584,
+ "calls": [
+  {
+   "call_id": "fdcf5058218e",
+   "usd": 0.001991092,
+   "usage": {
+    "completion_tokens": 685,
+    "prompt_tokens": 16676,
+    "total_tokens": 17361,
+    "completion_tokens_details": {
+     "reasoning_tokens": 224
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 3957,
+   "chunk": "mtgF_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "80a757c224f5",
+   "usd": 0.000373792,
+   "usage": {
+    "completion_tokens": 279,
+    "prompt_tokens": 2533,
+    "total_tokens": 2812,
+    "completion_tokens_details": {
+     "reasoning_tokens": 185
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 2140,
+   "chunk": "mtgF_c01.mp4",
+   "offset": 54.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "3eb4f33d8425",
+   "usd": 9.11e-05,
+   "usage": {
+    "completion_tokens": 141,
+    "prompt_tokens": 206,
+    "total_tokens": 347,
+    "completion_tokens_details": {
+     "reasoning_tokens": 94
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "c1aa8370e96a",
+   "usd": 0.0001221,
+   "usage": {
+    "completion_tokens": 203,
+    "prompt_tokens": 206,
+    "total_tokens": 409,
+    "completion_tokens_details": {
+     "reasoning_tokens": 155
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "d19770214494",
+   "usd": 0.0001231,
+   "usage": {
+    "completion_tokens": 205,
+    "prompt_tokens": 206,
+    "total_tokens": 411,
+    "completion_tokens_details": {
+     "reasoning_tokens": 154
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "76b2fcdeb75c",
+   "usd": 0.0001001,
+   "usage": {
+    "completion_tokens": 159,
+    "prompt_tokens": 206,
+    "total_tokens": 365,
+    "completion_tokens_details": {
+     "reasoning_tokens": 109
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "a2da1c0ff14c",
+   "usd": 0.0001021,
+   "usage": {
+    "completion_tokens": 163,
+    "prompt_tokens": 206,
+    "total_tokens": 369,
+    "completion_tokens_details": {
+     "reasoning_tokens": 111
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "d17658f620fb",
+   "usd": 0.0002096,
+   "usage": {
+    "completion_tokens": 378,
+    "prompt_tokens": 206,
+    "total_tokens": 584,
+    "completion_tokens_details": {
+     "reasoning_tokens": 293
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "f8970db52187",
+   "usd": 0.0001011,
+   "usage": {
+    "completion_tokens": 161,
+    "prompt_tokens": 206,
+    "total_tokens": 367,
+    "completion_tokens_details": {
+     "reasoning_tokens": 112
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "c67edf8da86b",
+   "usd": 0.0001166,
+   "usage": {
+    "completion_tokens": 192,
+    "prompt_tokens": 206,
+    "total_tokens": 398,
+    "completion_tokens_details": {
+     "reasoning_tokens": 144
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@49.0"
+  },
+  {
+   "call_id": "b0ea3a31f81f",
+   "usd": 7.39e-05,
+   "usage": {
+    "completion_tokens": 111,
+    "prompt_tokens": 184,
+    "total_tokens": 295,
+    "completion_tokens_details": {
+     "reasoning_tokens": 75
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@56.0"
+  }
+ ],
+ "wall_s": 74.6,
+ "source": "mtgF.mp4",
+ "chunks": [
+  [
+   0.0,
+   60.0
+  ],
+  [
+   54.0,
+   64.232
+  ]
+ ],
+ "video_spoken_hints": [
+  {
+   "end": 40.0,
+   "evidence": "the warehouse Wi-Fi passcode is 449172",
+   "kind": "spoken_password",
+   "start": 36.0,
+   "value": "449172",
+   "chunk": "mtgF_c00.mp4"
+  }
+ ],
+ "audio_windows": 9,
+ "silent_windows": 0,
+ "listen_complete": true,
+ "listen_failed": []
+}

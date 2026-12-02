@@ -33,7 +33,8 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 
 
 def use_set(name: str):
-    """dev = spec.py (data/, media/hotmic/corpus) · holdout = spec_holdout.py (data/holdout/, corpus/holdout)."""
+    """dev = spec.py (data/, media/hotmic/corpus) · holdout = spec_holdout.py (data/holdout/, corpus/holdout) ·
+    ho2 = spec_ho2.py (data/ho2/, corpus/ho2)."""
     global spec, WORK, OUT, DATA, SET
     SET = name
     if name == "holdout":
@@ -41,6 +42,11 @@ def use_set(name: str):
         WORK, OUT = MEDIA / "work" / "corpus-holdout", MEDIA / "corpus" / "holdout"
         DATA = Path(__file__).resolve().parents[1] / "data" / "holdout"
         render.spec = importlib.import_module(".spec", __package__)   # overlay renderers keep their own constants
+    if name == "ho2":
+        spec = importlib.import_module(".spec_ho2", __package__)
+        WORK, OUT = MEDIA / "work" / "corpus-ho2", MEDIA / "corpus" / "ho2"
+        DATA = Path(__file__).resolve().parents[1] / "data" / "ho2"
+        render.spec = importlib.import_module(".spec", __package__)
 MEETING_FPS = 5
 
 
@@ -139,7 +145,7 @@ def layout_meeting(key: str) -> dict:
     """Place every line on the timeline, follow joins/leaves/shares, return audio, scenes and canaries."""
     m = spec.MEETINGS[key]
     people = m["people"]
-    present = list(people)
+    present = [p for p in people if p not in m.get("late", ())]   # "late": not in the call at the start (ho2)
     share = None
     t, gap = 1.0, 0.55
     audio = np.zeros(int(400 * SR), dtype=np.float32)

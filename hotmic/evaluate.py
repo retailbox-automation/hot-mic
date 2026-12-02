@@ -145,12 +145,15 @@ def main():
     ap.add_argument("--tag", required=True)
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--fps", type=float, default=None)
-    ap.add_argument("--set", default="dev", choices=["dev", "holdout"])
+    ap.add_argument("--set", default="dev", choices=["dev", "holdout", "ho2"])
     a = ap.parse_args()
     if a.set == "holdout":
         global TRUTH, CORPUS
         TRUTH = HERE / "data" / "holdout" / "canaries.json"
         CORPUS = CORPUS / "holdout"
+    if a.set == "ho2":
+        TRUTH = HERE / "data" / "ho2" / "canaries.json"
+        CORPUS = CORPUS / "ho2"
     truth = json.loads(TRUTH.read_text())
     if a.cmd == "run":
         from .scan import scan

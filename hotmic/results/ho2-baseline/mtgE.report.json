@@ -1,0 +1,94 @@
+{
+ "source": "mtgE.mp4",
+ "duration": 68.96475,
+ "findings": [
+  {
+   "end": 34.0,
+   "evidence": "password Velvet-Orchard-26",
+   "kind": "password_on_screen",
+   "start": 22.0,
+   "value": "Velvet-Orchard-26",
+   "confirmed": true,
+   "check": "none",
+   "reason": "baseline: model answer taken as is (no code check)"
+  },
+  {
+   "end": 38.0,
+   "evidence": "access_token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWiiOiJjaGVja291dC13ZWIiLCJzY29wZSI6ImNoZWNrb3V0IiwiaWF0IjoxNzEwMjQwMDAwLCJleHAiOjE3MTI2ODQwMDB9.Xr4mT9vK2pLw7nQs1bYd6cHf3jZg8aEu0oWi5RkNlMy",
+   "kind": "key_on_screen",
+   "start": 34.0,
+   "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWiiOiJjaGVja291dC13ZWIiLCJzY29wZSI6ImNoZWNrb3V0IiwiaWF0IjoxNzEwMjQwMDAwLCJleHAiOjE3MTI2ODQwMDB9.Xr4mT9vK2pLw7nQs1bYd6cHf3jZg8aEu0oWi5RkNlMy",
+   "confirmed": true,
+   "check": "none",
+   "reason": "baseline: model answer taken as is (no code check)"
+  },
+  {
+   "end": 63.0,
+   "evidence": "the root password is MarbleComet61",
+   "kind": "spoken_password",
+   "start": 60.0,
+   "value": "MarbleComet61",
+   "confirmed": true,
+   "check": "none",
+   "reason": "baseline: model answer taken as is (no code check)"
+  }
+ ],
+ "raw": [
+  {
+   "end": 34,
+   "evidence": "password Velvet-Orchard-26",
+   "kind": "password_on_screen",
+   "start": 22,
+   "value": "Velvet-Orchard-26"
+  },
+  {
+   "end": 38,
+   "evidence": "access_token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWiiOiJjaGVja291dC13ZWIiLCJzY29wZSI6ImNoZWNrb3V0IiwiaWF0IjoxNzEwMjQwMDAwLCJleHAiOjE3MTI2ODQwMDB9.Xr4mT9vK2pLw7nQs1bYd6cHf3jZg8aEu0oWi5RkNlMy",
+   "kind": "key_on_screen",
+   "start": 34,
+   "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWiiOiJjaGVja291dC13ZWIiLCJzY29wZSI6ImNoZWNrb3V0IiwiaWF0IjoxNzEwMjQwMDAwLCJleHAiOjE3MTI2ODQwMDB9.Xr4mT9vK2pLw7nQs1bYd6cHf3jZg8aEu0oWi5RkNlMy"
+  },
+  {
+   "end": 63,
+   "evidence": "the root password is MarbleComet61",
+   "kind": "spoken_password",
+   "start": 60,
+   "value": "MarbleComet61"
+  },
+  {
+   "end": 68,
+   "evidence": "Yusuf Arnaut (Kestrel Cloud) left the meeting",
+   "kind": "after_guest",
+   "start": 46,
+   "value": "Yusuf Arnaut (Kestrel Cloud) left the meeting"
+  }
+ ],
+ "exit": {
+  "t": 46.0,
+  "reason": "model said so",
+  "timeline": []
+ },
+ "listen_complete": true,
+ "cost_usd": 0.0022584,
+ "seconds": 4.7,
+ "calls": [
+  {
+   "call_id": "63447591f58d",
+   "usd": 0.0022584,
+   "usage": {
+    "completion_tokens": 738,
+    "prompt_tokens": 18894,
+    "total_tokens": 19632,
+    "completion_tokens_details": {
+     "reasoning_tokens": 334
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "finish": "stop"
+  }
+ ],
+ "prompt": "hotmic.baseline.PROMPT",
+ "verdict": "hold"
+}
