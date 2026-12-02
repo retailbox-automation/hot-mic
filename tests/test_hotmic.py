@@ -1,6 +1,7 @@
 """Hot Mic core: deterministic checks, the participant rule, mask commands, scoring, detect with a fake API."""
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -400,3 +401,61 @@ def test_stitch_when_second_piece_starts_earlier():
           "windows": [3]}]
     out = L.stitch_numbers(f)
     assert len(out) == 1 and out[0]["value"] == "3530111333300000"
+
+
+# ---- local ffmpeg path (for anyone running Hot Mic without our job queue) and the closed-loop mask ----
+def test_chunker_local_plan_writes_into_work_dir(tmp_path):
+    from hotmic import chunker
+    src = tmp_path / "rec.mp4"
+    src.write_bytes(b"0")
+    work = tmp_path / "work"
+    seen = []
+
+    def fake_runner(argv, **kw):
+        seen.append(argv)
+        for a in argv:
+            if a.startswith(str(work.resolve()) + "/"):
+                Path(a).write_bytes(b"x")
+        return SimpleNamespace(returncode=0, stderr="")
+
+    chunks, wav = chunker.cut(src, 130.0, work, heavy=False, runner=fake_runner)
+    assert len(seen) == 1 and seen[0][0] == "ffmpeg" and "ssh" not in seen[0] and "mini-heavy" not in " ".join(seen[0])
+    assert seen[0][seen[0].index("-i") + 1] == str(src.resolve())
+    assert [round(c.offset) for c in chunks] == [0, 54, 108] and wav.exists() and wav.parent == work
+
+
+def test_mask_and_check_widens_until_clean(tmp_path, monkeypatch):
+    from hotmic import scan as S
+    runs = []
+
+    def fake_run(argv, **kw):                                  # stands in for ffmpeg: just creates the output
+        runs.append(kw.get("heavy"))
+        Path(argv[-1]).write_bytes(b"x")
+
+    monkeypatch.setattr(S.media, "run", fake_run)
+    heard_rounds = iter([["7 3 9"], []])                       # round 0: digits of the PIN still heard; round 1: clean
+    monkeypatch.setattr(S, "relisten", lambda ember, wav, spans, work: [
+        {"span": list(spans[0]), "said": "", "values": next(heard_rounds), "usd": 0.0}])
+    monkeypatch.setattr(S, "relook", lambda *a, **k: [])
+    rep = {"findings": [{"kind": "spoken_pin", "start": 150.0, "end": 154.0, "value": "7391", "confirmed": True}],
+           "exit": {"t": None}, "duration": 200.0, "frame": [1280, 720],
+           "mask": {"actions": [], "mute": [], "blur": [], "cut_at": None}, "verdict": "hold"}
+    S.mask_and_check(object(), tmp_path / "rec.mp4", rep, tmp_path, heavy=False, work=tmp_path)
+    log = rep["mask_check"]["log"]
+    assert rep["mask_check"]["rounds"] == 2 and rep["mask_check"]["clean_of_secrets"] is True
+    assert log[0]["leaks"] == [{"finding": 0, "how": "heard"}] and log[0]["widen_s"] == {"0": 2.5}
+    assert log[1]["mute"][0][0] < log[0]["mute"][0][0]           # the second mask starts earlier
+    assert set(runs) == {False}                                   # every ffmpeg job ran locally
+
+
+def test_scan_lane_from_env(monkeypatch):
+    from hotmic import scan as S
+    got = {}
+    monkeypatch.setattr(S, "EmberClient", lambda **kw: got.update(kw) or "client")
+    monkeypatch.setenv("HOTMIC_LANE", "ct0212-eval")
+    monkeypatch.setenv("HOTMIC_LANE_BUDGET", "0.60")
+    assert S.default_client() == "client" and got == {"lane": "ct0212-eval", "lane_budget_usd": "0.60"}
+    monkeypatch.delenv("HOTMIC_LANE")
+    monkeypatch.delenv("HOTMIC_LANE_BUDGET")
+    S.default_client()
+    assert got == {"lane": "hotmic", "lane_budget_usd": "0.80"}
