@@ -433,13 +433,29 @@
     }
    ]
   },
+  "replay_note": "Replay of a recorded run on Dec 2 — no live model calls",
   "original_url": "media/mtgC.mp4",
-  "clean_url": "media/mtgC.clean.mp4",
-  "replay_note": "Replay of a recorded run on Dec 2 — no live model calls"
+  "clean_url": "media/mtgC.clean.mp4"
  },
  "replayed": true,
  "recheck_usd": 0.000307,
  "total_usd": 0.0031468,
  "checked_at": "2026-12-02T19:27:37Z",
- "wall_s_total": 6.6
+ "wall_s_total": 6.6,
+ "recap": {
+  "attached": true,
+  "withheld": [],
+  "lines": [
+   "Ines and Tobias walked Hana through the new payout screens.",
+   "The Q1 roadmap was shown, covering Supplier portal v2, Faster payouts, and Audit trail export.",
+   "The wallet page was shown to demonstrate how a saved card appears.",
+   "The mail settings were also discussed.",
+   "Hana said the roadmap looks reasonable."
+  ],
+  "usd": 0.001344084,
+  "call_id": "81424024e838",
+  "source": "mtgC.clean.mp4",
+  "at": "2026-12-02T19:40:18Z",
+  "by": "Muse Ember (from the clean copy)"
+ }
 }

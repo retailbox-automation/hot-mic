@@ -11,6 +11,7 @@ python -m hotmic export --demo site/                   # the same screen as a st
 export META_MODEL_API_KEY=...                          # then, with ffmpeg installed:
 python -m hotmic check meeting.mp4 --out run/          # findings → clean copy → re-check → report.json, report.html
 python -m hotmic serve run/                            # the screen for that result; Send writes to run/outbox/
+python -m hotmic recap run/meeting.clean.mp4 --report run/report.json   # client recap from the clean copy (or check --recap)
 python -m hotmic.evaluate run --tag v10 && python -m hotmic.evaluate run --set holdout --tag ho1-v10
 python -m hotmic.tools.maskall --tag v10               # mask + re-check every held recording of a run
 python -m hotmic.tools.recheck_count --tags v10 ho1-v10 --write hotmic/README.md   # the count below, from the results
@@ -25,6 +26,7 @@ pytest                                                 # offline tests
 | `listen.py` | Ember listens to the audio track in short windows; time of speech = window offset |
 | `verify.py` | code decides: Luhn + card network, key formats, password word + value, the last-external-participant exit rule |
 | `mask.py` | one ffmpeg command: mute, blur, cut the tail; a blur grows 60 % of the text height up and down, a card blur covers the whole payment form, and text boxes also cover the line below: the model often boxes the label, not the value |
+| `recap.py` | the client recap: one Ember call on the clean copy (only after a clean re-check), 4–6 lines; withheld by code if it holds a finding value, a Luhn-valid number, a password/PIN value or a key format (`verify.py` rules) |
 | `scan.py` | the whole pass on one recording, and the re-check loop on the clean copy (`mask_and_check`) |
 | `chunker.py` | cuts a long recording into overlapping chunks in one ffmpeg job |
 | `app/` | the screen (`page.py`), real before/after frames (`frames.py`), `check` (`check.py`), local server and static export (`server.py`) |

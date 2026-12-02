@@ -560,13 +560,29 @@
     }
    ]
   },
+  "replay_note": "Replay of a recorded run on Dec 2 — no live model calls",
   "original_url": "media/mtgC.mp4",
-  "clean_url": "media/mtgC.clean.mp4",
-  "replay_note": "Replay of a recorded run on Dec 2 — no live model calls"
+  "clean_url": "media/mtgC.clean.mp4"
  },
  "replayed": true,
  "recheck_usd": 0.0013038,
  "total_usd": 0.0025835,
  "checked_at": "2026-12-02T19:27:54Z",
- "wall_s_total": 17.2
+ "wall_s_total": 17.2,
+ "recap": {
+  "attached": true,
+  "withheld": [],
+  "lines": [
+   "The meeting reviewed the new payout screens.",
+   "The Q1 roadmap includes Supplier portal v2.",
+   "The Q1 roadmap includes faster payouts.",
+   "The Q1 roadmap includes audit trail export.",
+   "The wallet page shows how a saved card appears."
+  ],
+  "usd": 0.001384584,
+  "call_id": "93de384d393b",
+  "source": "mtgC.clean.mp4",
+  "at": "2026-12-02T19:40:23Z",
+  "by": "Muse Ember (from the clean copy)"
+ }
 }
