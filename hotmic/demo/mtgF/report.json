@@ -1,0 +1,159 @@
+{
+ "source": "mtgF.mp4",
+ "duration": 64.232438,
+ "frame": [
+  1280,
+  720
+ ],
+ "verdict": "hold",
+ "clean_copy": "mtgF.clean.mp4",
+ "replayed": true,
+ "cost_usd": 0.0015535360000000001,
+ "recheck_usd": 0.0007883,
+ "total_usd": 0.0023418,
+ "checked_at": "2026-12-02T17:25:15Z",
+ "app": {
+  "title": "mtgF",
+  "date": "Wed, Dec 2",
+  "to": "client@example.com",
+  "subject": "Recap and recording from today",
+  "original_name": "mtgF.mp4",
+  "frames": {
+   "thumb": "frames/thumb.jpg",
+   "moments": [
+    {
+     "before": "frames/m0_before.jpg",
+     "after": "frames/m0_after.jpg"
+    },
+    {
+     "before": "frames/m1_before.jpg",
+     "after": "frames/m1_after.jpg"
+    },
+    {
+     "before": "frames/m2_before.jpg",
+     "after": "frames/m2_after.jpg"
+    },
+    {
+     "before": "frames/m3_before.jpg",
+     "after": "frames/m3_after.jpg"
+    },
+    {
+     "before": "frames/m4_before.jpg",
+     "after": "frames/m4_after.jpg"
+    }
+   ]
+  },
+  "original_url": "media/mtgF.mp4",
+  "clean_url": "media/mtgF.clean.mp4",
+  "replay_note": "Replay of a recorded run on Dec 2 — no live model calls"
+ },
+ "findings": [
+  {
+   "kind": "card_on_screen",
+   "start": 19.0,
+   "end": 27.0,
+   "confirmed": true
+  },
+  {
+   "kind": "key_on_screen",
+   "start": 27.0,
+   "end": 41.0,
+   "confirmed": true
+  },
+  {
+   "kind": "spoken_password",
+   "start": 39.0,
+   "end": 43.0,
+   "confirmed": true
+  },
+  {
+   "kind": "password_on_screen",
+   "start": 41.0,
+   "end": 46.0,
+   "confirmed": true
+  }
+ ],
+ "exit": {
+  "t": 51.0,
+  "reason": "last external participant left at 51.0s"
+ },
+ "mask": {
+  "mute": [
+   [
+    36.0,
+    44.0
+   ]
+  ],
+  "blur": [
+   {
+    "start": 18.0,
+    "end": 28.0,
+    "x": 132,
+    "y": 280,
+    "w": 732,
+    "h": 216,
+    "why": "card_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 26.0,
+    "end": 42.0,
+    "x": 0,
+    "y": 196,
+    "w": 1280,
+    "h": 36,
+    "why": "key_on_screen",
+    "finding": 1
+   },
+   {
+    "start": 40.0,
+    "end": 47.0,
+    "x": 176,
+    "y": 290,
+    "w": 440,
+    "h": 32,
+    "why": "password_on_screen",
+    "finding": 3
+   }
+  ],
+  "cut_at": 51.0
+ },
+ "mask_check": {
+  "rounds": 1,
+  "clean_of_secrets": true,
+  "log": [
+   {
+    "round": 0,
+    "widen_s": {},
+    "leaks": [],
+    "heard": [
+     {
+      "span": [
+       34.0,
+       46.0
+      ],
+      "values": [],
+      "usd": 0.0001471
+     }
+    ],
+    "seen": [
+     {
+      "t": 23.0,
+      "readable": [],
+      "usd": 0.0001523
+     },
+     {
+      "t": 34.0,
+      "readable": [],
+      "usd": 0.000326192
+     },
+     {
+      "t": 43.5,
+      "readable": [],
+      "usd": 0.000162692
+     }
+    ]
+   }
+  ]
+ }
+}

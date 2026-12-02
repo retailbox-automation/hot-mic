@@ -11,7 +11,7 @@ from hotmic import notes as NT
 from hotmic.app import page as PG
 from test_app import sample_report
 
-DEMO = Path(__file__).resolve().parents[1] / "hotmic" / "demo" / "normal" / "report.json"
+DEMO = Path(__file__).resolve().parent / "fixtures" / "demo-normal-report.json"   # full report of the demo Normal run (hotmic/demo ships the trimmed export)
 CANARY = "Zebrafish quarterly canary phrase from the original"          # stands for the original's rough transcript
 
 RECAP = ["Ines and Tobias walked Hana through the new payout screens.",

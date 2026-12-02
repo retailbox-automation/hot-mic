@@ -1,0 +1,4 @@
+leak-check of stress: original report demo-stress/report.json; 5 text files checked (index.html, notes.json, recipient-report.txt, report.json, transcript.json)
+leaks: 0   excluded: 1
+EXCLUDED  match «oppe» — index.html:13238 — around «ly: the guest had dr[oppe]d and came back</div» — not a leak: inside a word
+no leak found

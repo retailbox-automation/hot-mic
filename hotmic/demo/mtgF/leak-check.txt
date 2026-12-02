@@ -1,0 +1,3 @@
+leak-check of mtgF: original report mtgF/report.json; 5 text files checked (index.html, notes.json, recipient-report.txt, report.json, transcript.json)
+leaks: 0   excluded: 0
+no leak found

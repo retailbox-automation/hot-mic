@@ -13,7 +13,7 @@ from hotmic.detect import Detection
 from hotmic.verify import away_windows, last_external_exit
 from test_app import sample_report
 
-DEMO = Path(__file__).resolve().parents[1] / "hotmic" / "demo" / "normal" / "report.json"
+DEMO = Path(__file__).resolve().parent / "fixtures" / "demo-normal-report.json"   # full report of the demo Normal run (hotmic/demo ships the trimmed export)
 
 
 def tl(*rows):

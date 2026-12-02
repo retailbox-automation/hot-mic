@@ -1,0 +1,15 @@
+{
+ "recap": [
+  "The hosts walked through the new payout screens with Northgate Labs.",
+  "The Q1 roadmap was shared, covering the supplier portal v2, faster payouts, and audit trail export.",
+  "The wallet page was shown, including how a saved card appears under cards on file.",
+  "Mail settings were also shown as part of the walkthrough."
+ ],
+ "decisions": [],
+ "action_items": [],
+ "withheld": [],
+ "check": {
+  "passed": true,
+  "reasons": []
+ }
+}

@@ -1,0 +1,4 @@
+leak-check of normal: original report demo-normal/report.json; 4 text files checked (index.html, recipient-report.txt, report.json, transcript.json)
+leaks: 0   excluded: 1
+EXCLUDED  match «oppe» — index.html:13246 — around «ly: the guest had dr[oppe]d and came back</div» — not a leak: inside a word
+no leak found

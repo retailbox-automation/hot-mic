@@ -1,0 +1,21 @@
+{
+ "recap": [
+  "Saskia Brune presented the Pinecrest Outfitters orders screen showing orders in shipped, packing and new states.",
+  "The checkout screen was shown using the test card set up for Pinecrest.",
+  "The shipping integration token was shown to be stored in the environment file on the server.",
+  "The store admin first-login details were presented, with a note to change the password after the first login."
+ ],
+ "decisions": [],
+ "action_items": [
+  {
+   "owner": "Vesna Halvard",
+   "task": "Change the store admin password after the first login",
+   "due": null
+  }
+ ],
+ "withheld": [],
+ "check": {
+  "passed": true,
+  "reasons": []
+ }
+}

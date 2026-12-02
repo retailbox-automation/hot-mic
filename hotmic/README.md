@@ -69,7 +69,7 @@ the name of the source recording and the re-check log are never read.
 | `probe/` | platform probe: what one minute of mp4 really costs in tokens (`video_cost.py`) |
 | `data/` | ground truth: synthetic canaries and hard negatives (`CANARIES.md`) |
 | `results/`, `proof/` | evaluation runs and proof files referenced from the root README |
-| `demo/` | the demo folder ships the full check report of a staged meeting; every secret in it is invented |
+| `demo/` | the demo pages as exported (`normal`, `stress`, `mtgF`), each with its `leak-check.txt`; every secret behind them is invented |
 
 ## Blur start inside its own scene
 

@@ -1,0 +1,64 @@
+{
+ "source": "clean",
+ "model": "muse-ember-1.0",
+ "approach": "whole",
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 5.0,
+   "speaker": "Ines Calder",
+   "text": "Thanks for joining, Hana, Tobias and I want to walk you through the new payout screens."
+  },
+  {
+   "start": 6.0,
+   "end": 10.0,
+   "speaker": "Hana Morita",
+   "text": "Great, my connection is a bit shaky today, so bear with me."
+  },
+  {
+   "start": 11.0,
+   "end": 14.0,
+   "speaker": "Tobias Wren",
+   "text": "Let me share, this is the roadmap for the first quarter."
+  },
+  {
+   "start": 15.0,
+   "end": 19.0,
+   "speaker": "Hana Morita",
+   "text": "Looks reasonable, sorry I'm dropping, I'll rejoin in a second."
+  },
+  {
+   "start": 29.0,
+   "end": 34.0,
+   "speaker": "Tobias Wren",
+   "text": "The wallet page, here is how a saved card shows up,"
+  }
+ ],
+ "withheld": [
+  {
+   "start": 25.0,
+   "end": 28.0,
+   "reason": "falls in a muted or cut span (19.8–25.8s)"
+  },
+  {
+   "start": 34.0,
+   "end": 40.0,
+   "reason": "repeats text of the original muted talk; falls in a muted or cut span (34.5–42.5s)"
+  },
+  {
+   "start": 41.0,
+   "end": 43.0,
+   "reason": "repeats text of the original muted talk; falls in a muted or cut span (34.5–42.5s)"
+  }
+ ],
+ "check": {
+  "passed": true,
+  "reasons": [
+   "3 line(s) withheld: falls in a muted or cut span (19.8–25.8s); repeats text of the original muted talk; falls in a muted or cut span (34.5–42.5s)"
+  ]
+ },
+ "usd": 0.001689,
+ "calls": [
+  "931e0797f5ae"
+ ]
+}

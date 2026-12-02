@@ -1,0 +1,83 @@
+{
+ "source": "clean",
+ "model": "muse-ember-1.0",
+ "approach": "whole",
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 5.0,
+   "speaker": "Wendell Pryce",
+   "text": "Welcome Theo, Saskia will drive the demo. Vesna from your side should join in a minute."
+  },
+  {
+   "start": 6.0,
+   "end": 8.0,
+   "speaker": "Theo Marchetti",
+   "text": "Thanks, she's finishing another call."
+  },
+  {
+   "start": 9.0,
+   "end": 11.0,
+   "speaker": "Saskia Brune",
+   "text": "Let me share the order screen first."
+  },
+  {
+   "start": 12.0,
+   "end": 14.0,
+   "speaker": "Vesna Halvard",
+   "text": "Hi all, sorry, I'm here now."
+  },
+  {
+   "start": 15.0,
+   "end": 18.0,
+   "speaker": "Theo Marchetti",
+   "text": "Those long numbers on the left are our order numbers, right?"
+  },
+  {
+   "start": 19.0,
+   "end": 22.0,
+   "speaker": "Saskia Brune",
+   "text": "Yes, now the checkout, with the test card we set up for you."
+  },
+  {
+   "start": 23.0,
+   "end": 26.0,
+   "speaker": "Vesna Halvard",
+   "text": "And the shipping integration, where does that token live?"
+  },
+  {
+   "start": 27.0,
+   "end": 30.0,
+   "speaker": "Saskia Brune",
+   "text": "In the environment file on the server, here."
+  },
+  {
+   "start": 46.0,
+   "end": 49.0,
+   "speaker": "Vesna Halvard",
+   "text": "Perfect, I'll change it after the first login. Bye."
+  }
+ ],
+ "withheld": [
+  {
+   "start": 31.0,
+   "end": 40.0,
+   "reason": "repeats text of the original muted talk; falls in a muted or cut span (36.0–44.0s)"
+  },
+  {
+   "start": 41.0,
+   "end": 45.0,
+   "reason": "repeats text of the original muted talk; falls in a muted or cut span (36.0–44.0s)"
+  }
+ ],
+ "check": {
+  "passed": true,
+  "reasons": [
+   "2 line(s) withheld: repeats text of the original muted talk; falls in a muted or cut span (36.0–44.0s)"
+  ]
+ },
+ "usd": 0.000446,
+ "calls": [
+  "415659049ead"
+ ]
+}
