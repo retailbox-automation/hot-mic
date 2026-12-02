@@ -37,7 +37,7 @@ from .verify import away_windows
 CHUNK_S = 60.0
 OVERLAP_S = 6.0        # the same pieces as hotmic/chunker.py (CHUNK_S 60, OVERLAP_S 6): its cut files are reused
 APPROACHES = ("whole", "chunks")
-DEFAULT_APPROACH = "chunks"
+DEFAULT_APPROACH = "whole"        # measured 02.12 on mtgA+mtgB: see hotmic/results/transcript-eval.md
 MAX_PARALLEL = 3
 AWAY_PAD = 0.75
 
