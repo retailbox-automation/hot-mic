@@ -210,8 +210,8 @@ def export(run_dir: Path, dest: Path, *, original: Path | None = None, clean: Pa
 
 
 DEMO_TABS = (("normal", "Normal run", "Re-check clean on round 1."),
-             ("stress", "Re-check stress test",
-              "Starts with no safety margin on purpose, to show the re-check widening the mask."))
+             ("stress", "Stress test",
+              "The mute for the spoken password is shifted on purpose to mimic timestamp drift; the re-check catches it."))
 
 
 def export_demo(runs: dict[str, Path], dest: Path, *, note: str | None = None) -> Path:

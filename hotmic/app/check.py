@@ -20,6 +20,8 @@ from . import frames as FR
 from . import page as PG
 
 DEFAULT_LANE, DEFAULT_BUDGET = "hotmic-check", "1.00"
+STRESS_NOTE = ("Stress test: the mute for spoken secrets is deliberately shifted by {s:g} s to mimic the timestamp drift "
+               "we measured. The re-check has to catch it.")
 
 
 def _day(path: Path) -> str:
@@ -35,7 +37,7 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
           to: str = "client@example.com", subject: str = "Recap and recording from today",
           internal_orgs=S.INTERNAL_ORGS, heavy: bool = False, lane: str = DEFAULT_LANE,
           budget: str = DEFAULT_BUDGET, ember: EmberClient | None = None, echo=print,
-          tight_start: bool = False) -> dict:
+          tight_start: bool = False, stress_shift: float = 0.0) -> dict:
     path, out = Path(path).resolve(), Path(out).resolve()
     if not path.exists():
         raise SystemExit(f"not found: {path}")
@@ -55,11 +57,23 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
         _say(echo, f"Option --tight-start: the first mute covers only the spoken span (no {pads[0]:g} s / {pads[1]:g} s "
                    "safety margin), so the re-check loop has something to catch.")
         M.SPOKEN_PAD_BEFORE = M.SPOKEN_PAD_AFTER = 0.0
+    plan = M.plan
+    if stress_shift:
+        _say(echo, STRESS_NOTE.format(s=stress_shift))
+
+        def shifted_plan(confirmed, *a, **kw):   # only the mute moves; the re-check still listens where the secret was
+            moved = [{**f, "start": f["start"] + stress_shift, "end": f["end"] + stress_shift}
+                     if f["kind"].startswith("spoken") else f for f in confirmed]
+            return plan(moved, *a, **kw)
+        M.plan = shifted_plan
     try:
         rep = S.scan(path, out, internal_orgs=internal_orgs, do_mask=True, ember=ember, heavy=heavy,
                      work_dir=out / "work")
     finally:
         M.SPOKEN_PAD_BEFORE, M.SPOKEN_PAD_AFTER = pads
+        M.plan = plan
+    if stress_shift:
+        rep["stress_shift_s"] = stress_shift
     if tight_start:
         rep["tight_start"] = {"spoken_pad_s": [0.0, 0.0], "default_spoken_pad_s": list(pads)}
     _say(echo, f"  {rep['duration']:.0f} s · {len(rep['chunks'])} video chunk(s) · {rep['audio_windows']} audio windows "

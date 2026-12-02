@@ -26,8 +26,10 @@ def main(argv=None) -> int:
     c.add_argument("--internal-org", action="append", help="your organisation as shown on video tiles (repeatable)")
     c.add_argument("--lane", default=None, help="spend-log name for this run")
     c.add_argument("--budget", default=None, help="hard stop for this run in USD (default 1.00)")
-    c.add_argument("--tight-start", action="store_true",
-                   help="demo: start with no safety margin around spoken secrets, to show the re-check widening the mute")
+    c.add_argument("--stress-shift", type=float, default=0.0, metavar="S",
+                   help="stress test: shift the mute of every spoken secret S seconds later (mimics timestamp drift); "
+                        "the re-check has to catch it. Default 0")
+    c.add_argument("--tight-start", action="store_true", help=argparse.SUPPRESS)
     c.add_argument("--queue", action="store_true", help=argparse.SUPPRESS)   # internal: ffmpeg on our job queue
 
     s = sub.add_parser("serve", help="open the screen for a check result (local only)")
@@ -54,7 +56,8 @@ def main(argv=None) -> int:
         out = a.out or a.recording.with_name(a.recording.stem + "-hotmic")
         check(a.recording, out, title=a.title, date=a.date, to=a.to, subject=a.subject,
               internal_orgs=tuple(a.internal_org) if a.internal_org else INTERNAL_ORGS, heavy=a.queue,
-              lane=a.lane or DEFAULT_LANE, budget=a.budget or DEFAULT_BUDGET, tight_start=a.tight_start)
+              lane=a.lane or DEFAULT_LANE, budget=a.budget or DEFAULT_BUDGET, tight_start=a.tight_start,
+              stress_shift=a.stress_shift)
         return 0
     if a.cmd == "serve":
         from .app.server import serve

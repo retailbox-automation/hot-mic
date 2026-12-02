@@ -263,8 +263,8 @@ def test_demo_site_two_runs_with_tabs_static_and_served(tmp_path):
     assert 'url=normal/index.html' in top                                   # Normal run opens first
     n, s = (site / "normal" / "index.html").read_text(), (site / "stress" / "index.html").read_text()
     assert '<a href="../normal/index.html" class=on>Normal run</a>' in n and "../stress/index.html" in n
-    assert '<a href="../stress/index.html" class=on>Re-check stress test</a>' in s
-    assert "no safety margin on purpose" in s and "no safety margin on purpose" not in n
+    assert '<a href="../stress/index.html" class=on>Stress test</a>' in s
+    assert "shifted on purpose" in s and "shifted on purpose" not in n
     for f in site.rglob("*"):
         if f.suffix in (".html", ".json", ".txt"):
             assert str(tmp_path) not in f.read_text()
@@ -278,3 +278,28 @@ def test_demo_site_two_runs_with_tabs_static_and_served(tmp_path):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_check_stress_shift_moves_only_spoken_mute_and_is_labelled(tmp_path, monkeypatch):
+    from hotmic import mask as M
+    rec = tmp_path / "mtgC.mp4"
+    rec.write_bytes(b"0")
+    planned = []
+
+    def fake_scan(path, out_dir, **kw):
+        confirmed = [f for f in sample_report()["findings"] if f["confirmed"]]
+        planned.append(M.plan(confirmed, 45.0, 57.25, 1280, 720))
+        return sample_report()
+
+    monkeypatch.setattr(CK.S, "scan", fake_scan)
+    monkeypatch.setattr(CK.FR, "ffmpeg_grab", lambda *a, **k: _fake_grab)
+    monkeypatch.setattr(CK.shutil, "which", lambda b: "/usr/bin/" + b)
+    plan = M.plan
+    lines = []
+    rep = CK.check(rec, tmp_path / "out", ember=object(), echo=lines.append, stress_shift=6.0)
+    assert M.plan is plan                                           # restored after the run
+    assert planned[0].mute == [(36.0 + 6 - M.SPOKEN_PAD_BEFORE, 40.0 + 6 + M.SPOKEN_PAD_AFTER)]
+    blur = M.plan([f for f in sample_report()["findings"] if f["confirmed"]], 45.0, 57.25, 1280, 720).blur
+    assert [(b["start"], b["end"]) for b in planned[0].blur] == [(b["start"], b["end"]) for b in blur]
+    assert rep["stress_shift_s"] == 6.0 and any("deliberately shifted by 6 s" in x for x in lines)
+    assert "deliberately shifted by 6 s" in (tmp_path / "out" / "report.html").read_text()
