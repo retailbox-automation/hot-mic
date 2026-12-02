@@ -326,7 +326,8 @@ def test_one_finding_matches_one_canary():
 def test_card_blur_reaches_expiry_and_cvc_below():
     plain = M.box_px([100, 440, 460, 520], 1280, 720)
     card = M.box_px([100, 440, 460, 520], 1280, 720, below=M.CARD_BELOW)
-    assert card[1] == plain[1] and card[3] >= plain[3] * 3        # same top, three times taller
+    raw_h = (520 - 440) / 1000 * 720
+    assert card[1] == plain[1] and card[3] >= plain[3] + M.CARD_BELOW * raw_h - 2   # same top, 3x its height lower
     assert card[1] + card[3] <= 720                                # clamped to the frame
 
 
@@ -477,3 +478,38 @@ def test_tts_cache_respeaks_an_edited_line(tmp_path, monkeypatch):
     assert len(B.tts("Jonah is with us too.", "Samantha", p)) == 1600 and said == ["Jonah is with us too."]
     B.tts("Jonah is with us too.", "Samantha", p)
     assert said == ["Jonah is with us too."]
+
+
+# Text rows measured on the rendered 1280x720 frames of the corpus (pixel rows with text ink), and the boxes
+# the model returned for them in v10. A blur must cover every row of the secret with a margin, or half of
+# each character stays readable.
+MARGIN = 8
+
+
+def _blur_for(kind, box):
+    mp = M.plan([{"kind": kind, "start": 30.0, "end": 35.0, "box": box}], None, 80.0, 1280, 720)
+    b = mp.blur[0]
+    return b["x"], b["y"], b["x"] + b["w"], b["y"] + b["h"]
+
+
+def test_password_blur_covers_the_whole_line_demo_mtgC():
+    x0, y0, x1, y1 = _blur_for("password_on_screen", [180, 380, 380, 420])
+    assert y0 <= 287 - MARGIN and y1 >= 309 + MARGIN          # "password: Copper-Field-31", rows 287-309
+
+
+def test_key_blur_reaches_the_value_on_the_line_below_mtgA():
+    x0, y0, x1, y1 = _blur_for("key_on_screen", [70, 360, 510, 390])   # the model boxed "aws_secret_access_key ="
+    assert y0 <= 254 - MARGIN and y1 >= 306 + MARGIN          # label rows 254-275, key value rows 287-306
+
+
+def test_card_blur_covers_the_whole_payment_form_mtgA():
+    x0, y0, x1, y1 = _blur_for("card_on_screen", [170, 450, 610, 480])
+    assert y0 <= 339 - MARGIN and y1 >= 446 + MARGIN          # number rows 339-359 … expiry/CVC/name values 429-446
+    assert x0 <= 217 - MARGIN and x1 >= 780 + MARGIN          # expiry field starts at x 217, the name ends at 780
+
+
+def test_text_lines_grow_more_up_and_down_than_sideways():
+    plain = M.box_px([100, 400, 500, 440], 1280, 720)
+    raw_w, raw_h = (500 - 100) / 1000 * 1280, (440 - 400) / 1000 * 720
+    assert plain[2] <= raw_w * (1 + 2 * M.BOX_GROW) + 2
+    assert plain[3] >= raw_h * (1 + 2 * M.BOX_GROW_Y) - 2

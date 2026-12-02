@@ -7,8 +7,16 @@ from dataclasses import dataclass, field
 SPOKEN_PAD_BEFORE = 3.0  # speech times come from ~10-s audio windows: the value can start before the finding
 SPOKEN_PAD_AFTER = 1.0   # (pbp 2026-11-29: with 0.6 s the first digits "739" of a PIN stayed audible)
 SCREEN_PAD = 1.0       # seconds of blur around an on-screen secret
-BOX_GROW = 0.15        # enlarge the model's box by 15 % on each side (boxes are approximate)
-CARD_BELOW = 3.0       # a card number box also covers 3x its height below: expiry and CVC fields sit there
+BOX_GROW = 0.15        # enlarge the model's box by 15 % of its width on the left and right (boxes are approximate)
+BOX_GROW_Y = 0.6       # ...and by 60 % of its height above and below: the box often sits half a line too high or
+                       # low, and a blur that stops mid-line leaves half of every character readable (demo mtgC,
+                       # 2026-12-02: the lower half of a password stayed readable with 15 %)
+CARD_BELOW = 3.0       # a card number box also covers 3x its height below: expiry, CVC and name fields sit there...
+CARD_BELOW_MIN = 160   # ...but at least 16 % of the frame height (0-1000 units): with a tight box on the number
+                       # row, 3x its height stopped above the expiry/CVC/name row (mtgA 2026-12-02)
+TEXT_BELOW = 1.5       # a key or password box also covers 1.5x its height below: the value often wraps onto the
+                       # next line, and the model can box the label line instead (mtgA 2026-12-02:
+                       # "aws_secret_access_key =" boxed, the key itself on the line under it)
 KEY_RIGHT = 1.0        # a key box also covers 1x its width to the right: keys are long lines and the model's box
                        # can stop mid-line (pbp 2026-11-29: the tail "…xRfiCYEXAMPLEKEY" stayed readable)
 
@@ -32,9 +40,9 @@ def _merge(iv: list[tuple[float, float]]) -> list[tuple[float, float]]:
 
 
 def box_px(box, frame_w: int, frame_h: int, below: float = 0.0, right: float = 0.0,
-           grow: float = 0.0) -> tuple[int, int, int, int] | None:
-    """0-1000 box → even pixel rect (x, y, w, h), grown by BOX_GROW (and `below` x its height downwards),
-    clamped; None if unusable."""
+           grow: float = 0.0, below_min: float = 0.0) -> tuple[int, int, int, int] | None:
+    """0-1000 box → even pixel rect (x, y, w, h), grown by BOX_GROW sideways and BOX_GROW_Y up and down (plus
+    `grow` both ways, and `below` x its height downwards, at least `below_min` units), clamped; None if unusable."""
     if not box or len(box) != 4:
         return None
     x0, y0, x1, y1 = (float(v) for v in box)
@@ -42,8 +50,8 @@ def box_px(box, frame_w: int, frame_h: int, below: float = 0.0, right: float = 0
         x0, y0, x1, y1 = (v * 1000 for v in (x0, y0, x1, y1))
     if x1 <= x0 or y1 <= y0:
         return None
-    gw, gh = (x1 - x0) * (BOX_GROW + grow), (y1 - y0) * (BOX_GROW + grow)
-    extra, ext_r = (y1 - y0) * below, (x1 - x0) * right
+    gw, gh = (x1 - x0) * (BOX_GROW + grow), (y1 - y0) * (BOX_GROW_Y + grow)
+    extra, ext_r = max((y1 - y0) * below, below_min if below else 0.0), (x1 - x0) * right
     x0, y0, x1, y1 = max(0, x0 - gw), max(0, y0 - gh), min(1000, x1 + gw + ext_r), min(1000, y1 + gh + extra)
     x, y = int(x0 / 1000 * frame_w) // 2 * 2, int(y0 / 1000 * frame_h) // 2 * 2
     w, h = int((x1 - x0) / 1000 * frame_w) // 2 * 2, int((y1 - y0) / 1000 * frame_h) // 2 * 2
@@ -66,8 +74,10 @@ def plan(confirmed: list[dict], exit_t: float | None, duration: float, frame_w: 
             mp.mute.append((max(0.0, a - SPOKEN_PAD_BEFORE - extra), min(duration, b + SPOKEN_PAD_AFTER + extra)))
             mp.actions.append(f"mute {a:.1f}–{b:.1f}s ({f['kind']})")
         else:
-            r = box_px(f.get("box"), frame_w, frame_h, below=CARD_BELOW if f["kind"] == "card_on_screen" else 0.0,
-                       right=KEY_RIGHT if f["kind"] != "card_on_screen" else 0.0, grow=grow_box.get(i, 0.0))
+            card = f["kind"] == "card_on_screen"
+            r = box_px(f.get("box"), frame_w, frame_h, below=CARD_BELOW if card else TEXT_BELOW,
+                       right=0.0 if card else KEY_RIGHT, grow=grow_box.get(i, 0.0),
+                       below_min=CARD_BELOW_MIN if card else 0.0)
             full = r is None
             x, y, w, h = r if r else (0, 0, frame_w // 2 * 2, frame_h // 2 * 2)
             mp.blur.append({"start": max(0.0, a - SCREEN_PAD), "end": min(duration, b + SCREEN_PAD),
