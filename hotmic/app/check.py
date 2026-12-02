@@ -15,6 +15,7 @@ from pathlib import Path
 from ember_core import EmberClient
 
 from .. import mask as M
+from .. import recap as RC
 from .. import scan as S
 from . import frames as FR
 from . import page as PG
@@ -37,7 +38,8 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
           to: str = "client@example.com", subject: str = "Recap and recording from today",
           internal_orgs=S.INTERNAL_ORGS, heavy: bool = False, lane: str = DEFAULT_LANE,
           budget: str = DEFAULT_BUDGET, ember: EmberClient | None = None, echo=print,
-          tight_start: bool = False, stress_shift: float = 0.0, findings_from: Path | None = None) -> dict:
+          tight_start: bool = False, stress_shift: float = 0.0, findings_from: Path | None = None,
+          recap: bool = False) -> dict:
     path, out = Path(path).resolve(), Path(out).resolve()
     if not path.exists():
         raise SystemExit(f"not found: {path}")
@@ -129,6 +131,15 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
     rep["replayed"] = False
     rep["recheck_usd"] = round(rc.get("usd", 0.0), 7) if rc["ran"] else 0.0
     rep["total_usd"] = round(rep["cost_usd"] + rep["recheck_usd"], 7)
+    if recap:   # off by default: earlier runs and their reports stay as they were
+        _say(echo, "")
+        _say(echo, "Ember writes the recap from the clean copy; code checks it before it is attached…")
+        rep["recap"] = RC.write(ember, clean or out / "-", rep)
+        rep["total_usd"] = round(rep["total_usd"] + rep["recap"]["usd"], 7)
+        for x in RC.attached(rep):
+            _say(echo, f"  {x}")
+        if RC.withheld_line(rep):
+            _say(echo, "  " + RC.withheld_line(rep))
     rep["checked_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     rep["wall_s_total"] = round(time.time() - t0, 1)
     (out / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
