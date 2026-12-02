@@ -13,6 +13,9 @@ audio is laid out (see build.py) and written to data/canaries.json.
 """
 from __future__ import annotations
 
+# The staged meetings are hosted by a made-up company (internal people show no org label on their tiles).
+HOME_ORG = "Tidewell"
+
 # ---- carriers ------------------------------------------------------------------------------------------
 DEMOS = {
     "pbp": {"src": "pbp.mp4", "title": "Proof Before Pay (Amazon hackathon demo, Oct 2026)", "dur": 179.2},
@@ -82,8 +85,8 @@ DEMO_CANARIES = [
 MEETINGS = {
     "mtgA": {
         "title": "Weekly sync with Lumen Freight (staged)",
-        "people": {"Maren Ashby": {"voice": "Samantha", "org": "RetailBox", "color": (52, 120, 246)},
-                   "Jonah Pell": {"voice": "Daniel", "org": "RetailBox", "color": (16, 163, 127)},
+        "people": {"Maren Ashby": {"voice": "Samantha", "org": HOME_ORG, "color": (52, 120, 246)},
+                   "Jonah Pell": {"voice": "Daniel", "org": HOME_ORG, "color": (16, 163, 127)},
                    "Raj Patel": {"voice": "Rishi", "org": "Lumen Freight", "color": (234, 88, 12)}},
         "lines": [
             ("Maren Ashby", "Hi Raj, thanks for joining. Jonah is with us too. Today we walk through the shipment tracker and the invoice flow.", []),
@@ -105,8 +108,8 @@ MEETINGS = {
     },
     "mtgB": {
         "title": "Onboarding call with Harbor & Pine (staged)",
-        "people": {"Sam Keane": {"voice": "Moira", "org": "RetailBox", "color": (52, 120, 246)},
-                   "Nia Okafor": {"voice": "Tessa", "org": "RetailBox", "color": (16, 163, 127)},
+        "people": {"Sam Keane": {"voice": "Moira", "org": HOME_ORG, "color": (52, 120, 246)},
+                   "Nia Okafor": {"voice": "Tessa", "org": HOME_ORG, "color": (16, 163, 127)},
                    "Mei Lin": {"voice": "Karen", "org": "Harbor & Pine", "color": (234, 88, 12)},
                    "Tom Becker": {"voice": "Reed (English (US))", "org": "Harbor & Pine", "color": (168, 85, 247)}},
         "lines": [

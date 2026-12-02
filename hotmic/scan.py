@@ -1,11 +1,12 @@
 """Hot Mic end to end: detect (Ember) → verify (code) → participant rule → mask plan → clean copy + report.
 
-    python -m hotmic.scan <recording.mp4> [--internal-org RetailBox] [--mask] [--out DIR]
+    python -m hotmic.scan <recording.mp4> [--internal-org Tidewell] [--mask] [--out DIR] [--local]
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -18,8 +19,16 @@ from .verify import last_external_exit, verify_finding
 
 LANE = "hotmic"
 LANE_BUDGET = "0.80"
+
+
+def default_client() -> EmberClient:
+    """Spend lane and its budget: env HOTMIC_LANE / HOTMIC_LANE_BUDGET (each run of ours gets its own lane)."""
+    return EmberClient(lane=os.environ.get("HOTMIC_LANE", LANE),
+                       lane_budget_usd=os.environ.get("HOTMIC_LANE_BUDGET", LANE_BUDGET))
 MEDIA_LANE = "CT2911-EMBER-HOTMIC"
 CHUNK_DIR = Path(__file__).resolve().parents[2] / "media" / "hotmic" / "work" / "chunks"
+# Internal organisations: people of these orgs never count as guests. Tidewell hosts the staged demo meetings.
+INTERNAL_ORGS = ("Tidewell", "RetailBox")
 
 
 def frame_size(path: Path) -> tuple[int, int]:
@@ -29,7 +38,7 @@ def frame_size(path: Path) -> tuple[int, int]:
     return int(w), int(h)
 
 
-def review(det: D.Detection, duration: float, frame: tuple[int, int], internal_orgs=("RetailBox",)) -> dict:
+def review(det: D.Detection, duration: float, frame: tuple[int, int], internal_orgs=INTERNAL_ORGS) -> dict:
     rows = []
     for f in det.findings:
         f = {k: v for k, v in f.items() if k not in ("confirmed", "check", "reason")}
@@ -66,18 +75,23 @@ def report_md(name: str, rep: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def scan(path: Path, out_dir: Path, *, internal_orgs=("RetailBox",), do_mask: bool = False,
-         ember: EmberClient | None = None, fps: float | None = None, chunk_s: float | None = 60.0) -> dict:
+def scan(path: Path, out_dir: Path, *, internal_orgs=INTERNAL_ORGS, do_mask: bool = False,
+         ember: EmberClient | None = None, fps: float | None = None, chunk_s: float | None = 60.0,
+         heavy: bool = True, work_dir: Path | None = None) -> dict:
+    """heavy=True: ffmpeg jobs go to the mini queue (our machines); heavy=False: local ffmpeg.
+    work_dir: where chunks and audio windows go (default: the campaign media folder)."""
+    path, out_dir = Path(path).resolve(), Path(out_dir).resolve()
+    work = Path(work_dir).resolve() if work_dir else CHUNK_DIR / path.stem
     out_dir.mkdir(parents=True, exist_ok=True)
-    ember = ember or EmberClient(lane=LANE, lane_budget_usd=LANE_BUDGET)
+    ember = ember or default_client()
     duration = D.probe_duration(path)
     t0 = time.time()
     from . import chunker
     from .listen import listen
-    chunks, wav = chunker.cut(path, duration, CHUNK_DIR / path.stem, chunk_s=chunk_s or duration + 1)
+    chunks, wav = chunker.cut(path, duration, work, chunk_s=chunk_s or duration + 1, heavy=heavy)
     det = D.detect(ember, path, chunks=chunks, fps=fps)
     # speech: the model's timestamps drift, so spoken findings come from short audio windows (hotmic.listen)
-    heard = listen(ember, wav, CHUNK_DIR / path.stem / "windows")
+    heard = listen(ember, wav, work / "windows")
     hints = [f for f in det.findings if f["kind"].startswith("spoken")]
     det.findings = sorted([f for f in det.findings if not f["kind"].startswith("spoken")] + heard["findings"],
                           key=lambda f: f["start"])
@@ -95,7 +109,7 @@ def scan(path: Path, out_dir: Path, *, internal_orgs=("RetailBox",), do_mask: bo
     if not heard["complete"]:
         rep["verdict"] = "hold"                      # never clear a recording we did not fully hear
     if do_mask and rep["verdict"] == "hold":
-        mask_and_check(ember, path, rep, out_dir)
+        mask_and_check(ember, path, rep, out_dir, heavy=heavy, work=work)
     (out_dir / f"{path.stem}.report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
     (out_dir / f"{path.stem}.report.md").write_text(report_md(path.name, rep))
     return rep
@@ -157,7 +171,7 @@ LOOK_PROMPT = ("This is a frame from a recording that was redacted before sendin
                "exactly as shown. Blurred areas are not readable. Return an empty list if nothing is readable.")
 
 
-def relook(ember: EmberClient, clean: Path, times: list[float], work: Path) -> list[dict]:
+def relook(ember: EmberClient, clean: Path, times: list[float], work: Path, heavy: bool = True) -> list[dict]:
     """Frames of the clean copy at the blurred moments (one job on the mini), each read by Ember at full size."""
     from PIL import Image
     from ember_core import image, text
@@ -165,7 +179,7 @@ def relook(ember: EmberClient, clean: Path, times: list[float], work: Path) -> l
     w, h = frame_size(clean)
     ts = times if len(times) > 1 else times * 2
     grid = work / f"{clean.stem}.relook.jpg"
-    media.run(grid_cmd(str(clean), str(grid), ts, cols=1, width=w), lane=MEDIA_LANE, timeout="10m")
+    media.run(grid_cmd(str(clean), str(grid), ts, cols=1, width=w), lane=MEDIA_LANE, timeout="10m", heavy=heavy)
     big = Image.open(grid)
     th = big.height // len(ts)
     out = []
@@ -178,7 +192,8 @@ def relook(ember: EmberClient, clean: Path, times: list[float], work: Path) -> l
     return out
 
 
-def mask_and_check(ember: EmberClient, path: Path, rep: dict, out_dir: Path, rounds: int = 3) -> None:
+def mask_and_check(ember: EmberClient, path: Path, rep: dict, out_dir: Path, rounds: int = 3,
+                   heavy: bool = True, work: Path | None = None) -> None:
     """Mask → re-listen every muted span of the clean copy → widen and redo while any part of a secret is heard."""
     confirmed = [f for f in rep["findings"] if f["confirmed"]]
     spoken = [i for i, f in enumerate(confirmed) if f["kind"].startswith("spoken")]
@@ -188,7 +203,7 @@ def mask_and_check(ember: EmberClient, path: Path, rep: dict, out_dir: Path, rou
     log = []
     for rnd in range(rounds):
         mp = M.plan(confirmed, rep["exit"]["t"], rep["duration"], *rep["frame"], widen=widen, grow_box=grow)
-        media.run(M.ffmpeg_cmd(str(path), str(clean), mp), lane=MEDIA_LANE, timeout="30m")
+        media.run(M.ffmpeg_cmd(str(path), str(clean), mp), lane=MEDIA_LANE, timeout="30m", heavy=heavy)
         cut = mp.cut_at if mp.cut_at is not None else rep["duration"] + 1
         entry = {"round": rnd, "mute": mp.mute, "blur": [{k: b[k] for k in ("x", "y", "w", "h", "finding")}
                                                           for b in mp.blur], "leaks": []}
@@ -196,10 +211,10 @@ def mask_and_check(ember: EmberClient, path: Path, rep: dict, out_dir: Path, rou
         live = [i for i in spoken if confirmed[i]["start"] < cut]
         if live:
             wav = out_dir / f"{path.stem}.clean.wav"
-            media.run(audio_cmd(str(clean), str(wav)), lane=MEDIA_LANE, timeout="10m")
+            media.run(audio_cmd(str(clean), str(wav)), lane=MEDIA_LANE, timeout="10m", heavy=heavy)
             spans = [(max(0.0, confirmed[i]["start"] - M.SPOKEN_PAD_BEFORE - widen.get(i, 0.0)),
                       confirmed[i]["end"] + M.SPOKEN_PAD_AFTER + widen.get(i, 0.0)) for i in live]
-            heard = relisten(ember, wav, spans, out_dir)
+            heard = relisten(ember, wav, spans, work or out_dir)
             entry["heard"] = heard
             for i, h in zip(live, heard):
                 if any(leaked(confirmed[i].get("value", ""), v) for v in h["values"]) or \
@@ -210,13 +225,15 @@ def mask_and_check(ember: EmberClient, path: Path, rep: dict, out_dir: Path, rou
         # by eye: can a blurred secret still be read?
         blurs = [b for b in mp.blur if (b["start"] + b["end"]) / 2 < cut]
         if blurs:
-            seen = relook(ember, clean, [round((b["start"] + b["end"]) / 2, 2) for b in blurs], out_dir)
+            seen = relook(ember, clean, [round((b["start"] + b["end"]) / 2, 2) for b in blurs], out_dir, heavy=heavy)
             entry["seen"] = seen
             for b, sv in zip(blurs, seen):
                 i = b["finding"]
                 if any(leaked(confirmed[i].get("value", ""), v, min_run=6) for v in sv["readable"]):
                     entry["leaks"].append({"finding": i, "how": "seen"})
                     grow[i] = grow.get(i, 0.0) + 0.5
+        entry["widen_s"] = {str(i): w for i, w in widen.items()}      # extra seconds of mute per finding, next round
+        entry["grow_box"] = {str(i): g for i, g in grow.items()}     # extra blur-box growth per finding, next round
         log.append(entry)
         if not entry["leaks"]:
             break
@@ -236,9 +253,10 @@ def main():
     ap.add_argument("--internal-org", action="append", default=None)
     ap.add_argument("--mask", action="store_true", help="make the clean copy (ffmpeg on the mini)")
     ap.add_argument("--fps", type=float, default=None)
+    ap.add_argument("--local", action="store_true", help="run ffmpeg on this machine instead of the job queue")
     a = ap.parse_args()
-    rep = scan(a.recording, a.out or a.recording.parent / "hotmic-out", internal_orgs=a.internal_org or ["RetailBox"],
-               do_mask=a.mask, fps=a.fps)
+    rep = scan(a.recording, a.out or a.recording.parent / "hotmic-out", internal_orgs=a.internal_org or INTERNAL_ORGS,
+               do_mask=a.mask, fps=a.fps, heavy=not a.local)
     print(json.dumps({"verdict": rep["verdict"], "confirmed": sum(f["confirmed"] for f in rep["findings"]),
                       "candidates": len(rep["findings"]), "cut_at": rep["mask"]["cut_at"],
                       "usd": rep["cost_usd"]}, indent=1))

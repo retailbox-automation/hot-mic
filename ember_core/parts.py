@@ -94,7 +94,8 @@ class Part:
             d["file_id"] = self.file_id
         if self.url:
             d["url"] = self.url
-        d.update({k: v for k, v in self.meta.items() if k in ("bytes", "sha256", "mime", "name", "duration_s", "pages")})
+        d.update({k: v for k, v in self.meta.items() if k in ("bytes", "sha256", "mime", "name", "duration_s", "pages",
+                                                                  "width", "height")})
         return d
 
 
@@ -115,6 +116,38 @@ def pdf_page_count(raw: bytes) -> int | None:
     return n or None
 
 
+def image_size(raw: bytes) -> tuple[int, int] | None:
+    """(width, height) read from PNG / JPEG / GIF / WebP headers, stdlib only; None if unknown."""
+    if raw[:8] == b"\x89PNG\r\n\x1a\n" and len(raw) >= 24:
+        return int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big")
+    if raw[:6] in (b"GIF87a", b"GIF89a") and len(raw) >= 10:
+        return int.from_bytes(raw[6:8], "little"), int.from_bytes(raw[8:10], "little")
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP" and len(raw) >= 30:
+        fmt = raw[12:16]
+        if fmt == b"VP8X":
+            return 1 + int.from_bytes(raw[24:27], "little"), 1 + int.from_bytes(raw[27:30], "little")
+        if fmt == b"VP8 ":
+            return int.from_bytes(raw[26:28], "little") & 0x3FFF, int.from_bytes(raw[28:30], "little") & 0x3FFF
+        if fmt == b"VP8L":
+            b = int.from_bytes(raw[21:25], "little")
+            return (b & 0x3FFF) + 1, ((b >> 14) & 0x3FFF) + 1
+        return None
+    if raw[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(raw):
+            if raw[i] != 0xFF:
+                return None
+            marker = raw[i + 1]
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                i += 2
+                continue
+            seg = int.from_bytes(raw[i + 2:i + 4], "big")
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                return int.from_bytes(raw[i + 7:i + 9], "big"), int.from_bytes(raw[i + 5:i + 7], "big")
+            i += 2 + seg
+    return None
+
+
 def text(s: str) -> Part:
     return Part("text", text=s)
 
@@ -124,6 +157,9 @@ def image(path: str | Path | None = None, *, url: str | None = None, file_id: st
         return Part("image", url=url, file_id=file_id)
     raw, meta = _load(path)
     mime = mimetypes.guess_type(str(path))[0] or "image/jpeg"
+    size = image_size(raw)
+    if size:
+        meta["width"], meta["height"] = size
     return Part("image", data_b64=base64.b64encode(raw).decode(), mime=mime, meta={**meta, "mime": mime})
 
 

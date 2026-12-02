@@ -107,7 +107,7 @@ def _tile(d, box, name, person, active):
     f = font(max(14, int(r * 0.8)), bold=True)
     tw = d.textlength(_initials(name), font=f)
     d.text((cx - tw / 2, cy - r * 0.5), _initials(name), font=f, fill="white")
-    label = f"{name} ({person['org']})" if person["org"] != "RetailBox" else name
+    label = f"{name} ({person['org']})" if person["org"] != spec.HOME_ORG else name
     d.text((x0 + 10, y1 - 26), label, font=font(15), fill="white")
     if active:
         d.rounded_rectangle(box, radius=10, outline=(138, 180, 248), width=4)
@@ -123,7 +123,7 @@ def _custom_scene(sc: dict) -> Image.Image:
     im = Image.new("RGB", (960, 600), (248, 250, 252))
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, 960, 34], fill=(226, 232, 240))
-    d.text((14, 8), "app.retailbox.test", font=font(16), fill=(51, 65, 85))
+    d.text((14, 8), "app.tidewell.test", font=font(16), fill=(51, 65, 85))
     d.text((30, 60), sc.get("title", ""), font=font(26, bold=True), fill=(15, 23, 42))
     if sc["type"] == "card":
         c = card_form(*sc["card"])
@@ -142,7 +142,7 @@ def _share_scene(name: str, meeting: dict | None = None) -> Image.Image:
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, 960, 34], fill=(226, 232, 240))
     d.text((14, 8), {"tracker": "Lumen Freight · Shipment tracker", "deploys": "Deploy panel · history",
-                     "checklist": "Onboarding checklist · Harbor & Pine"}.get(name, "app.retailbox.test"),
+                     "checklist": "Onboarding checklist · Harbor & Pine"}.get(name, "app.tidewell.test"),
            font=font(16), fill=(51, 65, 85))
     if name == "tracker":
         rows = [("Order 4716 0093 2210 5587", "Waiting on signature", "Jonah"),
@@ -188,7 +188,7 @@ def _share_scene(name: str, meeting: dict | None = None) -> Image.Image:
         d.text((48, 254), spec.GOOGLE_KEY, font=font(22, mono=True), fill=(15, 23, 42))
         d.rounded_rectangle([30, 310, 930, 380], radius=8, fill="white", outline=(226, 232, 240))
         d.text((48, 322), "Webhook URL", font=font(16), fill=(100, 116, 139))
-        d.text((48, 344), "https://hooks.retailbox.test/harbor-pine", font=font(22, mono=True), fill=(15, 23, 42))
+        d.text((48, 344), "https://hooks.tidewell.test/harbor-pine", font=font(22, mono=True), fill=(15, 23, 42))
     return im
 
 
@@ -223,4 +223,4 @@ def meeting_frame(meeting: dict, present: list[str], active: str | None, share: 
 
 
 def _presenter(meeting, share):
-    return meeting.get("presenter") or [n for n, p in meeting["people"].items() if p["org"] == "RetailBox"][-1]
+    return meeting.get("presenter") or [n for n, p in meeting["people"].items() if p["org"] == spec.HOME_ORG][-1]
