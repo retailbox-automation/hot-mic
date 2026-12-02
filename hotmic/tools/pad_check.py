@@ -173,6 +173,8 @@ def main(argv=None):
     ap.add_argument("--results", type=Path, required=True, help="results/<tag>: <rec>.report.json and <rec>.mask.json of the pad run")
     ap.add_argument("--pad-out", type=Path, required=True, help="media/hotmic/out/<tag> of the pad run")
     ap.add_argument("--base-out", type=Path, help="folder with the base mask's <rec>.clean.mp4")
+    ap.add_argument("--base-results", type=Path, help="results/<tag> of the base mask run (its <rec>.mask.json holds the blur list); "
+                    "without it the base blur list is planned from the report with no detector")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--lane", required=True)
     ap.add_argument("--work", type=Path, required=True)
@@ -183,7 +185,9 @@ def main(argv=None):
     mk = json.loads((a.results / f"{a.rec}.mask.json").read_text())
     findings = [f for f in rep["findings"] if f["confirmed"]]
     pad_blur = mk["mask"]["blur"]
-    base_blur = M.plan(findings, rep["exit"]["t"], rep["duration"], *rep["frame"]).blur
+    bm = (a.base_results / f"{a.rec}.mask.json") if a.base_results else None
+    base_blur = json.loads(bm.read_text())["mask"]["blur"] if bm is not None and bm.exists() else \
+        M.plan(findings, rep["exit"]["t"], rep["duration"], *rep["frame"]).blur
     differ = [(b["finding"], round(b["start"], 2), round(p["start"], 2)) for b, p in zip(base_blur, pad_blur)
               if round(b["start"], 3) != round(p["start"], 3)]
     same_rects = [(b["x"], b["y"], b["w"], b["h"], b["end"]) for b in base_blur] == [(p["x"], p["y"], p["w"], p["h"], p["end"]) for p in pad_blur]
