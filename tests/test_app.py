@@ -206,3 +206,19 @@ def test_maskall_masks_held_reports_once(tmp_path, monkeypatch):
     assert calls == [("a.mp4", True, True)]
     md = (tmp_path / "results" / "t1" / "MASK.md").read_text()
     assert "1 of 1 held recordings clean after the re-check" in md and "widened in 1" in md
+
+
+def test_exported_folder_serves_its_own_videos(tmp_path):
+    run = tmp_path / "run"
+    run.mkdir()
+    make_run(run)
+    orig = tmp_path / "orig.mp4"
+    orig.write_bytes(b"\0\0\0\x18ftypmp42" + b"1" * 500)
+    demo = SV.export(run, tmp_path / "demo", original=orig)
+    rep = SV.load(demo)
+    assert rep["app"]["original_url"] == "media/mtgC.mp4" and rep["app"]["clean_url"] == "media/mtgC.clean.mp4"
+    m = SV.media_paths(rep, demo)
+    assert m["original"] == demo / "media" / "mtgC.mp4" and m["clean"] == demo / "media" / "mtgC.clean.mp4"
+    again = SV.export(demo, tmp_path / "site")                       # export of the bundled demo keeps the videos
+    assert (again / "media" / "mtgC.mp4").read_bytes() == orig.read_bytes()
+    assert SV.media_paths({"app": {"original_url": "../../etc/x.mp4"}}, demo) == {}

@@ -30,10 +30,10 @@ def media_paths(rep: dict, run_dir: Path) -> dict[str, Path]:
     """original / clean video files for this result, if they are on this machine."""
     app = rep.get("app") or {}
     out = {}
-    for key, cands in (("original", [app.get("original_file"), app.get("source_path")]),
-                       ("clean", [app.get("clean_file"), rep.get("clean_copy")])):
+    for key, cands in (("original", [app.get("original_file"), app.get("original_url"), app.get("source_path")]),
+                       ("clean", [app.get("clean_file"), app.get("clean_url"), rep.get("clean_copy")])):
         for c in cands:
-            if c:
+            if c and "://" not in c and ".." not in Path(c).parts:
                 p = Path(c) if Path(c).is_absolute() else run_dir / c
                 if p.exists() and p.suffix.lower() == ".mp4":
                     out[key] = p
