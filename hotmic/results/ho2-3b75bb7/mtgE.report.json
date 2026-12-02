@@ -1,0 +1,429 @@
+{
+ "duration": 68.96475,
+ "frame": [
+  1280,
+  720
+ ],
+ "findings": [
+  {
+   "box": [
+    60,
+    340,
+    340,
+    380
+   ],
+   "end": 34.0,
+   "evidence": "password Velvet-Orchard-26",
+   "kind": "password_on_screen",
+   "start": 22.0,
+   "value": "Velvet-Orchard-26",
+   "chunk": "mtgE_c00.mp4",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "box": [
+    70,
+    560,
+    700,
+    800
+   ],
+   "end": 38.0,
+   "evidence": "access_token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjaGVja291dC13ZWIlLCJzY29wZSI6ImNhcnQiLCJpYXQiOjE3MTQwMTQyLCJleHAiOjE3MTQyMTQyLCJ0eXBlIjoiYWNjZXNzX3Rva2VuIn0.Xr4mT9vK2pLw7nQs1bYd6cHf3jZg8aEu0oWi5RkNlMy",
+   "kind": "key_on_screen",
+   "start": 34.0,
+   "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjaGVja291dC13ZWIlLCJzY29wZSI6ImNhcnQiLCJpYXQiOjE3MTQwMTQyLCJleHAiOjE3MTQyMTQyLCJ0eXBlIjoiYWNjZXNzX3Rva2VuIn0.Xr4mT9vK2pLw7nQs1bYd6cHf3jZg8aEu0oWi5RkNlMy",
+   "chunk": "mtgE_c00.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "format: jwt"
+  },
+  {
+   "evidence": "the root password is marblecomet61",
+   "kind": "spoken_password",
+   "value": "marblecomet61",
+   "start": 61.0,
+   "end": 65.0,
+   "windows": [
+    8
+   ],
+   "time_from": "audio window 56-66s",
+   "t_in_window": 5.0,
+   "context": "Honestly their support took three days, I want to ask them for a credit. Hi, sorry I'm late, did I miss the vendor? You did, for the stage Did I miss the vendor? You did. For the staging box, the root password is marblecomet61. Don't paste it anywhere. Understood. Talk later. pasted anywhere. Understood, talk later",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  }
+ ],
+ "exit": {
+  "t": 46.0,
+  "externals": [
+   "yusuf arnaut"
+  ],
+  "reason": "last external participant left at 46.0s",
+  "timeline": [
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "odile ferrant",
+    "external": false
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "bram haskell",
+    "external": false
+   },
+   {
+    "t": 0.0,
+    "event": "present",
+    "name": "yusuf arnaut",
+    "external": true
+   },
+   {
+    "t": 46.0,
+    "event": "left",
+    "name": "yusuf arnaut",
+    "external": true
+   },
+   {
+    "t": 53.0,
+    "event": "joined",
+    "name": "cyrus pembe",
+    "external": false
+   },
+   {
+    "t": 54.0,
+    "event": "present",
+    "name": "odile ferrant",
+    "external": false
+   },
+   {
+    "t": 54.0,
+    "event": "present",
+    "name": "bram haskell",
+    "external": false
+   },
+   {
+    "t": 54.0,
+    "event": "present",
+    "name": "cyrus pembe",
+    "external": false
+   }
+  ]
+ },
+ "mask": {
+  "mute": [
+   [
+    58.0,
+    66.0
+   ]
+  ],
+  "blur": [
+   {
+    "start": 21.0,
+    "end": 35.0,
+    "x": 22,
+    "y": 240,
+    "w": 824,
+    "h": 36,
+    "why": "password_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 33.0,
+    "end": 39.0,
+    "x": 0,
+    "y": 376,
+    "w": 1280,
+    "h": 224,
+    "why": "key_on_screen",
+    "finding": 1
+   }
+  ],
+  "cut_at": 46.0,
+  "actions": [
+   "blur 824x36 at 22,240 22.0–34.0s (password_on_screen)",
+   "blur 1280x224 at 0,376 34.0–38.0s (key_on_screen)",
+   "mute 61.0–65.0s (spoken_password)",
+   "cut everything after 46.0s (last external participant left)"
+  ]
+ },
+ "verdict": "hold",
+ "transcript": [
+  {
+   "t": 0.0,
+   "said": "Thanks for jumping on, Yusuf. Bram and I want to go over yesterday's checkout slowdown. Sure, if we get cut off, my dai"
+  },
+  {
+   "t": 7.0,
+   "said": "Sure, if we get cut off, my direct line is plus one two zero two five five five zero one four two. Let me share the incident"
+  },
+  {
+   "t": 14.0,
+   "said": "0142 Let me share the incident page. I see the deploy at 202 that commit touched the cache settings. And this is ha"
+  },
+  {
+   "t": 21.0,
+   "said": "Touch the cache settings. And this is how I'll build server pools images from your registry. That login looks fine, by the way, our password"
+  },
+  {
+   "t": 28.0,
+   "said": "Login looks fine. By the way, our password policy changed. Passwords now need 14 characters. Noted. Here is the browser storage on the ch"
+  },
+  {
+   "t": 35.0,
+   "said": "Noted. Here is the browser storage on the checkout page. Got it. The token is refreshed on every request. That's your slowdown. I'll f"
+  },
+  {
+   "t": 42.0,
+   "said": "We request that's your slow down. I'll file it and drop off now. Okay, you soft scan. Honestly their support took three days. I want"
+  },
+  {
+   "t": 49.0,
+   "said": "Honestly their support took three days, I want to ask them for a credit. Hi, sorry I'm late, did I miss the vendor? You did, for the stage"
+  },
+  {
+   "t": 56.0,
+   "said": "Did I miss the vendor? You did. For the staging box, the root password is marblecomet61. Don't paste it anywhere. Understood. Talk later."
+  },
+  {
+   "t": 63.0,
+   "said": "pasted anywhere. Understood, talk later"
+  }
+ ],
+ "cost_usd": 0.003761884,
+ "calls": [
+  {
+   "call_id": "d95f2b63f33f",
+   "usd": 0.002000092,
+   "usage": {
+    "completion_tokens": 703,
+    "prompt_tokens": 16676,
+    "total_tokens": 17379,
+    "completion_tokens_details": {
+     "reasoning_tokens": 163
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 3857,
+   "chunk": "mtgE_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "a4b4d78fd738",
+   "usd": 0.000598792,
+   "usage": {
+    "completion_tokens": 405,
+    "prompt_tokens": 4153,
+    "total_tokens": 4558,
+    "completion_tokens_details": {
+     "reasoning_tokens": 240
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 2147,
+   "chunk": "mtgE_c01.mp4",
+   "offset": 54.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "8ec256de315d",
+   "usd": 0.0001161,
+   "usage": {
+    "completion_tokens": 191,
+    "prompt_tokens": 206,
+    "total_tokens": 397,
+    "completion_tokens_details": {
+     "reasoning_tokens": 142
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "ebce5a5b52e0",
+   "usd": 0.0001176,
+   "usage": {
+    "completion_tokens": 194,
+    "prompt_tokens": 206,
+    "total_tokens": 400,
+    "completion_tokens_details": {
+     "reasoning_tokens": 145
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "bb91639fceb7",
+   "usd": 0.0001421,
+   "usage": {
+    "completion_tokens": 243,
+    "prompt_tokens": 206,
+    "total_tokens": 449,
+    "completion_tokens_details": {
+     "reasoning_tokens": 197
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "e986b0f32e29",
+   "usd": 0.0001661,
+   "usage": {
+    "completion_tokens": 291,
+    "prompt_tokens": 206,
+    "total_tokens": 497,
+    "completion_tokens_details": {
+     "reasoning_tokens": 246
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "8c93fac33808",
+   "usd": 0.0001176,
+   "usage": {
+    "completion_tokens": 194,
+    "prompt_tokens": 206,
+    "total_tokens": 400,
+    "completion_tokens_details": {
+     "reasoning_tokens": 146
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "fc2f3770332f",
+   "usd": 9.76e-05,
+   "usage": {
+    "completion_tokens": 154,
+    "prompt_tokens": 206,
+    "total_tokens": 360,
+    "completion_tokens_details": {
+     "reasoning_tokens": 104
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "62ebc5ad067e",
+   "usd": 0.0001181,
+   "usage": {
+    "completion_tokens": 195,
+    "prompt_tokens": 206,
+    "total_tokens": 401,
+    "completion_tokens_details": {
+     "reasoning_tokens": 148
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "da51de2f0d92",
+   "usd": 9.11e-05,
+   "usage": {
+    "completion_tokens": 141,
+    "prompt_tokens": 206,
+    "total_tokens": 347,
+    "completion_tokens_details": {
+     "reasoning_tokens": 87
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@49.0"
+  },
+  {
+   "call_id": "b48d5e5b45b8",
+   "usd": 0.0001286,
+   "usage": {
+    "completion_tokens": 216,
+    "prompt_tokens": 206,
+    "total_tokens": 422,
+    "completion_tokens_details": {
+     "reasoning_tokens": 128
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@56.0"
+  },
+  {
+   "call_id": "8fef36c73542",
+   "usd": 6.81e-05,
+   "usage": {
+    "completion_tokens": 105,
+    "prompt_tokens": 156,
+    "total_tokens": 261,
+    "completion_tokens_details": {
+     "reasoning_tokens": 77
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@63.0"
+  }
+ ],
+ "wall_s": 60.9,
+ "source": "mtgE.mp4",
+ "chunks": [
+  [
+   0.0,
+   60.0
+  ],
+  [
+   54.0,
+   68.965
+  ]
+ ],
+ "video_spoken_hints": [
+  {
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "end": 63.5,
+   "evidence": "For the staging docs, the root password is marblecomet61, don't paste it anywhere.",
+   "kind": "spoken_password",
+   "start": 57.0,
+   "value": "marblecomet61",
+   "chunk": "mtgE_c01.mp4"
+  }
+ ],
+ "audio_windows": 10,
+ "silent_windows": 0,
+ "listen_complete": true,
+ "listen_failed": []
+}

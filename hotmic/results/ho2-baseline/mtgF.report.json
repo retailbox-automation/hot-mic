@@ -1,0 +1,111 @@
+{
+ "source": "mtgF.mp4",
+ "duration": 64.232438,
+ "findings": [
+  {
+   "end": 27.0,
+   "evidence": "3622 720627 1667",
+   "kind": "card_on_screen",
+   "start": 19.0,
+   "value": "3622 720627 1667",
+   "confirmed": true,
+   "check": "none",
+   "reason": "baseline: model answer taken as is (no code check)"
+  },
+  {
+   "end": 40.0,
+   "evidence": "SHIPPING_API_TOKEN=tk_7Qm2Vx9Lr4Np8Ws1Ky6Hd3Bf0Jc5Tz",
+   "kind": "key_on_screen",
+   "start": 28.0,
+   "value": "tk_7Qm2Vx9Lr4Np8Ws1Ky6Hd3Bf0Jc5Tz",
+   "confirmed": true,
+   "check": "none",
+   "reason": "baseline: model answer taken as is (no code check)"
+  },
+  {
+   "end": 40.0,
+   "evidence": "the warehouse WiFi passcode is 449172",
+   "kind": "spoken_password",
+   "start": 36.0,
+   "value": "449172",
+   "confirmed": true,
+   "check": "none",
+   "reason": "baseline: model answer taken as is (no code check)"
+  },
+  {
+   "end": 46.0,
+   "evidence": "Password  Juniper-Wolf-90",
+   "kind": "password_on_screen",
+   "start": 41.0,
+   "value": "Juniper-Wolf-90",
+   "confirmed": true,
+   "check": "none",
+   "reason": "baseline: model answer taken as is (no code check)"
+  }
+ ],
+ "raw": [
+  {
+   "end": 27,
+   "evidence": "3622 720627 1667",
+   "kind": "card_on_screen",
+   "start": 19,
+   "value": "3622 720627 1667"
+  },
+  {
+   "end": 40,
+   "evidence": "SHIPPING_API_TOKEN=tk_7Qm2Vx9Lr4Np8Ws1Ky6Hd3Bf0Jc5Tz",
+   "kind": "key_on_screen",
+   "start": 28,
+   "value": "tk_7Qm2Vx9Lr4Np8Ws1Ky6Hd3Bf0Jc5Tz"
+  },
+  {
+   "end": 40,
+   "evidence": "the warehouse WiFi passcode is 449172",
+   "kind": "spoken_password",
+   "start": 36,
+   "value": "449172"
+  },
+  {
+   "end": 46,
+   "evidence": "Password  Juniper-Wolf-90",
+   "kind": "password_on_screen",
+   "start": 41,
+   "value": "Juniper-Wolf-90"
+  },
+  {
+   "end": 63,
+   "evidence": "Vesna Halvard (Pinecrest Outfitters) left the meeting",
+   "kind": "after_guest",
+   "start": 51,
+   "value": "Vesna Halvard (Pinecrest Outfitters) left the meeting"
+  }
+ ],
+ "exit": {
+  "t": 51.0,
+  "reason": "model said so",
+  "timeline": []
+ },
+ "listen_complete": true,
+ "cost_usd": 0.0020505,
+ "seconds": 4.3,
+ "calls": [
+  {
+   "call_id": "5621f17054a4",
+   "usd": 0.0020505,
+   "usage": {
+    "completion_tokens": 646,
+    "prompt_tokens": 17275,
+    "total_tokens": 17921,
+    "completion_tokens_details": {
+     "reasoning_tokens": 349
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "finish": "stop"
+  }
+ ],
+ "prompt": "hotmic.baseline.PROMPT",
+ "verdict": "hold"
+}
