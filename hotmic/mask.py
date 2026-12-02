@@ -2,15 +2,20 @@
 and cut everything after the last external participant left. The command runs locally or on a job queue (ember_core.media)."""
 from __future__ import annotations
 
+import math
+
 from dataclasses import dataclass, field
 
 SPOKEN_PAD_BEFORE = 3.0  # speech times come from ~10-s audio windows: the value can start before the finding
 SPOKEN_PAD_AFTER = 1.0   # (pbp 2026-11-29: with 0.6 s the first digits "739" of a PIN stayed audible)
 SCREEN_PAD = 1.0       # seconds of blur around an on-screen secret
 BOX_GROW = 0.15        # enlarge the model's box by 15 % of its width on the left and right (boxes are approximate)
-BOX_GROW_Y = 0.6       # ...and by 60 % of its height above and below: the box often sits half a line too high or
-                       # low, and a blur that stops mid-line leaves half of every character readable (demo mtgC,
-                       # 2026-12-02: the lower half of a password stayed readable with 15 %)
+BOX_GROW_Y = 0.6       # ...by 60 % of its height below: the box often sits half a line too high, and a blur that
+                       # stops mid-line leaves half of every character readable (demo mtgC, 2026-12-02)...
+BOX_UP = 0.15          # ...and by only 15 % of its height above: measured on all 24 on-screen findings of the 8 held
+                       # recordings and the demo (hotmic/results/box-offsets.md), the most the box top sat below the
+                       # value's top was 3.8 px on a 54 px box (pbp); (3.8 + 4) / 54 = 0.144. With 60 % above, the
+                       # line over a password ("user: noreply") was half blurred.
 CARD_BELOW = 3.0       # a card number box also covers 3x its height below: expiry, CVC and name fields sit there...
 CARD_BELOW_MIN = 160   # ...but at least 16 % of the frame height (0-1000 units): with a tight box on the number
                        # row, 3x its height stopped above the expiry/CVC/name row (mtgA 2026-12-02)
@@ -41,7 +46,7 @@ def _merge(iv: list[tuple[float, float]]) -> list[tuple[float, float]]:
 
 def box_px(box, frame_w: int, frame_h: int, below: float = 0.0, right: float = 0.0,
            grow: float = 0.0, below_min: float = 0.0) -> tuple[int, int, int, int] | None:
-    """0-1000 box → even pixel rect (x, y, w, h), grown by BOX_GROW sideways and BOX_GROW_Y up and down (plus
+    """0-1000 box → even pixel rect (x, y, w, h), grown by BOX_GROW sideways and BOX_UP up and BOX_GROW_Y down (plus
     `grow` both ways, and `below` x its height downwards, at least `below_min` units), clamped; None if unusable."""
     if not box or len(box) != 4:
         return None
@@ -50,11 +55,13 @@ def box_px(box, frame_w: int, frame_h: int, below: float = 0.0, right: float = 0
         x0, y0, x1, y1 = (v * 1000 for v in (x0, y0, x1, y1))
     if x1 <= x0 or y1 <= y0:
         return None
-    gw, gh = (x1 - x0) * (BOX_GROW + grow), (y1 - y0) * (BOX_GROW_Y + grow)
+    gw, up, down = (x1 - x0) * (BOX_GROW + grow), (y1 - y0) * (BOX_UP + grow), (y1 - y0) * (BOX_GROW_Y + grow)
     extra, ext_r = max((y1 - y0) * below, below_min if below else 0.0), (x1 - x0) * right
-    x0, y0, x1, y1 = max(0, x0 - gw), max(0, y0 - gh), min(1000, x1 + gw + ext_r), min(1000, y1 + gh + extra)
-    x, y = int(x0 / 1000 * frame_w) // 2 * 2, int(y0 / 1000 * frame_h) // 2 * 2
-    w, h = int((x1 - x0) / 1000 * frame_w) // 2 * 2, int((y1 - y0) / 1000 * frame_h) // 2 * 2
+    x0, y0, x1, y1 = max(0, x0 - gw), max(0, y0 - up), min(1000, x1 + gw + ext_r), min(1000, y1 + down + extra)
+    x = int(x0 / 1000 * frame_w) // 2 * 2
+    y = -(-math.ceil(y0 / 1000 * frame_h) // 2) * 2        # top rounded DOWN the frame: never into the line above
+    yb = -(-math.ceil(y1 / 1000 * frame_h) // 2) * 2       # bottom rounded down the frame too: never short of the value
+    w, h = int((x1 - x0) / 1000 * frame_w) // 2 * 2, yb - y
     if w < 16 or h < 8:
         return None
     return x, y, min(w, frame_w - x), min(h, frame_h - y)

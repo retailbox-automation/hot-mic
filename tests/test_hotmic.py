@@ -499,7 +499,7 @@ def test_password_blur_covers_the_whole_line_demo_mtgC():
 
 def test_key_blur_reaches_the_value_on_the_line_below_mtgA():
     x0, y0, x1, y1 = _blur_for("key_on_screen", [70, 360, 510, 390])   # the model boxed "aws_secret_access_key ="
-    assert y0 <= 254 - MARGIN and y1 >= 306 + MARGIN          # label rows 254-275, key value rows 287-306
+    assert y0 <= 287 - MARGIN and y1 >= 306 + MARGIN          # label rows 254-275 boxed, key value rows 287-306
 
 
 def test_card_blur_covers_the_whole_payment_form_mtgA():
@@ -508,8 +508,18 @@ def test_card_blur_covers_the_whole_payment_form_mtgA():
     assert x0 <= 217 - MARGIN and x1 >= 780 + MARGIN          # expiry field starts at x 217, the name ends at 780
 
 
-def test_text_lines_grow_more_up_and_down_than_sideways():
+def test_line_above_the_password_stays_readable_demo_mtgC():
+    # demo mtgC frame m1: "user: noreply" ink rows 253-275 (letters 253-270, descenders of p/y 271-275),
+    # the password "Copper-Field-31" rows 287-309; the model's box [180, 380, 380, 420] = rows 273.6-302.4
+    x0, y0, x1, y1 = _blur_for("password_on_screen", [180, 380, 380, 420])
+    assert y0 >= 270                                          # the letters of "noreply" are not under the blur
+    assert y0 <= 287 - MARGIN and y1 >= 309 + MARGIN          # the password is, with 8 px to spare
+
+
+def test_blur_grows_less_up_than_down_and_sideways_is_unchanged():
     plain = M.box_px([100, 400, 500, 440], 1280, 720)
-    raw_w, raw_h = (500 - 100) / 1000 * 1280, (440 - 400) / 1000 * 720
+    raw_w = (500 - 100) / 1000 * 1280
+    top, bottom = 400 / 1000 * 720, 440 / 1000 * 720
     assert plain[2] <= raw_w * (1 + 2 * M.BOX_GROW) + 2
-    assert plain[3] >= raw_h * (1 + 2 * M.BOX_GROW_Y) - 2
+    assert top - plain[1] <= (bottom - top) * M.BOX_UP + 2
+    assert plain[1] + plain[3] >= bottom + (bottom - top) * M.BOX_GROW_Y - 2
