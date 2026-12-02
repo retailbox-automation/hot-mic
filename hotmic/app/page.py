@@ -125,7 +125,7 @@ def recheck(rep: dict) -> dict:
     if not mc:
         return {"ran": False}
     conf = [f for f in rep.get("findings", []) if f.get("confirmed")]
-    rounds, usd, n = [], 0.0, 0
+    rounds, usd, n, prev = [], 0.0, 0, {}
     for e in mc.get("log", []):
         lines = []
         for h in e.get("heard", []):
@@ -145,11 +145,15 @@ def recheck(rep: dict) -> dict:
             f = conf[lk["finding"]] if lk["finding"] < len(conf) else {}
             what = TITLES.get(f.get("kind", ""), "a secret").lower()
             if lk["how"] == "heard":
-                w = (e.get("widen_s") or {}).get(str(lk["finding"]))
+                k = str(lk["finding"])
+                w = (e.get("widen_s") or {}).get(k) or 0.0
+                step = w - prev.get(k, 0.0)
                 leaks.append(f"part of the {what.replace(' spoken', '')} was still audible → mute widened"
-                             + (f" by {w:g} s on each side" if w else ""))
+                             + (f" by {step:g} s on each side" if step else "")
+                             + (f" ({w:g} s in total)" if step and w != step else ""))
             else:
                 leaks.append(f"part of the {what.replace(' on screen', '')} was still readable → blur area enlarged")
+        prev = dict(e.get("widen_s") or {})
         rounds.append({"round": e["round"] + 1, "lines": lines, "leaks": leaks})
     return {"ran": True, "rounds": rounds, "clean": bool(mc.get("clean_of_secrets")), "widened": any(r["leaks"] for r in rounds),
             "usd": usd, "calls": n}

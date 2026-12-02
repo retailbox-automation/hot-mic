@@ -303,3 +303,14 @@ def test_check_stress_shift_moves_only_spoken_mute_and_is_labelled(tmp_path, mon
     assert [(b["start"], b["end"]) for b in planned[0].blur] == [(b["start"], b["end"]) for b in blur]
     assert rep["stress_shift_s"] == 6.0 and any("deliberately shifted by 6 s" in x for x in lines)
     assert "Stress test: mute shifted 6 s on purpose to mimic timestamp drift." in (tmp_path / "out" / "report.html").read_text()
+
+
+def test_recheck_reports_each_rounds_own_widening_step():
+    rep = sample_report()
+    log = rep["mask_check"]["log"]
+    log.insert(1, {**log[0], "round": 1, "widen_s": {"2": 5.0}})
+    log[2]["round"] = 2
+    log[2]["widen_s"] = {"2": 5.0}
+    rc = PG.recheck(rep)
+    assert rc["rounds"][0]["leaks"] == ["part of the password was still audible → mute widened by 2.5 s on each side"]
+    assert rc["rounds"][1]["leaks"] == ["part of the password was still audible → mute widened by 2.5 s on each side (5 s in total)"]
