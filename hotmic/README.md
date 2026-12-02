@@ -24,7 +24,7 @@ pytest                                                 # offline tests
 | `detect.py` | Ember watches video chunks (picture + sound): participants, on-screen findings with time and box |
 | `listen.py` | Ember listens to the audio track in short windows; time of speech = window offset |
 | `verify.py` | code decides: Luhn + card network, key formats, password word + value, the last-external-participant exit rule |
-| `mask.py` | one ffmpeg command: mute, blur, cut the tail |
+| `mask.py` | one ffmpeg command: mute, blur, cut the tail; a blur grows 60 % of the text height up and down, a card blur covers the whole payment form, and text boxes also cover the line below: the model often boxes the label, not the value |
 | `scan.py` | the whole pass on one recording, and the re-check loop on the clean copy (`mask_and_check`) |
 | `chunker.py` | cuts a long recording into overlapping chunks in one ffmpeg job |
 | `app/` | the screen (`page.py`), real before/after frames (`frames.py`), `check` (`check.py`), local server and static export (`server.py`) |

@@ -113,9 +113,9 @@
     "start": 27.5,
     "end": 33.5,
     "x": 132,
-    "y": 276,
+    "y": 254,
     "w": 732,
-    "h": 216,
+    "h": 262,
     "why": "card_on_screen",
     "finding": 0
    },
@@ -123,17 +123,17 @@
     "start": 31.5,
     "end": 41.5,
     "x": 192,
-    "y": 268,
+    "y": 250,
     "w": 588,
-    "h": 46,
+    "h": 132,
     "why": "password_on_screen",
     "finding": 1
    }
   ],
   "cut_at": 44.0,
   "actions": [
-   "blur 732x216 at 132,276 28.5–32.5s (card_on_screen)",
-   "blur 588x46 at 192,268 32.5–40.5s (password_on_screen)",
+   "blur 732x262 at 132,254 28.5–32.5s (card_on_screen)",
+   "blur 588x132 at 192,250 32.5–40.5s (password_on_screen)",
    "mute 45.0–49.0s (spoken_password)",
    "cut everything after 44.0s (last external participant left)"
   ]
@@ -345,6 +345,7 @@
  "silent_windows": 0,
  "listen_complete": true,
  "listen_failed": [],
+ "findings_from": "demo-run-stress",
  "mask_check": {
   "rounds": 3,
   "clean_of_secrets": true,
@@ -360,16 +361,16 @@
     "blur": [
      {
       "x": 132,
-      "y": 276,
+      "y": 254,
       "w": 732,
-      "h": 216,
+      "h": 262,
       "finding": 0
      },
      {
       "x": 192,
-      "y": 268,
+      "y": 250,
       "w": 588,
-      "h": 46,
+      "h": 132,
       "finding": 1
      }
     ],
@@ -385,7 +386,7 @@
        34.0,
        44.0
       ],
-      "said": "Settings live in this file. The admin password for this box is spelled K 9 Z Q 7. Okay",
+      "said": "Settings live in this file. The admin password for this box is spelled K 9 Z Q 7. Okay.",
       "values": [
        "K9ZQ7"
       ],
@@ -396,13 +397,13 @@
      {
       "t": 30.5,
       "readable": [],
-      "usd": 0.0001493,
+      "usd": 0.000149692,
       "frame": "mtgC.clean.relook_30.5.jpg"
      },
      {
       "t": 36.5,
       "readable": [],
-      "usd": 0.0001843,
+      "usd": 0.000198692,
       "frame": "mtgC.clean.relook_36.5.jpg"
      }
     ],
@@ -422,16 +423,16 @@
     "blur": [
      {
       "x": 132,
-      "y": 276,
+      "y": 254,
       "w": 732,
-      "h": 216,
+      "h": 262,
       "finding": 0
      },
      {
       "x": 192,
-      "y": 268,
+      "y": 250,
       "w": 588,
-      "h": 46,
+      "h": 132,
       "finding": 1
      }
     ],
@@ -447,24 +448,24 @@
        31.5,
        44.0
       ],
-      "said": "Saved card shows off. And the mail settings live in this file. The admin password for this box is spelled K 9 Z.",
+      "said": "Saved card shows off. And the mail settings live in this file. The admin password for this box is spelled K 9 Z",
       "values": [
        "K9Z"
       ],
-      "usd": 0.0001568
+      "usd": 0.0001498
      }
     ],
     "seen": [
      {
       "t": 30.5,
       "readable": [],
-      "usd": 0.000145692,
+      "usd": 3.61e-05,
       "frame": "mtgC.clean.relook_30.5.jpg"
      },
      {
       "t": 36.5,
       "readable": [],
-      "usd": 0.000179692,
+      "usd": 0.0001071,
       "frame": "mtgC.clean.relook_36.5.jpg"
      }
     ],
@@ -484,16 +485,16 @@
     "blur": [
      {
       "x": 132,
-      "y": 276,
+      "y": 254,
       "w": 732,
-      "h": 216,
+      "h": 262,
       "finding": 0
      },
      {
       "x": 192,
-      "y": 268,
+      "y": 250,
       "w": 588,
-      "h": 46,
+      "h": 132,
       "finding": 1
      }
     ],
@@ -504,22 +505,22 @@
        29.0,
        44.0
       ],
-      "said": "The wallet page. Here is how a saved card shows up. And the mail settings live in this file. The admin password for this b",
+      "said": "The wallet page. Here is how a saved card shows up. And the mail settings live in this file. The admin password for this",
       "values": [],
-      "usd": 0.0001439
+      "usd": 0.0001619
      }
     ],
     "seen": [
      {
       "t": 30.5,
       "readable": [],
-      "usd": 0.0001503,
+      "usd": 0.000148692,
       "frame": "mtgC.clean.relook_30.5.jpg"
      },
      {
       "t": 36.5,
       "readable": [],
-      "usd": 6.71e-05,
+      "usd": 0.000209192,
       "frame": "mtgC.clean.relook_36.5.jpg"
      }
     ],
@@ -564,8 +565,8 @@
   "replay_note": "Replay of a recorded run on Dec 2 — no live model calls"
  },
  "replayed": true,
- "recheck_usd": 0.0013197,
- "total_usd": 0.0025994,
- "checked_at": "2026-12-02T17:15:47Z",
- "wall_s_total": 1576.8
+ "recheck_usd": 0.0013038,
+ "total_usd": 0.0025835,
+ "checked_at": "2026-12-02T19:27:54Z",
+ "wall_s_total": 17.2
 }

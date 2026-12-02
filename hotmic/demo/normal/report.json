@@ -113,9 +113,9 @@
     "start": 27.5,
     "end": 33.5,
     "x": 132,
-    "y": 272,
+    "y": 250,
     "w": 732,
-    "h": 216,
+    "h": 262,
     "why": "card_on_screen",
     "finding": 0
    },
@@ -123,17 +123,17 @@
     "start": 31.5,
     "end": 41.5,
     "x": 192,
-    "y": 268,
+    "y": 256,
     "w": 588,
-    "h": 36,
+    "h": 106,
     "why": "password_on_screen",
     "finding": 1
    }
   ],
   "cut_at": 44.0,
   "actions": [
-   "blur 732x216 at 132,272 28.5–32.5s (card_on_screen)",
-   "blur 588x36 at 192,268 32.5–40.5s (password_on_screen)",
+   "blur 732x262 at 132,250 28.5–32.5s (card_on_screen)",
+   "blur 588x106 at 192,256 32.5–40.5s (password_on_screen)",
    "mute 37.5–41.5s (spoken_password)",
    "cut everything after 44.0s (last external participant left)"
   ]
@@ -345,6 +345,7 @@
  "silent_windows": 0,
  "listen_complete": true,
  "listen_failed": [],
+ "findings_from": "demo-run",
  "mask_check": {
   "rounds": 1,
   "clean_of_secrets": true,
@@ -360,16 +361,16 @@
     "blur": [
      {
       "x": 132,
-      "y": 272,
+      "y": 250,
       "w": 732,
-      "h": 216,
+      "h": 262,
       "finding": 0
      },
      {
       "x": 192,
-      "y": 268,
+      "y": 256,
       "w": 588,
-      "h": 36,
+      "h": 106,
       "finding": 1
      }
     ],
@@ -380,22 +381,22 @@
        32.5,
        44.0
       ],
-      "said": "and the mail settings live ... But I need. Thanks both",
+      "said": "and the mail settings live. What I need. Thanks both",
       "values": [],
-      "usd": 8e-05
+      "usd": 7.0192e-05
      }
     ],
     "seen": [
      {
       "t": 30.5,
       "readable": [],
-      "usd": 0.0001488,
+      "usd": 3.66e-05,
       "frame": "mtgC.clean.relook_30.5.jpg"
      },
      {
       "t": 36.5,
       "readable": [],
-      "usd": 0.0001738,
+      "usd": 0.000200192,
       "frame": "mtgC.clean.relook_36.5.jpg"
      }
     ],
@@ -437,8 +438,8 @@
   "replay_note": "Replay of a recorded run on Dec 2 — no live model calls"
  },
  "replayed": true,
- "recheck_usd": 0.0004026,
- "total_usd": 0.0032424,
- "checked_at": "2026-12-02T16:33:49Z",
- "wall_s_total": 1096.2
+ "recheck_usd": 0.000307,
+ "total_usd": 0.0031468,
+ "checked_at": "2026-12-02T19:27:37Z",
+ "wall_s_total": 6.6
 }
