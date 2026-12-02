@@ -2,6 +2,7 @@
 Ember is replaced, no network, no ffmpeg."""
 import json
 import re
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -212,8 +213,8 @@ def test_no_secret_piece_and_no_muted_original_text_in_output(tmp_path):
 # ---- chunks ------------------------------------------------------------------------------------------------
 def test_spans_cover_with_overlap():
     assert TR.spans(57.0) == [(0.0, 57.0)]
-    assert TR.spans(80.0) == [(0.0, 60.0), (55.0, 80.0)]
-    assert TR.spans(130.0) == [(0.0, 60.0), (55.0, 115.0), (110.0, 130.0)]
+    assert TR.spans(80.0) == [(0.0, 60.0), (54.0, 80.0)]
+    assert TR.spans(130.0) == [(0.0, 60.0), (54.0, 114.0), (108.0, 130.0)]
 
 
 def test_stitch_keeps_each_line_once():
@@ -242,11 +243,19 @@ def test_chunks_call_each_piece_with_its_offset(tmp_path):
             outs.append(p)
         return outs
 
-    ember = FakeEmber([[{"start": 10.0, "end": 12.0, "speaker": "A", "text": "early"}],
-                       [{"start": 10.0, "end": 12.0, "speaker": "B", "text": "late"}]])
+    by_piece = {"p0.mp4": [{"start": 10.0, "end": 12.0, "speaker": "A", "text": "early"}],
+                "p1.mp4": [{"start": 10.0, "end": 12.0, "speaker": "B", "text": "late"}]}
+
+    class PieceEmber(FakeEmber):           # answers by the piece it is given: calls run in parallel
+        def chat(self, parts, **kw):
+            self.calls.append({"parts": parts, **kw})
+            return SimpleNamespace(data={"segments": by_piece[kw["tag"].split()[-1].split("@")[0]]}, usd=0.001,
+                                   call_id=f"call-{len(self.calls)}")
+
+    ember = PieceEmber([])
     res = TR.run(ember, clip, ["A", "B"], approach="chunks", duration=80.0, cutter=cutter)
-    assert cut_calls == [[(0.0, 60.0), (55.0, 80.0)]] and len(ember.calls) == 2
-    assert sorted((s["start"], s["text"]) for s in res["segments"]) == [(10.0, "early"), (65.0, "late")]
+    assert cut_calls == [[(0.0, 60.0), (54.0, 80.0)]] and len(ember.calls) == 2
+    assert sorted((s["start"], s["text"]) for s in res["segments"]) == [(10.0, "early"), (64.0, "late")]
 
 
 # ---- measurement ------------------------------------------------------------------------------------------

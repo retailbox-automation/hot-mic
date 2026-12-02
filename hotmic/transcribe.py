@@ -12,7 +12,7 @@ are given as a hint. A speaker whose name is not visible is "Speaker 1", "Speake
 
 Two ways to call Ember (chosen by measurement, see transcript_eval.py):
 - "whole": the whole clip in one call;
-- "chunks": 60 s pieces with 5 s overlap, cut by ffmpeg with re-encoding at exact offsets, stitched by time.
+- "chunks": 60 s pieces with 6 s overlap (as hotmic/chunker.py), cut by ffmpeg with re-encoding at exact offsets, stitched by time.
 
 Every line is screened with the rules of the recap (recap.screen: finding values, Luhn, password with a value,
 key formats, words heard only in muted talk), and a line that overlaps a muted span of the clean copy is
@@ -35,7 +35,7 @@ from . import recap as RC
 from .verify import away_windows
 
 CHUNK_S = 60.0
-OVERLAP_S = 5.0
+OVERLAP_S = 6.0        # the same pieces as hotmic/chunker.py (CHUNK_S 60, OVERLAP_S 6): its cut files are reused
 APPROACHES = ("whole", "chunks")
 DEFAULT_APPROACH = "chunks"
 MAX_PARALLEL = 3
