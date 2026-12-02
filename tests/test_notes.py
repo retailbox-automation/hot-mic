@@ -293,3 +293,21 @@ def test_the_leak_check_itself_fires_on_original_text():
         bad = {"recap": [], "decisions": [line], "action_items": [], "withheld": [], "check": {"passed": True, "reasons": []}}
         with pytest.raises(AssertionError):
             assert_no_leak(rep, bad)
+
+
+def test_what_the_final_clean_round_heard_is_not_treated_as_muted():
+    rep = leak_report()
+    rep["mask_check"]["log"][0]["heard"][0]["said"] = "here is how a saved card shows up and the admin"
+    rep["mask_check"]["log"][1]["heard"][0]["said"] = "here is how a saved card shows up"
+    assert NT.screen("The wallet page shows how a saved card shows up.", rep) == []
+    assert NT.screen("They said the admin thing again.", rep) == []
+    rep["mask_check"]["log"][1]["heard"][0]["said"] = ""
+    assert NT.screen("The wallet page shows how a saved card shows up.", rep) == \
+        ["quotes muted or secret talk of the original"]
+
+
+def test_evidence_words_stay_blocked_even_when_audible_in_the_final_round():
+    rep = leak_report()
+    rep["mask_check"]["log"][1]["heard"][0]["said"] = "The admin password for this box is"
+    assert NT.screen("Note the admin password for this box is rotating.", rep) == \
+        ["quotes muted or secret talk of the original"]

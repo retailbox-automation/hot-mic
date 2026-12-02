@@ -162,11 +162,14 @@ def _grams(ws: list[str], n: int = QUOTE) -> set[tuple[str, ...]]:
 
 def quoted_sources(rep: dict) -> set[tuple[str, ...]]:
     """4-word runs that must never be repeated: the evidence of every finding, what the re-check still heard in a
-    round that leaked, and the original's rough transcript inside muted talk (cut tail, guest away, muted secrets)."""
+    round that leaked, and the original's rough transcript inside muted talk (cut tail, guest away, muted secrets) —
+    minus what the final, clean re-check round heard: that is audible in the copy that is sent."""
     out: set[tuple[str, ...]] = set()
+    evidence: set[tuple[str, ...]] = set()
     for f in rep.get("findings") or []:
-        out |= _grams(_seq(f.get("evidence")))
-    for e in (rep.get("mask_check") or {}).get("log") or []:
+        evidence |= _grams(_seq(f.get("evidence")))
+    log = (rep.get("mask_check") or {}).get("log") or []
+    for e in log:
         if e.get("leaks"):
             for h in e.get("heard") or []:
                 out |= _grams(_seq(h.get("said")))
@@ -185,7 +188,11 @@ def quoted_sources(rep: dict) -> set[tuple[str, ...]]:
                 out |= _grams(run)
                 run = []
         out |= _grams(run)
-    return out
+    if log and not log[-1].get("leaks") and (rep.get("mask_check") or {}).get("clean_of_secrets"):
+        # what the final clean round still heard around the mutes is audible in the copy that is sent: not muted
+        for h in log[-1].get("heard") or []:
+            out -= _grams(_seq(h.get("said")))
+    return out | evidence                     # a finding's own words stay blocked even where they are audible
 
 
 def screen(txt: str, rep: dict, quoted: set | None = None) -> list[str]:
