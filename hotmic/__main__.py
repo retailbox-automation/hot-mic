@@ -5,6 +5,7 @@
     python -m hotmic serve --demo                       # a recorded run, replayed: no key, no model calls
     python -m hotmic export --demo <DEST>               # the replay as a static folder (index.html), no server
     python -m hotmic recap <clean.mp4> --report <DIR>/report.json   # add the client recap to a finished check
+    python -m hotmic notes <clean.mp4> --report <DIR>/report.json   # recap + decisions + action items (notes.json)
 """
 from __future__ import annotations
 
@@ -35,6 +36,9 @@ def main(argv=None) -> int:
                         "only the clean copy and its re-check are made again")
     c.add_argument("--recap", action="store_true",
                    help="also write the client recap with Ember from the clean copy (checked by code; off by default)")
+    c.add_argument("--notes", action="store_true",
+                   help="also write notes.json (recap, decisions, action items) with Ember from the clean copy, "
+                        "every field checked by code; off by default")
     c.add_argument("--tight-start", action="store_true", help=argparse.SUPPRESS)
     c.add_argument("--queue", action="store_true", help=argparse.SUPPRESS)   # internal: ffmpeg on my job queue
 
@@ -50,6 +54,14 @@ def main(argv=None) -> int:
     r.add_argument("--report", type=Path, required=True, help="report.json of that check (updated in place)")
     r.add_argument("--lane", default=None, help="spend-log name (default: env HOTMIC_LANE)")
     r.add_argument("--budget", default=None, help="hard stop for this lane in USD (default: env HOTMIC_LANE_BUDGET)")
+
+    n = sub.add_parser("notes", help="write notes.json (recap, decisions, action items) from the clean copy")
+    n.add_argument("clean", type=Path, help="the clean copy (<name>.clean.mp4)")
+    n.add_argument("--report", type=Path, required=True, help="report.json of that check")
+    n.add_argument("--out", type=Path, help="where notes.json goes (default: next to report.json, which is then "
+                                            "updated; another folder leaves the report untouched)")
+    n.add_argument("--lane", default=None, help="spend-log name (default: env HOTMIC_LANE)")
+    n.add_argument("--budget", default=None, help="hard stop for this lane in USD (default: env HOTMIC_LANE_BUDGET)")
 
     e = sub.add_parser("export", help="write the screen as a static folder (works from file://)")
     e.add_argument("dest", type=Path)
@@ -69,7 +81,7 @@ def main(argv=None) -> int:
         check(a.recording, out, title=a.title, date=a.date, to=a.to, subject=a.subject,
               internal_orgs=tuple(a.internal_org) if a.internal_org else INTERNAL_ORGS, heavy=a.queue,
               lane=a.lane or DEFAULT_LANE, budget=a.budget or DEFAULT_BUDGET, tight_start=a.tight_start,
-              stress_shift=a.stress_shift, findings_from=a.findings_from, recap=a.recap)
+              stress_shift=a.stress_shift, findings_from=a.findings_from, recap=a.recap, notes=a.notes)
         return 0
     if a.cmd == "recap":
         import os
@@ -81,6 +93,17 @@ def main(argv=None) -> int:
         ember = EmberClient(lane=a.lane or os.environ.get("HOTMIC_LANE", LANE),
                             lane_budget_usd=a.budget or os.environ.get("HOTMIC_LANE_BUDGET", LANE_BUDGET))
         recap_folder(a.clean, a.report, ember)
+        return 0
+    if a.cmd == "notes":
+        import os
+
+        from ember_core import EmberClient
+
+        from .notes import notes_folder
+        from .scan import LANE, LANE_BUDGET
+        ember = EmberClient(lane=a.lane or os.environ.get("HOTMIC_LANE", LANE),
+                            lane_budget_usd=a.budget or os.environ.get("HOTMIC_LANE_BUDGET", LANE_BUDGET))
+        notes_folder(a.clean, a.report, ember, out=a.out)
         return 0
     if a.cmd == "serve":
         from .app.server import serve

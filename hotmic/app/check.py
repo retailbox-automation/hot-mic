@@ -15,6 +15,7 @@ from pathlib import Path
 from ember_core import EmberClient
 
 from .. import mask as M
+from .. import notes as NT
 from .. import recap as RC
 from .. import scan as S
 from . import frames as FR
@@ -39,7 +40,7 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
           internal_orgs=S.INTERNAL_ORGS, heavy: bool = False, lane: str = DEFAULT_LANE,
           budget: str = DEFAULT_BUDGET, ember: EmberClient | None = None, echo=print,
           tight_start: bool = False, stress_shift: float = 0.0, findings_from: Path | None = None,
-          recap: bool = False) -> dict:
+          recap: bool = False, notes: bool = False) -> dict:
     path, out = Path(path).resolve(), Path(out).resolve()
     if not path.exists():
         raise SystemExit(f"not found: {path}")
@@ -131,7 +132,18 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
     rep["replayed"] = False
     rep["recheck_usd"] = round(rc.get("usd", 0.0), 7) if rc["ran"] else 0.0
     rep["total_usd"] = round(rep["cost_usd"] + rep["recheck_usd"], 7)
-    if recap:   # off by default: earlier runs and their reports stay as they were
+    nts = None
+    if notes:   # off by default; the notes carry the recap too (one call)
+        _say(echo, "")
+        _say(echo, "Ember writes the notes from the clean copy; code checks every field before it is attached…")
+        nts = NT.write(ember, clean or out / "-", rep)
+        rep["notes"], rep["recap"] = NT.as_json(nts), NT.as_recap(nts)
+        rep["total_usd"] = round(rep["total_usd"] + nts["usd"], 7)
+        _say(echo, f"  {len(nts['recap'])} recap line(s) · {len(nts['decisions'])} decision(s) · "
+                   f"{len(nts['action_items'])} action item(s) · {len(nts['withheld'])} withheld")
+        for w in nts["withheld"]:
+            _say(echo, f"  withheld {w['field']}: {w['reason']}")
+    elif recap:   # off by default: earlier runs and their reports stay as they were
         _say(echo, "")
         _say(echo, "Ember writes the recap from the clean copy; code checks it before it is attached…")
         rep["recap"] = RC.write(ember, clean or out / "-", rep)
@@ -144,7 +156,10 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
     rep["wall_s_total"] = round(time.time() - t0, 1)
     (out / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
     (out / "report.html").write_text(PG.render(rep, mode="report"))
-    (out / "recipient-report.txt").write_text(PG.recipient_report(rep))
+    if nts is not None:
+        NT.save(nts, rep, out)                      # notes.json + recipient-report.txt with Decisions / Action items
+    else:
+        (out / "recipient-report.txt").write_text(PG.recipient_report(rep))
     _say(echo, "")
     verdict = {"hold": "HELD — not sent", "clear": "CLEAR to send"}[rep["verdict"]]
     _say(echo, f"{verdict} · {len(PG.moments(rep))} moment(s) · Ember total ${rep['total_usd']:.4f} "
