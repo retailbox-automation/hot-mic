@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 from pathlib import Path
 
 from ember_core.keys import PROJECT_DIR
@@ -23,6 +24,8 @@ TRUTH = HERE / "data" / "canaries.json"
 CORPUS = PROJECT_DIR / "media" / "hotmic" / "corpus"
 SRC = PROJECT_DIR / "media" / "hotmic" / "src"
 RESULTS = HERE / "results"
+IN_REPO = HERE / "data" / "recordings"      # the small staged recordings, committed so a run can be repeated
+SET = "dev"
 TOL = 3.0
 EXIT_TOL = 5.0
 
@@ -31,9 +34,18 @@ def modality(kind: str) -> str:
     return "spoken" if kind in SPOKEN else ("exit" if kind == "after_guest" else "screen")
 
 
-def recording_path(rec: str, meta: dict) -> Path:
-    p = CORPUS / f"{rec}.mp4"
-    return p if p.exists() else SRC / f"{rec}.mp4"
+def recording_path(rec: str, meta: dict) -> Path | None:
+    for p in (CORPUS / f"{rec}.mp4", SRC / f"{rec}.mp4", IN_REPO / SET / f"{rec}.mp4"):
+        if p.exists():
+            return p
+    return None
+
+
+def subset(truth: dict, recs) -> dict:
+    """Only these recordings and their canaries (used with --only, or when a recording is not available)."""
+    recs = set(recs)
+    return {**truth, "recordings": {k: v for k, v in truth["recordings"].items() if k in recs},
+            "canaries": [c for c in truth["canaries"] if c["rec"] in recs]}
 
 
 def score(truth: dict, reports: dict[str, dict]) -> dict:
@@ -146,7 +158,10 @@ def main():
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--fps", type=float, default=None)
     ap.add_argument("--set", default="dev", choices=["dev", "holdout", "ho2"])
+    ap.add_argument("--local", action="store_true", help="run ffmpeg on this machine (the default when no job queue)")
     a = ap.parse_args()
+    global SET
+    SET = a.set
     if a.set == "holdout":
         global TRUTH, CORPUS
         TRUTH = HERE / "data" / "holdout" / "canaries.json"
@@ -155,15 +170,21 @@ def main():
         TRUTH = HERE / "data" / "ho2" / "canaries.json"
         CORPUS = CORPUS / "ho2"
     truth = json.loads(TRUTH.read_text())
+    if a.only:
+        truth = subset(truth, a.only)
     if a.cmd == "run":
         from .scan import scan
         out = RESULTS / a.tag
+        heavy = not a.local and shutil.which("mini-heavy") is not None
+        missing = [rec for rec, meta in truth["recordings"].items() if recording_path(rec, meta) is None]
+        for rec in missing:
+            print(f"skip {rec}: recording not available here (large recordings are built by "
+                  f"`python -m hotmic.corpus.build` from my public videos) — scored without it")
+        truth = subset(truth, [r for r in truth["recordings"] if r not in missing])
         for rec, meta in truth["recordings"].items():
-            if a.only and rec not in a.only:
-                continue
             if (out / f"{rec}.report.json").exists():
                 continue
-            rep = scan(recording_path(rec, meta), out, fps=a.fps)
+            rep = scan(recording_path(rec, meta), out, fps=a.fps, heavy=heavy)
             print(rec, rep["verdict"], sum(f["confirmed"] for f in rep["findings"]), "confirmed /",
                   len(rep["findings"]), "candidates", f"${rep['cost_usd']:.5f}", flush=True)
     if a.cmd == "rescore":

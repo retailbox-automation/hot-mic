@@ -327,3 +327,37 @@ def test_round_quotes_never_show_a_found_secret_and_card_shows_applied_mute():
     html = PG.render(rep, mode="static")
     assert "K 9 Z" not in html and "K • • • •" in html
     assert "muted in the clean copy: 00:33–00:45 (then the tail is cut)" in html
+
+
+def test_evaluate_uses_in_repo_recordings_runs_locally_and_skips_missing(tmp_path, monkeypatch, capsys):
+    import sys
+    from hotmic import evaluate as E
+    from hotmic import scan as SC
+    (tmp_path / "data" / "recordings" / "dev").mkdir(parents=True)
+    (tmp_path / "data" / "recordings" / "dev" / "mtgA.mp4").write_bytes(b"0")
+    truth = {"recordings": {"mtgA": {}, "big": {}},
+             "canaries": [{"id": "c1", "rec": "mtgA", "kind": "spoken_password", "start": 36.0, "end": 40.0},
+                          {"id": "c2", "rec": "big", "kind": "card_on_screen", "start": 1.0, "end": 2.0}]}
+    (tmp_path / "data" / "canaries.json").write_text(json.dumps(truth))
+    monkeypatch.setattr(E, "TRUTH", tmp_path / "data" / "canaries.json")
+    monkeypatch.setattr(E, "IN_REPO", tmp_path / "data" / "recordings")
+    monkeypatch.setattr(E, "CORPUS", tmp_path / "nowhere")
+    monkeypatch.setattr(E, "SRC", tmp_path / "nowhere")
+    monkeypatch.setattr(E, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(E.shutil, "which", lambda b: None)
+    seen = []
+
+    def fake_scan(path, out, fps=None, heavy=True):
+        seen.append((path.name, heavy))
+        out.mkdir(parents=True, exist_ok=True)
+        rep = {**sample_report(), "source": path.name}
+        (out / f"{path.stem}.report.json").write_text(json.dumps(rep))
+        return rep
+
+    monkeypatch.setattr(SC, "scan", fake_scan)
+    monkeypatch.setattr(sys, "argv", ["evaluate", "run", "--tag", "t"])
+    E.main()
+    out = capsys.readouterr().out
+    assert seen == [("mtgA.mp4", False)] and "skip big" in out
+    s = json.loads((tmp_path / "results" / "t" / "SCORE.json").read_text())
+    assert s["total"] == 1 and s["found"] == 1
