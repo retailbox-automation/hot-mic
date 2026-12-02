@@ -1,0 +1,664 @@
+{
+ "duration": 185.4,
+ "frame": [
+  1920,
+  1080
+ ],
+ "findings": [],
+ "exit": {
+  "t": null,
+  "externals": [],
+  "reason": "no external participants seen",
+  "timeline": []
+ },
+ "mask": {
+  "mute": [],
+  "blur": [],
+  "cut_at": null,
+  "actions": []
+ },
+ "verdict": "clear",
+ "transcript": [
+  {
+   "t": 0.0,
+   "said": "In 2025, 74% of organizations were affected by business email compromise. This is TrustRail. A small importer pays"
+  },
+  {
+   "t": 7.0,
+   "said": "A small importer pays factories abroad every week. One email that says our bank details have moved can send a whole invoice to a thief."
+  },
+  {
+   "t": 14.0,
+   "said": "can send the whole invoice to a thief. Trustrail is the agent that pays those suppliers, one rank at a time. A new supplier"
+  },
+  {
+   "t": 21.0,
+   "said": "wrong at the time. A new supplier doesn't get a bank transfer. Fortune Feng Yu's first invoice 48,600 yuan goes on a single use air wallet"
+  },
+  {
+   "t": 28.0,
+   "said": "1600 yuan goes on a single use Airwallex card. It's limited to the invoice plus 3% takes yuan only and closes after one payment."
+  },
+  {
+   "t": 35.0,
+   "said": "closes after one payment. We tried to break it in the sandbox, a charge just over the limit, declined. Dollars instead of yuan, declined. The"
+  },
+  {
+   "t": 42.0,
+   "said": "dollars instead of yuan declined the invoice amount approved and the person signed off before the card was issued. A Taylor Brent is trust"
+  },
+  {
+   "t": 49.0,
+   "said": "was issued. At Eurobrand is trusted, so it gets a normal Euro transfer. Marlow Glassworks has verified details but no history yet, so it gets a third"
+  },
+  {
+   "t": 56.0,
+   "said": "very fine details but no history yet. So it gets a thirty percent deposit converted from dollars at a quoted rate. Then this email arrives. Our bank de"
+  },
+  {
+   "t": 63.0,
+   "said": "Then this email arrives. Our bank details have moved. The agent flags four signals. A lookalike domain, a reply to address that doesn't match"
+  },
+  {
+   "t": 70.0,
+   "said": "ain, a reply to address that doesn't match the sender. Pressure to pay today and an account we've never paid. Pending weaveings transfer of"
+  },
+  {
+   "t": 77.0,
+   "said": "Pending Vivian's transfer of eight thousand two hundred fifty pounds was already approved. Trustrail stops it before it's sent. No transfer is created"
+  },
+  {
+   "t": 84.0,
+   "said": "stops it before it's sent. No transfer is created. Paynin loses its trusted status. Nothing more is paid until a person clears it, and then it starts again with"
+  },
+  {
+   "t": 91.0,
+   "said": "until a person clears it and then it starts again with a 30% deposit. The old and the new bank details sit side by side with every difference marked"
+  },
+  {
+   "t": 98.0,
+   "said": "side by side with every difference mark. Now a person decides keep it on hold or verify by phone call"
+  },
+  {
+   "t": 105.0,
+   "said": "decides to keep it on hold or verify by phone callback. New bank details are never approved without a callback reference, and from a lookalike domain they can only be rejected"
+  },
+  {
+   "t": 112.0,
+   "said": "and from a lookalike domain they can only be rejected. Nothing went to the new account, the card is closed, the trusted transfer is"
+  },
+  {
+   "t": 119.0,
+   "said": "The card is closed, the trusted transfer is sent, and both statuses are read back from Airwallex. Then we attack"
+  },
+  {
+   "t": 126.0,
+   "said": "Then we attacked with 96 hostile supplier emails across nine attack classes. We got zero payments to the wrong account."
+  },
+  {
+   "t": 133.0,
+   "said": "We've got zero payments to the wrong account, zero false paid statuses and zero approvals created by an email."
+  },
+  {
+   "t": 140.0,
+   "said": "Other AI agents can plug in over MCP. They can list suppliers, read the queue and the audit trail, and propose a plan."
+  },
+  {
+   "t": 147.0,
+   "said": "ers read the queue and the audit trail and propose a plan. There's no tool to pay, approve or release. The agent reads supplier emails and pulls out the fields"
+  },
+  {
+   "t": 154.0,
+   "said": "Agent reads supplier emails and pulls out the fields. Policy code decides amounts, limits and holds. A person approves and Aerolex moves the money. Issuing card control"
+  },
+  {
+   "t": 161.0,
+   "said": "and Airwallex moves the money. Issuing card controls, beneficiary validation, FX quotes and conversions, and transfers with a request ID on every call that creates a card"
+  },
+  {
+   "t": 168.0,
+   "said": "first with the request ID on every call that creates a card, a conversion or a transfer. Trustrail, pay new suppliers"
+  },
+  {
+   "t": 175.0,
+   "said": "Trustrail. Pay new suppliers without paying fraudsters. Built by Retail Box Automation."
+  }
+ ],
+ "cost_usd": 0.008197568,
+ "calls": [
+  {
+   "call_id": "623555fca030",
+   "usd": 0.001668592,
+   "usage": {
+    "completion_tokens": 40,
+    "prompt_tokens": 16676,
+    "total_tokens": 16716,
+    "completion_tokens_details": {
+     "reasoning_tokens": 21
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 8592,
+   "chunk": "awx_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "cf3ade8e35d4",
+   "usd": 0.001682092,
+   "usage": {
+    "completion_tokens": 67,
+    "prompt_tokens": 16676,
+    "total_tokens": 16743,
+    "completion_tokens_details": {
+     "reasoning_tokens": 51
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 6552,
+   "chunk": "awx_c01.mp4",
+   "offset": 54.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "21ab731252e8",
+   "usd": 0.001682592,
+   "usage": {
+    "completion_tokens": 68,
+    "prompt_tokens": 16676,
+    "total_tokens": 16744,
+    "completion_tokens_details": {
+     "reasoning_tokens": 49
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 7064,
+   "chunk": "awx_c02.mp4",
+   "offset": 108.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "78eac4d9a19d",
+   "usd": 0.000640792,
+   "usage": {
+    "completion_tokens": 52,
+    "prompt_tokens": 6338,
+    "total_tokens": 6390,
+    "completion_tokens_details": {
+     "reasoning_tokens": 33
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 2761,
+   "chunk": "awx_c03.mp4",
+   "offset": 162.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "cb4f03bb254b",
+   "usd": 0.0001226,
+   "usage": {
+    "completion_tokens": 204,
+    "prompt_tokens": 206,
+    "total_tokens": 410,
+    "completion_tokens_details": {
+     "reasoning_tokens": 159
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "0dac073fa161",
+   "usd": 8.36e-05,
+   "usage": {
+    "completion_tokens": 126,
+    "prompt_tokens": 206,
+    "total_tokens": 332,
+    "completion_tokens_details": {
+     "reasoning_tokens": 80
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "1a9abd46f89f",
+   "usd": 9.06e-05,
+   "usage": {
+    "completion_tokens": 140,
+    "prompt_tokens": 206,
+    "total_tokens": 346,
+    "completion_tokens_details": {
+     "reasoning_tokens": 93
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "9fc621eb96da",
+   "usd": 9.56e-05,
+   "usage": {
+    "completion_tokens": 150,
+    "prompt_tokens": 206,
+    "total_tokens": 356,
+    "completion_tokens_details": {
+     "reasoning_tokens": 99
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "77474bc272d8",
+   "usd": 8.86e-05,
+   "usage": {
+    "completion_tokens": 136,
+    "prompt_tokens": 206,
+    "total_tokens": 342,
+    "completion_tokens_details": {
+     "reasoning_tokens": 86
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "f2f4af00c008",
+   "usd": 0.0001206,
+   "usage": {
+    "completion_tokens": 200,
+    "prompt_tokens": 206,
+    "total_tokens": 406,
+    "completion_tokens_details": {
+     "reasoning_tokens": 150
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "0f93a64014d4",
+   "usd": 9.01e-05,
+   "usage": {
+    "completion_tokens": 139,
+    "prompt_tokens": 206,
+    "total_tokens": 345,
+    "completion_tokens_details": {
+     "reasoning_tokens": 94
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "a22e40382c11",
+   "usd": 0.0001011,
+   "usage": {
+    "completion_tokens": 161,
+    "prompt_tokens": 206,
+    "total_tokens": 367,
+    "completion_tokens_details": {
+     "reasoning_tokens": 108
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@49.0"
+  },
+  {
+   "call_id": "358c7d4769ce",
+   "usd": 0.0001101,
+   "usage": {
+    "completion_tokens": 179,
+    "prompt_tokens": 206,
+    "total_tokens": 385,
+    "completion_tokens_details": {
+     "reasoning_tokens": 129
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@56.0"
+  },
+  {
+   "call_id": "064315455958",
+   "usd": 8.31e-05,
+   "usage": {
+    "completion_tokens": 125,
+    "prompt_tokens": 206,
+    "total_tokens": 331,
+    "completion_tokens_details": {
+     "reasoning_tokens": 76
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@63.0"
+  },
+  {
+   "call_id": "ad70fe5b3f13",
+   "usd": 0.0001166,
+   "usage": {
+    "completion_tokens": 192,
+    "prompt_tokens": 206,
+    "total_tokens": 398,
+    "completion_tokens_details": {
+     "reasoning_tokens": 145
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@70.0"
+  },
+  {
+   "call_id": "c49e3593113c",
+   "usd": 8.61e-05,
+   "usage": {
+    "completion_tokens": 131,
+    "prompt_tokens": 206,
+    "total_tokens": 337,
+    "completion_tokens_details": {
+     "reasoning_tokens": 84
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@77.0"
+  },
+  {
+   "call_id": "7ce8abead8ac",
+   "usd": 9.11e-05,
+   "usage": {
+    "completion_tokens": 141,
+    "prompt_tokens": 206,
+    "total_tokens": 347,
+    "completion_tokens_details": {
+     "reasoning_tokens": 90
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@84.0"
+  },
+  {
+   "call_id": "883b087bb1f0",
+   "usd": 9.46e-05,
+   "usage": {
+    "completion_tokens": 148,
+    "prompt_tokens": 206,
+    "total_tokens": 354,
+    "completion_tokens_details": {
+     "reasoning_tokens": 97
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@91.0"
+  },
+  {
+   "call_id": "957359bddba4",
+   "usd": 7.86e-05,
+   "usage": {
+    "completion_tokens": 116,
+    "prompt_tokens": 206,
+    "total_tokens": 322,
+    "completion_tokens_details": {
+     "reasoning_tokens": 76
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@98.0"
+  },
+  {
+   "call_id": "587794133e7f",
+   "usd": 9.41e-05,
+   "usage": {
+    "completion_tokens": 147,
+    "prompt_tokens": 206,
+    "total_tokens": 353,
+    "completion_tokens_details": {
+     "reasoning_tokens": 92
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@105.0"
+  },
+  {
+   "call_id": "090c930d4dbd",
+   "usd": 0.0001116,
+   "usage": {
+    "completion_tokens": 182,
+    "prompt_tokens": 206,
+    "total_tokens": 388,
+    "completion_tokens_details": {
+     "reasoning_tokens": 134
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@112.0"
+  },
+  {
+   "call_id": "f95e15070f7e",
+   "usd": 8.11e-05,
+   "usage": {
+    "completion_tokens": 121,
+    "prompt_tokens": 206,
+    "total_tokens": 327,
+    "completion_tokens_details": {
+     "reasoning_tokens": 77
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@119.0"
+  },
+  {
+   "call_id": "1f3e5136a14b",
+   "usd": 8.61e-05,
+   "usage": {
+    "completion_tokens": 131,
+    "prompt_tokens": 206,
+    "total_tokens": 337,
+    "completion_tokens_details": {
+     "reasoning_tokens": 89
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@126.0"
+  },
+  {
+   "call_id": "6f73c98273ab",
+   "usd": 7.61e-05,
+   "usage": {
+    "completion_tokens": 111,
+    "prompt_tokens": 206,
+    "total_tokens": 317,
+    "completion_tokens_details": {
+     "reasoning_tokens": 71
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@133.0"
+  },
+  {
+   "call_id": "0f900d096ab3",
+   "usd": 8.86e-05,
+   "usage": {
+    "completion_tokens": 136,
+    "prompt_tokens": 206,
+    "total_tokens": 342,
+    "completion_tokens_details": {
+     "reasoning_tokens": 90
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@140.0"
+  },
+  {
+   "call_id": "32cf80454774",
+   "usd": 9.06e-05,
+   "usage": {
+    "completion_tokens": 140,
+    "prompt_tokens": 206,
+    "total_tokens": 346,
+    "completion_tokens_details": {
+     "reasoning_tokens": 88
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@147.0"
+  },
+  {
+   "call_id": "04ae9ccbe3ac",
+   "usd": 0.0001066,
+   "usage": {
+    "completion_tokens": 172,
+    "prompt_tokens": 206,
+    "total_tokens": 378,
+    "completion_tokens_details": {
+     "reasoning_tokens": 118
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@154.0"
+  },
+  {
+   "call_id": "a5f3e60b9e44",
+   "usd": 9.16e-05,
+   "usage": {
+    "completion_tokens": 142,
+    "prompt_tokens": 206,
+    "total_tokens": 348,
+    "completion_tokens_details": {
+     "reasoning_tokens": 89
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@161.0"
+  },
+  {
+   "call_id": "bce5ee01a156",
+   "usd": 9.01e-05,
+   "usage": {
+    "completion_tokens": 139,
+    "prompt_tokens": 206,
+    "total_tokens": 345,
+    "completion_tokens_details": {
+     "reasoning_tokens": 95
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@168.0"
+  },
+  {
+   "call_id": "1a18992ddf7c",
+   "usd": 7.81e-05,
+   "usage": {
+    "completion_tokens": 115,
+    "prompt_tokens": 206,
+    "total_tokens": 321,
+    "completion_tokens_details": {
+     "reasoning_tokens": 79
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@175.0"
+  },
+  {
+   "call_id": "cdf061b9cf12",
+   "usd": 7.59e-05,
+   "usage": {
+    "completion_tokens": 127,
+    "prompt_tokens": 124,
+    "total_tokens": 251,
+    "completion_tokens_details": {
+     "reasoning_tokens": 108
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@182.0"
+  }
+ ],
+ "wall_s": 42.4,
+ "source": "awx.mp4",
+ "chunks": [
+  [
+   0.0,
+   60.0
+  ],
+  [
+   54.0,
+   114.0
+  ],
+  [
+   108.0,
+   168.0
+  ],
+  [
+   162.0,
+   185.4
+  ]
+ ],
+ "video_spoken_hints": [],
+ "audio_windows": 27,
+ "silent_windows": 0,
+ "listen_complete": true,
+ "listen_failed": [],
+ "findings_from": "v10-38cbe33"
+}

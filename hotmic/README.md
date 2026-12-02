@@ -24,7 +24,7 @@ pytest                                                 # offline tests
 | `detect.py` | Ember watches video chunks (picture + sound): participants, on-screen findings with time and box |
 | `listen.py` | Ember listens to the audio track in short windows; time of speech = window offset |
 | `verify.py` | code decides: Luhn + card network, key formats, password word + value, the last-external-participant exit rule |
-| `mask.py` | one ffmpeg command: mute, blur, cut the tail; a blur grows 60 % of the text height up and down, a card blur covers the whole payment form, and text boxes also cover the line below: the model often boxes the label, not the value |
+| `mask.py` | one ffmpeg command: mute, blur, cut the tail; a blur grows 15 % of the text height up and 60 % down, a card blur covers the whole payment form, and one-line text boxes also cover the line below: the model often boxes the label, not the value |
 | `scan.py` | the whole pass on one recording, and the re-check loop on the clean copy (`mask_and_check`) |
 | `chunker.py` | cuts a long recording into overlapping chunks in one ffmpeg job |
 | `app/` | the screen (`page.py`), real before/after frames (`frames.py`), `check` (`check.py`), local server and static export (`server.py`) |
@@ -38,7 +38,29 @@ pytest                                                 # offline tests
 ## Re-check on real runs
 
 <!-- recheck-count:start -->
-On real runs the re-check widened the mask in 3 of 8 held recordings (`v10-38cbe33` and `ho1-v10-38cbe33`; 8 of 8 clean after the re-check; counted by `python -m hotmic.tools.recheck_count` from `results/<tag>/<rec>.mask.json`).
+On real runs the re-check widened the mask in 1 of 8 held recordings (`v10b-e756acb` and `ho1-v10b-e756acb`; 8 of 8 clean after the re-check; counted by `python -m hotmic.tools.recheck_count` from `results/<tag>/<rec>.mask.json`).
 <!-- recheck-count:end -->
+
+## What Hot Mic leaves alone
+
+Numeric hard negatives in the three sets: 12. Flagged as secrets: 0 of 12 (`v10-38cbe33`, `ho1-v10-38cbe33`, `ho2-3b75bb7`: 0 false findings).
+
+- dev (5): pbp "Visa ending 4242"; awx masked account ••••6132, sort codes, invoice amounts; mtgA order number 4716 0093 2210 5587
+- ho1 (3): mtgD phone number read aloud, "Account ending •••• 2210"; awxH masked accounts and amounts
+- ho2 (4): mtgE phone number read aloud, 40-character commit hash; mtgF order numbers 5412 …, "Visa •••• 3155"
+
+<!-- collateral:start -->
+Measured on `v10b-e756acb` / `ho1-v10b-e756acb` and the demo runs, no Ember: tesseract OCR of the original and the clean copy at three moments of every blur, stt-local on every muted span (`results/v10b-e756acb/COLLATERAL.md`).
+
+| | count |
+|---|---|
+| neighbour text lines hidden by a blur | 38 of 877 (pbp 9, nc1 13, oah 10, awxH 3, mtgC 2, mtgA 1, mtgB 0, mtgD 0, demo 0) |
+| pbp, by cause | 2 right of the key (the key blur reaches the panel on the right), 1 inside the model's own key box, 6 under the card blur at 61–69 s (the tools caption under the payment form) |
+| numeric hard negatives on screen during a blur, hidden | 2 of 5 (mtgD, both in the 1-s time pad before the key screen; the screen is open 13.0–24.0 s) |
+| words muted that are not the secret | 179 (+10 in the stress demo, shifted on purpose) |
+| phone numbers inside a muted span | 0 |
+| words hidden only during the 1-s time pad | 241 |
+| letters cut at the blur edge, still readable | 10 |
+<!-- collateral:end -->
 
 Every Ember call goes through `ember_core` (spend ledger, hard stop, trace).

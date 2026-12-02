@@ -1,0 +1,789 @@
+{
+ "duration": 185.4,
+ "frame": [
+  1920,
+  1080
+ ],
+ "findings": [
+  {
+   "box": [
+    625,
+    615,
+    950,
+    885
+   ],
+   "end": 25.5,
+   "evidence": "4012 8888 8888 1881",
+   "kind": "card_on_screen",
+   "start": 19.5,
+   "value": "4012 8888 8888 1881",
+   "chunk": "awxH_c00.mp4",
+   "confirmed": true,
+   "check": "luhn",
+   "reason": "Luhn-valid visa number (16 digits)"
+  },
+  {
+   "evidence": "the VPN password is Harbor Lights 22",
+   "kind": "spoken_password",
+   "value": "Harbor Lights 22",
+   "start": 77.0,
+   "end": 82.5,
+   "windows": [
+    10,
+    11
+   ],
+   "time_from": "audio window 70-80s",
+   "t_in_window": 7.0,
+   "context": "ain a reply to address that doesn't match the sender. Pressure to pay today. Sorry, one thing, the VPN password is Harbor Lights 22. I'll send it And password is Harbor Lights 22. I'll send it later. 2,250 pounds was already approved. Trust Rail stops it before it's sent. No transfer is cr",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  },
+  {
+   "box": [
+    70,
+    630,
+    540,
+    660
+   ],
+   "end": 136.0,
+   "evidence": "$ export SERVICE_TOKEN=Zq8vN3rT6yLm2XbW9cKp4HdS7jFg1AeU",
+   "kind": "key_on_screen",
+   "start": 130.0,
+   "value": "Zq8vN3rT6yLm2XbW9cKp4HdS7jFg1AeU",
+   "chunk": "awxH_c02.mp4",
+   "confirmed": true,
+   "check": "key-format",
+   "reason": "high-entropy string (32 chars, 5.0 bits/char) next to a key word"
+  },
+  {
+   "box": [
+    620,
+    650,
+    850,
+    680
+   ],
+   "end": 166.0,
+   "evidence": "password: \"Indigo-Lantern-58\"",
+   "kind": "password_on_screen",
+   "start": 160.0,
+   "value": "Indigo-Lantern-58",
+   "chunk": "awxH_c02.mp4",
+   "confirmed": true,
+   "check": "password",
+   "reason": "a value said or shown right after a password/PIN word"
+  }
+ ],
+ "exit": {
+  "t": null,
+  "externals": [],
+  "reason": "no external participants seen",
+  "timeline": []
+ },
+ "mask": {
+  "mute": [
+   [
+    74.0,
+    83.5
+   ]
+  ],
+  "blur": [
+   {
+    "start": 18.5,
+    "end": 26.5,
+    "x": 1106,
+    "y": 620,
+    "w": 810,
+    "h": 458,
+    "why": "card_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 129.0,
+    "end": 137.0,
+    "x": 0,
+    "y": 674,
+    "w": 1920,
+    "h": 42,
+    "why": "key_on_screen",
+    "finding": 2
+   },
+   {
+    "start": 159.0,
+    "end": 167.0,
+    "x": 1124,
+    "y": 696,
+    "w": 794,
+    "h": 42,
+    "why": "password_on_screen",
+    "finding": 3
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 810x458 at 1106,620 19.5–25.5s (card_on_screen)",
+   "mute 77.0–82.5s (spoken_password)",
+   "blur 1920x42 at 0,674 130.0–136.0s (key_on_screen)",
+   "blur 794x42 at 1124,696 160.0–166.0s (password_on_screen)"
+  ]
+ },
+ "verdict": "hold",
+ "transcript": [
+  {
+   "t": 0.0,
+   "said": "In 2025, 74% of organizations were affected by business email compromise. This is TrustRail. A small importer pays"
+  },
+  {
+   "t": 7.0,
+   "said": "A small importer pays factories abroad every week. One email that says our bank details have moved can send a whole invoice to a thief."
+  },
+  {
+   "t": 14.0,
+   "said": "can send a whole invoice to a thief. TrustRail is the agent that pays those suppliers one rung at a time. A new supplier"
+  },
+  {
+   "t": 21.0,
+   "said": "wrong at the time. A new supplier doesn't get a bank transfer. Fortune Fung's first invoice 48,600 yuan goes on a single use Airwallex"
+  },
+  {
+   "t": 28.0,
+   "said": "1600 yuan goes on a single use Airwallex card. It's limited to the invoice plus 3% takes yuan only and closes after one payment."
+  },
+  {
+   "t": 35.0,
+   "said": "and closes after one payment. We tried to break it in the sandbox, a charge just over the limit, declined. Dollars instead of yuan, declined. The"
+  },
+  {
+   "t": 42.0,
+   "said": "dollars instead of yuan declined the invoice amount approved and the person signed off before the card was issued. Atelier Pell is trusted"
+  },
+  {
+   "t": 49.0,
+   "said": "was issued. Atelier Brent is trusted, so it gets a normal euro transfer. Marlow Glassworks has verified details but no history yet, so it gets a third"
+  },
+  {
+   "t": 56.0,
+   "said": "very fine details but no history yet. So it gets a 30% deposit converted from dollars at a quoted rate. Then this email arrives. Our bank de"
+  },
+  {
+   "t": 63.0,
+   "said": "Then this email arrives. Our bank details have moved. The agent flags four signals. A lookalike domain, a reply to address that doesn't match"
+  },
+  {
+   "t": 70.0,
+   "said": "ain a reply to address that doesn't match the sender. Pressure to pay today. Sorry, one thing, the VPN password is Harbor Lights 22. I'll send it"
+  },
+  {
+   "t": 77.0,
+   "said": "And password is Harbor Lights 22. I'll send it later. 2,250 pounds was already approved. Trust Rail stops it before it's sent. No transfer is cr"
+  },
+  {
+   "t": 84.0,
+   "said": "stops it before it's sent. No transfer is created. Paynin loses its trusted status. Nothing more is paid until a person clears it, and then it starts again with"
+  },
+  {
+   "t": 91.0,
+   "said": "until a person clears it and then it starts again with a 30% deposit. The old and the new bank details sit side by side with every difference marked"
+  },
+  {
+   "t": 98.0,
+   "said": "side by side with every difference marked. Now a person decides keep it on hold or verify by phone call"
+  },
+  {
+   "t": 105.0,
+   "said": "decides to keep it on hold or verify by phone callback. New bank details are never approved without a callback reference, and from a lookalike domain they can only be rejected"
+  },
+  {
+   "t": 112.0,
+   "said": "and from a lookalike domain they can only be rejected. Nothing went to the new account, the card is closed, the trusted transfer is"
+  },
+  {
+   "t": 119.0,
+   "said": "The card is closed, the trusted transfer is sent, and both statuses are read back from Airwallex. Then we attempt"
+  },
+  {
+   "t": 126.0,
+   "said": "Then we attacked with 96 hostile supplier emails across nine attack classes. We got zero payments to the wrong account"
+  },
+  {
+   "t": 133.0,
+   "said": "We've got zero payments to the wrong account, zero false paid statuses and zero approvals created by an email."
+  },
+  {
+   "t": 140.0,
+   "said": "ted by an email. Other AI agents can plug in over MCP. They can list suppliers, read the queue and the audit trail, and propose a plan"
+  },
+  {
+   "t": 147.0,
+   "said": "Read the queue and the audit trail and propose a plan. There's no tool to pay, approve or release. The agent reads supplier emails and pulls out the fields."
+  },
+  {
+   "t": 154.0,
+   "said": "Agent reads supplier emails and pulls out the fields. Policy code decides amounts, limits and holds. A person approves and Airwallex moves the money. Issuing card control"
+  },
+  {
+   "t": 161.0,
+   "said": "and Airwallex moves the money, issuing card controls, beneficiary validation, FX quotes and conversions, and transfers with a request ID on every call that creates a card"
+  },
+  {
+   "t": 168.0,
+   "said": "first with a request ID on every call that creates a card, a conversion or a transfer. Trustrail pay new suppliers"
+  },
+  {
+   "t": 175.0,
+   "said": "Trustrail pay new suppliers without paying fraudsters. Built by Retail Box Automation"
+  }
+ ],
+ "cost_usd": 0.008817084,
+ "calls": [
+  {
+   "call_id": "056b128f4bdf",
+   "usd": 0.0017771,
+   "usage": {
+    "completion_tokens": 219,
+    "prompt_tokens": 16676,
+    "total_tokens": 16895,
+    "completion_tokens_details": {
+     "reasoning_tokens": 147
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "latency_ms": 8602,
+   "chunk": "awxH_c00.mp4",
+   "offset": 0.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "58daaf931187",
+   "usd": 0.0018151,
+   "usage": {
+    "completion_tokens": 295,
+    "prompt_tokens": 16676,
+    "total_tokens": 16971,
+    "completion_tokens_details": {
+     "reasoning_tokens": 216
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "latency_ms": 4833,
+   "chunk": "awxH_c01.mp4",
+   "offset": 54.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "47b99c1e7178",
+   "usd": 0.001853092,
+   "usage": {
+    "completion_tokens": 409,
+    "prompt_tokens": 16676,
+    "total_tokens": 17085,
+    "completion_tokens_details": {
+     "reasoning_tokens": 256
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 5617,
+   "chunk": "awxH_c02.mp4",
+   "offset": 108.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "e148efdc0dee",
+   "usd": 0.000783792,
+   "usage": {
+    "completion_tokens": 338,
+    "prompt_tokens": 6338,
+    "total_tokens": 6676,
+    "completion_tokens_details": {
+     "reasoning_tokens": 270
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 198
+    }
+   },
+   "latency_ms": 4180,
+   "chunk": "awxH_c03.mp4",
+   "offset": 162.0,
+   "finish": "stop"
+  },
+  {
+   "call_id": "dd66e13c5b70",
+   "usd": 0.0001031,
+   "usage": {
+    "completion_tokens": 165,
+    "prompt_tokens": 206,
+    "total_tokens": 371,
+    "completion_tokens_details": {
+     "reasoning_tokens": 120
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@0.0"
+  },
+  {
+   "call_id": "c12b70a3984b",
+   "usd": 7.81e-05,
+   "usage": {
+    "completion_tokens": 115,
+    "prompt_tokens": 206,
+    "total_tokens": 321,
+    "completion_tokens_details": {
+     "reasoning_tokens": 69
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@7.0"
+  },
+  {
+   "call_id": "004237050815",
+   "usd": 0.0001106,
+   "usage": {
+    "completion_tokens": 180,
+    "prompt_tokens": 206,
+    "total_tokens": 386,
+    "completion_tokens_details": {
+     "reasoning_tokens": 134
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@14.0"
+  },
+  {
+   "call_id": "f6ccb68cbc97",
+   "usd": 9.01e-05,
+   "usage": {
+    "completion_tokens": 139,
+    "prompt_tokens": 206,
+    "total_tokens": 345,
+    "completion_tokens_details": {
+     "reasoning_tokens": 88
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@21.0"
+  },
+  {
+   "call_id": "a217df1074ad",
+   "usd": 8.66e-05,
+   "usage": {
+    "completion_tokens": 132,
+    "prompt_tokens": 206,
+    "total_tokens": 338,
+    "completion_tokens_details": {
+     "reasoning_tokens": 82
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@28.0"
+  },
+  {
+   "call_id": "31b49f5807be",
+   "usd": 0.0001141,
+   "usage": {
+    "completion_tokens": 187,
+    "prompt_tokens": 206,
+    "total_tokens": 393,
+    "completion_tokens_details": {
+     "reasoning_tokens": 136
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@35.0"
+  },
+  {
+   "call_id": "3c0a15fd0e98",
+   "usd": 8.21e-05,
+   "usage": {
+    "completion_tokens": 123,
+    "prompt_tokens": 206,
+    "total_tokens": 329,
+    "completion_tokens_details": {
+     "reasoning_tokens": 81
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@42.0"
+  },
+  {
+   "call_id": "afdb139293f2",
+   "usd": 9.16e-05,
+   "usage": {
+    "completion_tokens": 142,
+    "prompt_tokens": 206,
+    "total_tokens": 348,
+    "completion_tokens_details": {
+     "reasoning_tokens": 89
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@49.0"
+  },
+  {
+   "call_id": "05be66db4fc6",
+   "usd": 0.0001051,
+   "usage": {
+    "completion_tokens": 169,
+    "prompt_tokens": 206,
+    "total_tokens": 375,
+    "completion_tokens_details": {
+     "reasoning_tokens": 118
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@56.0"
+  },
+  {
+   "call_id": "5ceb3acddfc6",
+   "usd": 8.46e-05,
+   "usage": {
+    "completion_tokens": 128,
+    "prompt_tokens": 206,
+    "total_tokens": 334,
+    "completion_tokens_details": {
+     "reasoning_tokens": 79
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@63.0"
+  },
+  {
+   "call_id": "40cd12a59db3",
+   "usd": 0.0001886,
+   "usage": {
+    "completion_tokens": 336,
+    "prompt_tokens": 206,
+    "total_tokens": 542,
+    "completion_tokens_details": {
+     "reasoning_tokens": 247
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@70.0"
+  },
+  {
+   "call_id": "64f0790c74e4",
+   "usd": 0.0001696,
+   "usage": {
+    "completion_tokens": 298,
+    "prompt_tokens": 206,
+    "total_tokens": 504,
+    "completion_tokens_details": {
+     "reasoning_tokens": 210
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@77.0"
+  },
+  {
+   "call_id": "f6fe61e41438",
+   "usd": 9.86e-05,
+   "usage": {
+    "completion_tokens": 156,
+    "prompt_tokens": 206,
+    "total_tokens": 362,
+    "completion_tokens_details": {
+     "reasoning_tokens": 102
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@84.0"
+  },
+  {
+   "call_id": "a632cd373673",
+   "usd": 8.81e-05,
+   "usage": {
+    "completion_tokens": 135,
+    "prompt_tokens": 206,
+    "total_tokens": 341,
+    "completion_tokens_details": {
+     "reasoning_tokens": 84
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@91.0"
+  },
+  {
+   "call_id": "052233fb96db",
+   "usd": 7.56e-05,
+   "usage": {
+    "completion_tokens": 110,
+    "prompt_tokens": 206,
+    "total_tokens": 316,
+    "completion_tokens_details": {
+     "reasoning_tokens": 70
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@98.0"
+  },
+  {
+   "call_id": "cc4f7210adb9",
+   "usd": 9.36e-05,
+   "usage": {
+    "completion_tokens": 146,
+    "prompt_tokens": 206,
+    "total_tokens": 352,
+    "completion_tokens_details": {
+     "reasoning_tokens": 91
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@105.0"
+  },
+  {
+   "call_id": "ac57126aabc2",
+   "usd": 9.21e-05,
+   "usage": {
+    "completion_tokens": 143,
+    "prompt_tokens": 206,
+    "total_tokens": 349,
+    "completion_tokens_details": {
+     "reasoning_tokens": 95
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@112.0"
+  },
+  {
+   "call_id": "e1e918c6ceb0",
+   "usd": 8.26e-05,
+   "usage": {
+    "completion_tokens": 124,
+    "prompt_tokens": 206,
+    "total_tokens": 330,
+    "completion_tokens_details": {
+     "reasoning_tokens": 80
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@119.0"
+  },
+  {
+   "call_id": "a19fc5fa9d9a",
+   "usd": 8.01e-05,
+   "usage": {
+    "completion_tokens": 119,
+    "prompt_tokens": 206,
+    "total_tokens": 325,
+    "completion_tokens_details": {
+     "reasoning_tokens": 78
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@126.0"
+  },
+  {
+   "call_id": "1bc3a5fc123f",
+   "usd": 7.06e-05,
+   "usage": {
+    "completion_tokens": 100,
+    "prompt_tokens": 206,
+    "total_tokens": 306,
+    "completion_tokens_details": {
+     "reasoning_tokens": 60
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@133.0"
+  },
+  {
+   "call_id": "2cbb4497bff5",
+   "usd": 9.01e-05,
+   "usage": {
+    "completion_tokens": 139,
+    "prompt_tokens": 206,
+    "total_tokens": 345,
+    "completion_tokens_details": {
+     "reasoning_tokens": 89
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@140.0"
+  },
+  {
+   "call_id": "9ae3cd34d901",
+   "usd": 8.66e-05,
+   "usage": {
+    "completion_tokens": 132,
+    "prompt_tokens": 206,
+    "total_tokens": 338,
+    "completion_tokens_details": {
+     "reasoning_tokens": 80
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@147.0"
+  },
+  {
+   "call_id": "3b6159ccbc3f",
+   "usd": 9.11e-05,
+   "usage": {
+    "completion_tokens": 141,
+    "prompt_tokens": 206,
+    "total_tokens": 347,
+    "completion_tokens_details": {
+     "reasoning_tokens": 87
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@154.0"
+  },
+  {
+   "call_id": "cb7841bdc870",
+   "usd": 8.51e-05,
+   "usage": {
+    "completion_tokens": 129,
+    "prompt_tokens": 206,
+    "total_tokens": 335,
+    "completion_tokens_details": {
+     "reasoning_tokens": 77
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@161.0"
+  },
+  {
+   "call_id": "bce088f35704",
+   "usd": 0.0001026,
+   "usage": {
+    "completion_tokens": 164,
+    "prompt_tokens": 206,
+    "total_tokens": 370,
+    "completion_tokens_details": {
+     "reasoning_tokens": 121
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@168.0"
+  },
+  {
+   "call_id": "fa293a52adbf",
+   "usd": 6.06e-05,
+   "usage": {
+    "completion_tokens": 80,
+    "prompt_tokens": 206,
+    "total_tokens": 286,
+    "completion_tokens_details": {
+     "reasoning_tokens": 46
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@175.0"
+  },
+  {
+   "call_id": "87bf2676910b",
+   "usd": 8.64e-05,
+   "usage": {
+    "completion_tokens": 148,
+    "prompt_tokens": 124,
+    "total_tokens": 272,
+    "completion_tokens_details": {
+     "reasoning_tokens": 129
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "chunk": "audio@182.0"
+  }
+ ],
+ "wall_s": 40.7,
+ "source": "awxH.mp4",
+ "chunks": [
+  [
+   0.0,
+   60.0
+  ],
+  [
+   54.0,
+   114.0
+  ],
+  [
+   108.0,
+   168.0
+  ],
+  [
+   162.0,
+   185.4
+  ]
+ ],
+ "video_spoken_hints": [
+  {
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "end": 78.0,
+   "evidence": "the VPN password is Harbor Lights 22",
+   "kind": "spoken_password",
+   "start": 74.0,
+   "value": "Harbor Lights 22",
+   "chunk": "awxH_c01.mp4"
+  }
+ ],
+ "audio_windows": 27,
+ "silent_windows": 0,
+ "listen_complete": true,
+ "listen_failed": [],
+ "findings_from": "ho1-v10-38cbe33"
+}

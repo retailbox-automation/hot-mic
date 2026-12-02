@@ -2,9 +2,9 @@
  "source": "mtgA.mp4",
  "clean": "mtgA.clean.mp4",
  "actions": [
-  "blur 732x92 at 132,320 28.0\u201335.0s (card_on_screen)",
-  "blur 1280x70 at 0,190 36.0\u201341.0s (key_on_screen)",
-  "blur 1280x70 at 0,234 36.0\u201341.0s (key_on_screen)",
+  "blur 732x152 at 132,322 28.0\u201335.0s (card_on_screen)",
+  "blur 1280x70 at 0,214 36.0\u201341.0s (key_on_screen)",
+  "blur 1274x72 at 4,256 36.0\u201341.0s (key_on_screen)",
   "mute 70.0\u201375.0s (spoken_password)",
   "cut everything after 54.0s (last external participant left)"
  ],
