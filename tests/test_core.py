@@ -341,7 +341,7 @@ def test_recount_equals_ledger_sum_to_the_cent(api, make_client, dirs):
     assert Decimal(out["upper_bound"]) == logged  # confirmed + unknown worst case == every logged $
     assert Decimal(out["confirmed"]) == 7 * cost_usage(chat_ok(prompt=1234, completion=567, cached=1000)["usage"])
     assert c.spend()["spent_lane"] == float(logged)
-    assert out["tokens"] == {"calls": 7, "input": 7 * 1234, "cached": 7000, "output": 7 * 567, "reasoning": 0}
+    assert out["tokens"] == {"calls": 7, "input": 7 * 1234, "cached": 7000, "output": 7 * 567, "reasoning": 35}
     assert "input 8,638 · output 3,969 · cached 7,000" in _run_recount(str(dirs[0])).stdout
     p2 = _run_recount(str(dirs[0]), "--usage-usd", str(Decimal(out["confirmed"]).quantize(Decimal("0.01"))))
     assert p2.returncode == 0 and "MATCH" in p2.stdout
