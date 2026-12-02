@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 
 from .. import evaluate as E
+from .. import mask as M
 from .. import scan as S
 from .. import scene as SC
 
@@ -59,7 +60,7 @@ def main(argv=None):
     (out_dir / "work").mkdir(parents=True, exist_ok=True)
     ember = S.default_client()
     rows = []
-    detector = None if a.no_scene_cut else SC.FfmpegSceneCut(out_dir / "work", lane=S.MEDIA_LANE)
+    detector = None if a.no_scene_cut else SC.FfmpegSceneCut(out_dir / "work", lane=S.MEDIA_LANE, lookahead=M.SCENE_AHEAD)
     for rec in truth["recordings"]:
         if a.only and rec not in a.only:
             continue

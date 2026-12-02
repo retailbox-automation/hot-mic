@@ -31,9 +31,10 @@ def test_no_jump_the_margin_stays_whole():
     assert mp.blur[0]["start"] == A - M.SCREEN_PAD and mp.blur[0]["end"] == B + M.SCREEN_PAD
     assert mp.blur[0]["scene_cut"] is None
     # the detector is asked about the margin only, in the blur rectangle (pixels), not the whole frame
-    (src, t0, t1, box), = seen
+    (src, t0, t1, box), after_a = seen                               # first the margin, then the short window after the model's time
     b = mp.blur[0]
     assert (src, t0, t1) == ("rec.mp4", A - M.SCREEN_PAD, A) and box == (b["x"], b["y"], b["w"], b["h"])
+    assert after_a[1:3] == (A, A + M.SCENE_AHEAD) and after_a[3] == box
     assert box[2] < 1280 and box[3] < 720
 
 
@@ -49,10 +50,27 @@ def test_jump_inside_the_margin_moves_the_start_to_it_and_the_key_stays_covered(
     assert "picture change" in mp.actions[0]
 
 
-def test_jump_outside_the_margin_changes_nothing():
-    for t in (A - M.SCREEN_PAD - 2.0, A - M.SCREEN_PAD - 0.01, A + 0.5):   # before the margin; after the model's time
-        mp = make_plan(lambda *a, t=t: t)
+def window_detector(*jumps):
+    """Stands in for the real detector: the last of the given jump times that lies inside the asked window."""
+    return lambda src, t0, t1, box: max([j for j in jumps if t0 <= j <= t1], default=None)
+
+
+def test_jump_outside_the_windows_changes_nothing():
+    for t in (A - M.SCREEN_PAD - 2.0, A - M.SCREEN_PAD - 0.01, A + M.SCENE_AHEAD + 0.1, A + 3.0):   # before the margin; well after
+        mp = make_plan(window_detector(t))
         assert mp.blur[0]["start"] == A - M.SCREEN_PAD and mp.blur[0]["scene_cut"] is None
+
+
+def test_jump_just_after_the_models_time_starts_the_blur_at_the_models_time_not_later():
+    mp = make_plan(window_detector(A + 0.3))                              # mtgD: the key screen came 0.3 s after the model's time
+    b = mp.blur[0]
+    assert b["start"] == A and b["start"] < A + 0.3 and b["end"] == B + M.SCREEN_PAD   # on at a: never later than the model's time
+    assert b["scene_cut"] == A
+
+
+def test_a_jump_in_the_margin_beats_a_later_one_after_the_models_time():
+    mp = make_plan(window_detector(A - 0.1, A + 0.3))                     # the key's screen began at a - 0.1; typing at a + 0.3
+    assert mp.blur[0]["start"] == A - 0.1
 
 
 def test_without_a_detector_the_plan_is_what_it_was():
@@ -135,3 +153,46 @@ def test_detector_job_keeps_results_and_fails_to_the_safe_side(tmp_path):
 
     bad = SC.FfmpegSceneCut(tmp_path, lane="x", run=broken)
     assert bad("rec.mp4", 24.0, 25.0, box) is None and bad.failed == 1  # no answer = the full margin
+
+
+# ---- the OCR check tool: pure parts -------------------------------------------------------------------------
+def test_pad_check_ranges_and_moments():
+    from hotmic.tools import pad_check as PC
+    blurs = [{"finding": 0}, {"finding": 1}]
+    findings = [{"start": 25.0, "end": 29.0}, {"start": 26.0, "end": 30.0}]
+    rs = PC.ranges(blurs, findings, 52.0, 2.0)
+    assert rs == [(23.5, 31.0)]                                   # two windows that overlap are one range
+    ts = PC.times_of(rs, 2.0)
+    assert ts[0] == 23.5 and ts[-1] == 31.0 and len(ts) == 16
+    cmd = PC.tile_cmd("a.mp4", "o.jpg", rs, 2.0, len(ts), 1)
+    assert "tile=1x16" in " ".join(cmd) and "fps=2" in " ".join(cmd)
+
+
+def test_pad_check_reads_a_piece_of_four_characters_only():
+    from hotmic.tools import pad_check as PC
+    words = [{"text": "key:", "conf": 90, "line": "1"}, {"text": "7c3f-9a2e", "conf": 90, "line": "1"}]
+    assert PC.reads_value(words, PLANTED_KEY_LIKE := "xx7c3f9a2eyy") is True
+    assert PC.reads_value(words, "7c3") is False and PC.reads_value([], "7c3f9a2e") is False
+    assert PC.trap_lines([{"text": "Account", "conf": 95, "line": "2"}, {"text": "ending", "conf": 95, "line": "2"},
+                          {"text": "2210", "conf": 95, "line": "2"}], [r"ending", r"2210"]) is True
+    assert PC.trap_lines([{"text": "ending", "conf": 40, "line": "2"}, {"text": "2210", "conf": 40, "line": "2"}],
+                         [r"ending", r"2210"]) is False
+
+
+def test_detector_answers_the_second_window_from_the_samples_of_the_first_job(tmp_path):
+    box = (160, 248, 1058, 28)
+    sw, sh = SC.sample_size(*box[2:])
+    jobs = []
+
+    def fake_run(argv, **kw):          # 16 samples from 24.0 to 25.5; the screen changes between 25.3 and 25.4
+        jobs.append(argv)
+        t = [float(argv[argv.index("-ss") + 1]), float(argv[argv.index("-t") + 1])]
+        n = int(round(t[1] * SC.SCENE_FPS)) + 1
+        frames = [np.full((sh, sw), 60 if 24.0 + k / 10 < 25.35 else 200, dtype=np.uint8) for k in range(n)]
+        Path(argv[-1]).write_bytes(b"".join(f.tobytes() for f in frames))
+
+    det = SC.FfmpegSceneCut(tmp_path, lane="x", run=fake_run, lookahead=0.5)
+    assert det("rec.mp4", 24.0, 25.0, box) is None                       # nothing in the margin
+    assert abs(det("rec.mp4", 25.0, 25.5, box) - 25.3) < 1e-9            # the jump after the model's time, same job
+    assert len(jobs) == 1
+    assert det("rec.mp4", 40.0, 41.0, box) is None and len(jobs) == 2    # a window outside the kept range is a new job

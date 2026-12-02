@@ -12,6 +12,9 @@ SceneCut = Callable[[str, float, float, Tuple[int, int, int, int]], Optional[flo
 
 SPOKEN_PAD_BEFORE = 3.0  # speech times come from ~10-s audio windows: the value can start before the finding
 SPOKEN_PAD_AFTER = 1.0   # (pbp 2026-11-29: with 0.6 s the first digits "739" of a PIN stayed audible)
+SCENE_AHEAD = 0.5      # a picture jump up to this many seconds AFTER the model's time also counts: held-out recordings
+                       # show the model's time 0.1-0.35 s before the screen with the key appears (mtgD, mtgC, 2026-12-02);
+                       # the blur then starts at the model's time, never later (a blur is always on at a)
 SCREEN_PAD = 1.0       # seconds of blur around an on-screen secret; it never starts before the last picture jump in
                        # the box inside the margin (scene_cut): the screen before the jump shows other things people need
 BOX_GROW = 0.15        # enlarge the model's box by 15 % of its width on the left and right (boxes are approximate)
@@ -116,10 +119,13 @@ def plan(confirmed: list[dict], exit_t: float | None, duration: float, frame_w: 
             start = max(0.0, a - SCREEN_PAD)
             cut = None
             if scene_cut is not None and src is not None and not full:
-                t = scene_cut(src, start, a, (x, y, w, h))
-                if t is not None and start <= float(t) <= a:      # a jump outside the margin does not count
-                    cut = float(t)
-                    start = cut
+                rect = (x, y, w, h)
+                t = scene_cut(src, start, a, rect)                    # the last jump in the margin: the key's screen began there
+                if t is not None and start <= float(t) <= a:          # a jump outside the margin does not count
+                    cut = start = float(t)
+                elif t is None and scene_cut(src, a, min(duration, a + SCENE_AHEAD), rect) is not None:
+                    cut = start = a                                    # the model's time was a little early (the screen changes
+                                                                       # just after it): the blur is on at the model's time, no earlier
             mp.blur.append({"start": start, "end": min(duration, b + SCREEN_PAD),
                             "x": x, "y": y, "w": w, "h": h, "why": f["kind"], "finding": i, "scene_cut": cut})
             mp.actions.append(f"blur {'whole frame' if full else f'{w}x{h} at {x},{y}'} {a:.1f}–{b:.1f}s ({f['kind']})"
