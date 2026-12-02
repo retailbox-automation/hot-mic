@@ -38,7 +38,10 @@ Rules:
 - Use only what is actually seen or heard in this clip. Do not invent decisions, dates, names or numbers.
 - Never write a card number, a password, a PIN, a passcode, an API key, a token or any other secret value,
   even partly. Do not describe muted or blurred parts.
-- If something was not decided, do not say it was."""
+- If something was not decided, do not say it was.
+- The client reads this. Leave out what the hosts say only among themselves: anything said while a guest has
+  dropped, is reconnecting or has left, asides such as "don't mention ...", and talk about internal pricing,
+  staffing or estimates."""
 
 PASSWORD_WORD = re.compile(r"(?i)\b(pass(?:word|code|phrase)|pin)s?\b")
 COPULA = re.compile(r"(?i)^\s*(?:(?:(?:is|was|of|reads|read|spelled|set\s+to)\b|[=:])\s*)*")

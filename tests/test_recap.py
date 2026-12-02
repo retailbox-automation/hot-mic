@@ -155,3 +155,7 @@ def test_check_recap_flag_off_by_default_and_on_when_asked(tmp_path, monkeypatch
     assert rep["recap"]["attached"] is True and len(ember.calls) == 1
     assert rep["total_usd"] == pytest.approx(0.0041 + 0.001 + 0.0021)
     assert "Recap attached" in (tmp_path / "b" / "report.html").read_text()
+
+
+def test_prompt_keeps_host_only_asides_out():
+    assert "while a guest has" in RC.PROMPT and "don't mention" in RC.PROMPT and "card number" in RC.PROMPT
