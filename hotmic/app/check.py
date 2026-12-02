@@ -21,6 +21,11 @@ from . import page as PG
 DEFAULT_LANE, DEFAULT_BUDGET = "hotmic-check", "1.00"
 
 
+def _day(path: Path) -> str:
+    d = dt.date.fromtimestamp(path.stat().st_mtime)
+    return f"{d:%a, %b} {d.day}"
+
+
 def _say(echo, msg: str = "") -> None:
     echo(msg)
 
@@ -74,7 +79,7 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
     clean = out / rep["clean_copy"] if rep.get("clean_copy") else None
     grab = FR.ffmpeg_grab(path, clean, out / "work", width=int(rep["frame"][0]), heavy=heavy, lane=S.MEDIA_LANE)
     frames = FR.build(rep, out, grab)
-    rep["app"] = {"title": title or path.stem, "date": date or dt.date.fromtimestamp(path.stat().st_mtime).strftime("%a, %b %-d"),
+    rep["app"] = {"title": title or path.stem, "date": date or _day(path),
                   "to": to, "subject": subject, "original_name": path.name, "source_path": str(path),
                   "frames": frames}
     rep["replayed"] = False
