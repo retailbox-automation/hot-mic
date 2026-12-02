@@ -209,21 +209,50 @@ def _wordlist(s: str) -> list[str]:
     return [w for w in (_alnum(x) for x in (s or "").split()) if w]
 
 
-def original_texts(rep: dict, muted: list[tuple[float, float]] | None = None) -> list[str]:
-    """Text of the ORIGINAL that must never reach the transcript: the rough listening rows that overlap a muted
-    or cut span, what the re-check heard (mask_check.log[].heard), and the evidence/context of every finding."""
-    muted = silent_spans(rep) if muted is None else muted
+ROW_WIN_S = 10.0      # a listening row of report["transcript"] covers ~10 s from its t (hotmic/listen.py WIN_S)
+ROW_PAD_S = 1.0       # a word's time inside a row is an estimate: widen the muted spans by this much
+MIN_RUN = 3           # a run of muted words shorter than this is not matched on its own
+
+
+def muted_runs(rep: dict, muted: list[tuple[float, float]]) -> list[str]:
+    """The words of the original's rough listening rows that fall in a muted or cut span, as runs of consecutive
+    words. A word's time is estimated by its position in its row, spread over the row's window (as
+    recap.muted_words does); the audible words of the same row are not included."""
     dur = float(rep.get("duration") or 0)
     out = []
     for r in rep.get("transcript") or []:
-        a = float(r.get("t", 0))
-        b = min(a + 10.0, dur) if dur else a + 10.0
-        if any(a < y and b > x for x, y in muted):
-            out += _flat(r.get("said"))
+        for said in _flat(r.get("said")):
+            a = float(r.get("t", 0))
+            b = min(a + ROW_WIN_S, dur) if dur else a + ROW_WIN_S
+            words = said.split()
+            n = max(len(words), 1)
+            run = []
+            for i, w in enumerate(words):
+                t = a + (b - a) * (i + 0.5) / n
+                if any(x - ROW_PAD_S <= t <= y + ROW_PAD_S for x, y in muted):
+                    run.append(w)
+                    continue
+                if len(run) >= MIN_RUN:
+                    out.append(" ".join(run))
+                run = []
+            if len(run) >= MIN_RUN:
+                out.append(" ".join(run))
+    return out
+
+
+def original_texts(rep: dict, muted: list[tuple[float, float]] | None = None) -> list[str]:
+    """Text of the ORIGINAL that must never reach the transcript: the words of the rough listening rows that fall
+    in a muted or cut span (muted_runs), what the re-check heard (mask_check.log[].heard), and the evidence of
+    every finding. A finding's context is the join of the listening rows around it (hotmic/scan.py), so its muted
+    part is already covered by muted_runs and its audible part may be transcribed; a report without listening
+    rows keeps the whole context forbidden."""
+    muted = silent_spans(rep) if muted is None else muted
+    rows = rep.get("transcript") or []
+    out = muted_runs(rep, muted)
     for lg in (rep.get("mask_check") or {}).get("log") or []:
         out += _flat(lg.get("heard"))
     for f in rep.get("findings") or []:
-        out += _flat(f.get("evidence")) + _flat(f.get("context"))
+        out += _flat(f.get("evidence")) + ([] if rows else _flat(f.get("context")))
     return [x for x in out if x and x.strip()]
 
 
@@ -232,7 +261,8 @@ SHINGLE = 5
 
 def leak_hits(txt: str, rep: dict, muted: list[tuple[float, float]] | None = None) -> list[str]:
     """Pieces of what must not leave: any 4+ character piece of a finding value (spaces and punctuation ignored),
-    and any run of 5 words (or the whole string, when shorter) of the original text of muted talk."""
+    and any run of 5 words (or the whole string, when shorter) of the original text of muted talk
+    (original_texts)."""
     reasons = []
     flat = _alnum(txt)
     for f in rep.get("findings") or []:

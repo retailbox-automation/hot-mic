@@ -165,6 +165,33 @@ def test_muted_words_rule_alone(tmp_path):
     assert TR.screen_segment(seg, rep, muted=[]) == ["mentions muted talk"]
 
 
+def test_audible_part_of_a_row_that_straddles_a_mute_is_kept(tmp_path):
+    # listening row 27–37 s, 16 words; the mute starts at 33 s (pad 1 s): words 0–7 are audible, 8–15 muted.
+    # The finding's context (rows around it, as hotmic/scan.py builds it) holds the same audible words.
+    row = "We will look at the payout screens now and the refund flow together then the code"
+    rep = report()
+    rep["transcript"].append({"t": 27.0, "said": row})
+    rep["findings"][2]["context"] = row + " " + ORIG_ROWS[0]["said"]
+    segs = CLEAN_LINES + [{"start": 26.0, "end": 27.5, "speaker": "Tobias Wren",
+                           "text": "We will look at the payout screens now."},
+                          {"start": 15.0, "end": 18.0, "speaker": "Tobias Wren",
+                           "text": "And the refund flow together, then the code."}]
+    doc, _, _ = run(segs, tmp_path, rep=rep)
+    kept = [s["text"] for s in doc["segments"]]
+    assert "We will look at the payout screens now." in kept                     # audible: transcribed
+    assert [w["start"] for w in doc["withheld"]] == [15.0]                      # muted words: withheld
+    assert "repeats text of the original muted talk" in doc["withheld"][0]["reason"]
+    assert "refund" not in json.dumps(doc)
+
+
+def test_context_is_forbidden_whole_when_there_are_no_listening_rows():
+    rep = report()
+    rep["transcript"] = []
+    rep["findings"][2]["context"] = "We will look at the payout screens now"
+    seg = {"start": 2.0, "end": 4.0, "speaker": "Ines Calder", "text": "We will look at the payout screens now."}
+    assert TR.leak_hits(seg["text"], rep) == ["repeats text of the original muted talk"]
+
+
 # ---- the original's text never leaves --------------------------------------------------------------------------
 def test_report_transcript_is_not_input_or_output(tmp_path):
     rep = report()
