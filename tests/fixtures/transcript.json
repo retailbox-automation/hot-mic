@@ -1,0 +1,19 @@
+{
+ "source": "clean",
+ "model": "fixture",
+ "approach": "whole",
+ "segments": [
+  {"start": 0.0, "end": 6.0, "speaker": "Ines Calder", "text": "Thanks for joining, Hana. Tobias and I want to walk you through the new payout screens."},
+  {"start": 7.0, "end": 13.0, "speaker": "Ines Calder", "text": "Let me share my screen. This is the roadmap for the first quarter."},
+  {"start": 14.0, "end": 18.0, "speaker": "Hana Morita", "text": "Looks reasonable."},
+  {"start": 26.0, "end": 28.0, "speaker": "Hana Morita", "text": "I'm back. Sorry about that."},
+  {"start": 28.5, "end": 33.0, "speaker": "Ines Calder", "text": "Here is how a saved card shows up on the wallet page."},
+  {"start": 34.0, "end": 37.0, "speaker": "Tobias Wren", "text": "And the mail settings live in this file."},
+  {"start": 42.0, "end": 44.0, "speaker": "Hana Morita", "text": "Okay, thanks both. Bye for now."}
+ ],
+ "withheld": [
+  {"start": 19.0, "end": 25.0, "reason": "talk while the guest was away"},
+  {"start": 37.5, "end": 41.5, "reason": "a password was spoken here"}
+ ],
+ "check": {"passed": true, "reasons": []}
+}

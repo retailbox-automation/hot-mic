@@ -12,13 +12,8 @@ import json
 import re
 
 from ..recap import attached as recap_lines
-from ..recap import withheld_line
+from ..recap import finding_value_hits, key_hit, luhn_hit, password_hit, ready, withheld_line
 from ..verify import SCREEN, SPOKEN
-
-# public test numbers of card networks / payment sandboxes: shown as "test card"
-TEST_CARDS = {"4242424242424242", "4111111111111111", "4000056655665556", "4012888888881881", "5555555555554444",
-              "5105105105105100", "2223003122003222", "378282246310005", "371449635398431", "6011111111111117",
-              "6011000990139424", "3530111333300000", "3566002020360505", "30569309025904", "6200000000000005"}
 
 TITLES = {"spoken_password": "Password spoken", "spoken_card": "Card number spoken", "spoken_key": "Key read aloud",
           "card_on_screen": "Card number on screen", "key_on_screen": "Key on screen",
@@ -51,46 +46,6 @@ def span_words(seconds: float) -> str:
     return f"{round(s / 60)} minutes"
 
 
-def short(value: str) -> str:
-    v = value or ""
-    return v[:4] + "••••" + v[-2:] if len(v) > 8 else "••••"
-
-
-def hide_in_evidence(evidence: str, value: str) -> str:
-    """The words before the secret, then '…': 'the staging password is …'."""
-    ev = (evidence or "").strip()
-    chars = [c for c in (value or "") if c.isalnum()]
-    if ev and len(chars) >= 3:
-        pat = r"[\W_]*".join(re.escape(c) for c in chars[:3])
-        m = re.search(pat, ev, flags=re.I)
-        if m:
-            head = ev[:m.start()].rstrip(" :=\"'")
-            words = head.split()
-            return " ".join(words[-8:]) + " …"
-    digits = re.sub(r"\D", "", value or "")
-    if len(digits) >= 3:
-        m = re.search(r"[\W_]*".join(digits[:3]), ev)
-        if m:
-            return " ".join(ev[:m.start()].split()[-8:]) + " …"
-    return "…"
-
-
-def mask_values(text: str, values) -> str:
-    """Hide any run of 3+ characters of a found secret inside free text (separators allowed between them):
-    the first character stays, the rest become •. 'spelled K 9 Z Q 7' → 'spelled K • • • •'."""
-    out = text or ""
-    for v in values:
-        chars = [c for c in (v or "") if c.isalnum()]
-        if len(chars) < 3:
-            continue
-        for n in range(len(chars), 2, -1):
-            for i in range(len(chars) - n + 1):
-                pat = r"(?<![A-Za-z0-9])" + r"[\W_]*".join(re.escape(c) for c in chars[i:i + n])
-                out = re.sub(pat, lambda m: m.group(0)[0] + re.sub(r"[A-Za-z0-9]", "•", m.group(0)[1:]), out,
-                             flags=re.I)
-    return out
-
-
 def applied_mute(rep: dict, ci: list[int]) -> tuple[float, float] | None:
     """The mute that is really in the clean copy for this spoken finding (after margins, shifts and widening),
     clipped to the cut."""
@@ -107,13 +62,6 @@ def applied_mute(rep: dict, ci: list[int]) -> tuple[float, float] | None:
     return None
 
 
-def card_line(value: str, reason: str) -> str:
-    digits = re.sub(r"\D", "", value or "")
-    kind = "test card" if digits in TEST_CARDS else "card"
-    luhn = " · passes Luhn check" if "Luhn" in (reason or "") else ""
-    return f"{kind} •••• {digits[-4:]}{luhn}"
-
-
 def moments(rep: dict) -> list[dict]:
     """Confirmed findings (indexed in the order of confirmed findings, as the mask plan does) grouped into what
     the person sees: screen findings of the same kind that overlap in
@@ -128,16 +76,7 @@ def moments(rep: dict) -> list[dict]:
         if prev and mod == "screen" and prev["kind"] == kind and f["start"] <= prev["end"] + 0.5:
             prev["end"], prev["ci"] = max(prev["end"], f["end"]), prev["ci"] + [i]
             continue
-        if kind in ("card_on_screen", "spoken_card"):
-            sub = card_line(f.get("value", ""), f.get("reason", ""))
-            if kind == "spoken_card":
-                sub = "heard: " + sub
-        elif mod == "spoken":
-            sub = f"heard: “{hide_in_evidence(f.get('evidence') or f.get('context', ''), f.get('value', ''))}”"
-        elif kind == "password_on_screen":
-            sub = f"shown: {short(f.get('value', ''))} · after a password field"
-        else:
-            sub = f"{short(f.get('value', ''))} · {f.get('reason', '')}"
+        sub = "value hidden"   # the type is the title, the time is on the chip: nothing of the value
         action_done = ACTIONS[mod]
         inside_cut = cut is not None and f["start"] >= cut
         out.append({"kind": kind, "mod": mod, "start": f["start"], "end": f["end"], "title": TITLES.get(kind, kind),
@@ -165,15 +104,14 @@ def recheck(rep: dict) -> dict:
         return {"ran": False}
     conf = [f for f in rep.get("findings", []) if f.get("confirmed")]
     rounds, usd, n, prev = [], 0.0, 0, {}
-    secrets = [f.get("value", "") for f in conf]
     for e in mc.get("log", []):
         lines = []
         for h in e.get("heard", []):
             a, b = h["span"]
             usd, n = usd + h.get("usd", 0), n + 1
-            said = mask_values((h.get("said") or "").strip(), secrets)
-            lines.append({"how": "heard", "at": f"{mmss(a)}–{mmss(b)}",
-                          "text": f"re-listened {mmss(a)}–{mmss(b)}: " + (f"“{said[:90]}”" if said else "silence")})
+            lines.append({"how": "heard", "at": f"{mmss(a)}–{mmss(b)}",   # the status only, never the words that were heard
+                          "text": f"re-listened {mmss(a)}–{mmss(b)}: "
+                                  + ("a secret still audible" if h.get("values") else "no secret audible")})
         for s in e.get("seen", []):
             usd, n = usd + s.get("usd", 0), n + 1
             lines.append({"how": "seen", "at": mmss(s["t"]),
@@ -199,6 +137,183 @@ def recheck(rep: dict) -> dict:
             "usd": usd, "calls": n}
 
 
+# ---- transcript.json / notes.json: shown only through the gate ------------------------------------------
+# Never output here: report["transcript"] (rough text of the ORIGINAL), the values of findings,
+# mask_check.log[*].heard, the text of withheld parts (only their time span and a reason).
+NOTES_TITLE = "Notes (written by Muse Ember from the clean copy)"
+SHOWN_ROWS = 6   # a longer transcript is folded to this many rows, with "show all"
+MUTE_HINT = re.compile(r"(?i)mut|away|\bcut\b|tail|silen")
+
+
+def clock(t: float | None) -> str:
+    if t is None:
+        return "–"
+    t = max(0, int(float(t)))
+    return f"{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}" if t >= 3600 else f"{t // 60}:{t % 60:02d}"
+
+
+def _leaky(text: str, rep: dict) -> bool:
+    """The same value rules as the recap (finding values, Luhn, password word + value, key format): belt and braces
+    on top of the check the file already passed."""
+    t = str(text or "")
+    return bool(finding_value_hits(t, rep.get("findings") or []) or luhn_hit(t) or password_hit(t) or key_hit(t))
+
+
+def _clean_reason(text, rep: dict) -> str:
+    s = " ".join(str(text or "").split())
+    return "the check did not pass" if (not s or _leaky(s, rep)) else s
+
+
+def doc_gate(rep: dict, doc) -> tuple[str, str]:
+    """("none", "") no file · ("held", why) file exists but must not be shown · ("ok", "") may be shown and attached.
+    Open only when the clean copy exists and was re-checked clean (recap.ready) AND the file's own check passed."""
+    if doc is None:
+        return "none", ""
+    why = ready(rep)
+    if why:
+        return "held", why
+    ck = doc.get("check") if isinstance(doc, dict) else None
+    if not isinstance(ck, dict) or ck.get("passed") is not True:
+        reasons = ck.get("reasons") if isinstance(ck, dict) and isinstance(ck.get("reasons"), list) else []
+        return "held", "; ".join(_clean_reason(x, rep) for x in reasons) or "the check did not pass"
+    return "ok", ""
+
+
+def gates(rep: dict, extras) -> dict[str, tuple[str, str]]:
+    ex = extras or {}
+    return {k: doc_gate(rep, ex.get(k)) for k in ("transcript", "notes")}
+
+
+def attached_docs(rep: dict, extras) -> list[str]:
+    """'Transcript attached' / 'Notes attached' — only for files that are present and passed the gate."""
+    g = gates(rep, extras)
+    return [f"{label} attached" for key, label in (("notes", "Notes"), ("transcript", "Transcript"))
+            if g[key][0] == "ok"]
+
+
+def has_notes(extras) -> bool:
+    """A notes.json exists (shown or held): it takes the place of the recap block and of the 'Recap attached' line."""
+    return (extras or {}).get("notes") is not None
+
+
+def attachment_lines(rep: dict, extras) -> list[str]:
+    docs = attached_docs(rep, extras)
+    if "Notes attached" in docs:
+        first = []
+    elif has_notes(extras):
+        first = ["Report attached"]
+    else:
+        first = [attachment_label(rep)]
+    return first + docs
+
+
+def _muted_spans(rep: dict) -> list[tuple[float, float]]:
+    m = rep.get("mask") or {}
+    spans = [(float(a), float(b)) for a, b in (m.get("away") or []) + (m.get("mute") or [])]
+    if m.get("cut_at") is not None:
+        spans.append((float(m["cut_at"]), float("inf")))
+    return spans
+
+
+def _num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def transcript_rows(rep: dict, doc: dict) -> list[dict]:
+    """Rows in time order: {"t", "held": bool, "when", "who", "text"}. A withheld part has a time span and a reason, no text."""
+    rows = []
+    for s in doc.get("segments") or []:
+        a = _num((s or {}).get("start"))
+        if a is None:
+            continue
+        text = " ".join(str(s.get("text") or "").split())
+        if _leaky(text, rep):
+            rows.append({"t": a, "held": True, "when": clock(a), "who": "", "text": "held: contains a value that must not leave"})
+        elif text:
+            rows.append({"t": a, "held": False, "when": clock(a), "who": str(s.get("speaker") or "").strip(), "text": text})
+    spans = _muted_spans(rep)
+    for w in doc.get("withheld") or []:
+        a, b = _num((w or {}).get("start")), _num((w or {}).get("end"))
+        if a is None:
+            continue
+        reason = _clean_reason(w.get("reason"), rep)
+        if re.match(r"(?i)\s*(muted|held)\s*:", reason):
+            label = reason
+        else:
+            muted = bool(MUTE_HINT.search(reason)) or (b is not None and any(x < b and y > a for x, y in spans))
+            label = ("muted: " if muted else "held: ") + reason
+        when = clock(a) + (f"–{clock(b)}" if b is not None else "")
+        rows.append({"t": a, "held": True, "when": when, "who": "", "text": label})
+    rows.sort(key=lambda r: r["t"])
+    return rows
+
+
+def transcript_html(rep: dict, doc, gate: tuple[str, str]) -> str:
+    state, why = gate
+    if state == "none":
+        return ""
+    head = '<h2>Transcript <small>from the clean copy</small></h2>'
+    if state == "held":
+        return f'<section class="doc held" id="transcript">{head}<p class="heldline">held: {esc(why)}</p></section>'
+    rows = []
+    for r in transcript_rows(rep, doc):
+        if r["held"]:
+            rows.append(f'<p class="seg held"><b class="ts">{esc(r["when"])}</b><span class="hl">{esc(r["text"])}</span></p>')
+        else:
+            who = f'<b class="who">{esc(r["who"])}</b> · ' if r["who"] else ""
+            rows.append(f'<p class="seg"><b class="ts">{esc(r["when"])}</b><span>{who}{esc(r["text"])}</span></p>')
+    if not rows:
+        return f'<section class="doc" id="transcript">{head}<p class="heldline">No speech.</p></section>'
+    if len(rows) <= SHOWN_ROWS:
+        return f'<section class="doc" id="transcript">{head}<div class="rows">{"".join(rows)}</div></section>'
+    # folded without script (works from file:// and in the static export): a checkbox shows the rest
+    return (f'<section class="doc" id="transcript">{head}<input type="checkbox" id="tshow" class="tshow" aria-label="show all rows">'
+            f'<div class="rows folded">{"".join(rows)}</div>'
+            f'<label for="tshow" class="more"><span class="all">Show all {len(rows)} rows</span>'
+            f'<span class="less">Show fewer</span></label></section>')
+
+
+def notes_html(rep: dict, doc, gate: tuple[str, str]) -> str:
+    state, why = gate
+    if state == "none":
+        return ""
+    head = f'<h2>{esc(NOTES_TITLE)}</h2>'
+    if state == "held":
+        return f'<section class="doc held" id="notes">{head}<p class="heldline">held: {esc(why)}</p></section>'
+
+    def safe(x) -> str:
+        t = " ".join(str(x or "").split())
+        return "held: contains a value that must not leave" if _leaky(t, rep) else t
+
+    parts = []
+    raw = doc.get("recap")   # the contract says a string; a list of short lines is shown as a list
+    if isinstance(raw, list):
+        lines = [safe(x) for x in raw if str(x or "").strip()]
+        if lines:
+            parts.append("<h3>Recap</h3><ul>" + "".join(f"<li>{esc(x)}</li>" for x in lines) + "</ul>")
+    elif safe(raw):
+        parts.append(f'<h3>Recap</h3><p class="nrecap">{esc(safe(raw))}</p>')
+    decisions = [safe(x) for x in doc.get("decisions") or [] if str(x or "").strip()]
+    parts.append("<h3>Decisions</h3>" + ("<ul>" + "".join(f"<li>{esc(x)}</li>" for x in decisions) + "</ul>"
+                                         if decisions else '<p class="none">None recorded.</p>'))
+    items = []
+    for it in doc.get("action_items") or []:
+        it = it if isinstance(it, dict) else {}
+        cells = [safe(it.get("owner")) or "unassigned", safe(it.get("task"))]
+        if it.get("due"):
+            cells.append("due " + safe(it["due"]))
+        items.append("<li>" + " · ".join(esc(c) for c in cells if c) + "</li>")
+    parts.append("<h3>Action items</h3>" + ("<ul>" + "".join(items) + "</ul>" if items else '<p class="none">None recorded.</p>'))
+    for w in doc.get("withheld") or []:
+        w = w if isinstance(w, dict) else {}
+        field = " ".join(str(w.get("field") or "a field").split())
+        parts.append(f'<p class="heldline">held: {esc(_clean_reason(field, rep))} — {esc(_clean_reason(w.get("reason"), rep))}</p>')
+    return f'<section class="doc" id="notes">{head}{"".join(parts)}</section>'
+
+
 RECAP_TITLE = "Recap (written by Muse Ember from the clean copy)"
 
 
@@ -207,14 +322,17 @@ def attachment_label(rep: dict) -> str:
     return "Recap attached" if recap_lines(rep) else "Report attached"
 
 
-def recipient_report(rep: dict) -> str:
-    """The short note that goes to the recipient with the clean copy (plain text); the recap, if attached, on top."""
+def recipient_report(rep: dict, extras=None) -> str:
+    """The short note that goes to the recipient with the clean copy (plain text); the recap, if attached, on top.
+    extras: {"transcript": dict|None, "notes": dict|None} — listed as attached only when they pass the gate."""
     ms = moments(rep)
     lines = []
-    rl = recap_lines(rep)
+    rl = [] if has_notes(extras) else recap_lines(rep)
     if rl:
         lines += [RECAP_TITLE + ":", ""] + [f"- {x}" for x in rl] + [""]
     lines += ["This recording was checked by Hot Mic before it was sent.", ""]
+    if attached_docs(rep, extras):
+        lines += attached_docs(rep, extras) + [""]
     if not ms:
         lines.append("Nothing had to be removed.")
     for m in ms:
@@ -257,11 +375,13 @@ h1{font-size:56px;line-height:1.1;margin:8px 0 6px;font-weight:800;letter-spacin
 .dur{position:absolute;left:6px;bottom:6px;background:rgba(20,20,20,.85);color:#fff;font-size:19px;padding:2px 10px 2px 8px;border-radius:6px}
 .dur:before{content:"▶";margin-right:8px;font-size:15px}
 .attname{font-size:20px;color:var(--muted);line-height:1.6}.attname b{color:var(--ink);font-weight:600}
-.stamp{position:absolute;right:70px;top:128px;transform:rotate(-7deg);border:7px solid var(--red);background:var(--pink);color:var(--red);font-size:52px;font-weight:800;padding:4px 26px;border-radius:16px;letter-spacing:-.5px}
+.stamp{position:absolute;right:36px;top:128px;transform:rotate(-7deg);border:7px solid var(--red);background:var(--pink);color:var(--red);font-size:52px;font-weight:800;padding:4px 26px;border-radius:16px;letter-spacing:-.5px}
 .stamp.ok{border-color:#17793b;background:#e3f4e8;color:#17793b}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;margin:26px 0 0}
 .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 18px 16px;display:grid;grid-template-rows:auto 1fr auto auto}
 .top{display:flex;gap:18px;align-items:flex-start}
+.cards.many{grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}.cards.many .ttl{font-size:20px}.cards.many .tc{font-size:18px}.cards.many .sub{font-size:15px}
+.cards.many .card{padding:14px 12px 12px}.cards.many .btn{font-size:18px;padding:3px 10px}@media (min-width:1100px){.cards.many .lbl{display:none}.cards.many .act{justify-content:space-between}}.cards.many .chk{width:32px;height:32px}.cards.many .chk svg{width:20px;height:20px}
 .cards.dense .top{gap:12px}.cards.dense .ttl{font-size:23px}.cards.dense .sub{font-size:17px}.cards.dense .tc{font-size:21px;padding:2px 10px}
 .cards.dense .card{padding:16px 14px 14px}.cards.dense .btn{width:auto;padding:4px 16px;font-size:21px}
 .tc{background:var(--pink);color:var(--red);font-weight:600;font-size:24px;padding:3px 13px;border-radius:9px;font-variant-numeric:tabular-nums}
@@ -281,7 +401,7 @@ h1{font-size:56px;line-height:1.1;margin:8px 0 6px;font-weight:800;letter-spacin
 .chk svg{width:26px;height:26px}
 .chk.off{background:#fff;border:3px solid var(--red)}.chk.off svg{display:none}
 .applied{margin-top:8px;font-size:14px;color:var(--muted)}
-.lbl{flex:1;font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbl{flex:1;min-width:0;font-size:15px;line-height:1.2;color:var(--muted);overflow-wrap:anywhere}
 .btn{border:3px solid var(--red);color:var(--red);background:#fff;font-weight:600;font-size:25px;border-radius:12px;padding:4px 0;width:212px;text-align:center;cursor:pointer;font-family:inherit}
 .btn.on{background:var(--pink)}
 .recheck{margin:22px 0 0;background:var(--card);border:2px solid var(--line);border-left:8px solid #17793b;border-radius:18px;padding:16px 24px}
@@ -306,6 +426,41 @@ footer .send{grid-column:2}
 .recap{margin:18px 44px 0;background:var(--card);border:2px solid var(--line);border-left:8px solid #17793b;border-radius:18px;padding:14px 28px}
 .recap h2{margin:0 0 6px;font-size:23px}.recap ul{margin:0;padding-left:22px;font-size:19px;line-height:1.5;color:#3d3535}
 .recap.withheld{border-left-color:var(--red);color:var(--muted);font-size:17px}
+h2.sec{margin:26px 4px 0;font-size:26px}
+.doc{margin:18px 44px 0}
+.tshow{position:absolute;opacity:0;pointer-events:none}
+.rows.folded .seg:nth-child(n+7){display:none}.tshow:checked~.rows.folded .seg{display:grid}
+.more{display:inline-block;margin-top:8px;font-size:17px;font-weight:600;color:var(--red);cursor:pointer;text-decoration:underline}
+.more .less,.tshow:checked~.more .all{display:none}.tshow:checked~.more .less{display:inline}
+.tshow:focus-visible~.more{outline:3px solid var(--red);outline-offset:3px}
+.doc{background:var(--card);border:2px solid var(--line);border-left:8px solid #17793b;border-radius:18px;padding:16px 24px 14px;min-width:0}
+.doc.held{border-left-color:var(--red)}
+.doc h2{margin:0 0 8px;font-size:24px;line-height:1.2}.doc h2 small{font-size:15px;font-weight:400;color:var(--muted);margin-left:8px}
+.doc h3{margin:14px 0 4px;font-size:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.doc p,.doc li{font-size:18px;line-height:1.45;color:#3d3535;overflow-wrap:anywhere}
+.doc ul{margin:0;padding-left:22px}.doc p{margin:0}
+.seg{display:grid;grid-template-columns:118px 1fr;column-gap:10px;padding:3px 0}.seg .ts{font-variant-numeric:tabular-nums;color:var(--red);white-space:nowrap}
+.seg .who{color:var(--ink)}
+.seg.held{color:var(--muted)}.seg.held .hl{font-style:italic}
+.heldline{color:var(--red)!important;font-size:17px!important;margin:6px 0 0!important}
+.none{color:var(--muted)!important}
+.sendwrap{grid-column:2;text-align:center}.sendnote{margin-top:8px;color:var(--muted);font-size:15px}
+@media (max-width:760px){
+.wrap{padding:12px 12px 22px}.brand{position:static;font-size:30px;text-align:center}
+.tabs{flex-wrap:wrap}.tabs a{font-size:15px;padding:5px 12px}
+.meta{font-size:18px}h1{font-size:30px}.pill{font-size:18px;padding:2px 14px}
+.mail{margin:12px 0 0;padding:14px 14px 16px;grid-template-columns:1fr;row-gap:6px}
+.env{width:36px;height:26px;margin:0}.hdr{font-size:16px;overflow-wrap:anywhere}.rule,.att{grid-column:1}.rule{margin:6px 0 12px}
+.att{flex-direction:column;align-items:flex-start;gap:10px}.thumb{width:100%;max-width:368px;height:auto;aspect-ratio:368/176}
+.attname{font-size:16px}.stamp{position:static;display:inline-block;transform:rotate(-3deg);font-size:24px;border-width:4px;padding:2px 14px;margin-top:10px}
+.recap{margin:14px 0 0;padding:12px 16px}.recap ul{font-size:16px}
+.cards{grid-template-columns:1fr}.recheck{grid-template-columns:1fr;row-gap:8px}
+.doc{margin:14px 0 0;padding:14px 16px}.doc p,.doc li{font-size:16px}
+.seg{grid-template-columns:96px 1fr;column-gap:6px}
+.sent{margin:18px 0 0;padding:16px}
+footer{grid-template-columns:1fr;gap:14px;justify-items:center}footer .send,.sendwrap{grid-column:1}
+.send{font-size:24px;padding:10px 28px}.play{font-size:20px}.sample{justify-self:center;text-align:center;white-space:normal}
+}
 dialog{border:0;border-radius:16px;padding:0;background:#111}dialog video{display:block;max-width:86vw;max-height:80vh}
 dialog form{position:absolute;right:8px;top:6px}dialog button{font-size:22px;background:#fff;border:0;border-radius:8px;cursor:pointer}
 """
@@ -362,10 +517,11 @@ def tabs_html(tabs) -> str:
     return f'<nav class="tabs">{links}</nav>' + (f'<div class="tabnote">{esc(note)}</div>' if note else "")
 
 
-def render(rep: dict, *, mode: str = "server", sent_path: str = "", tabs=None) -> str:
+def render(rep: dict, *, mode: str = "server", sent_path: str = "", tabs=None, extras=None) -> str:
     """mode: "server" — `hotmic serve` (Send writes to the local outbox through POST /send);
     "static" — a file that works from file:// or any static host (Send shows the sent screen, nothing leaves);
-    "report" — report.html next to a check result (no buttons that need a server)."""
+    "report" — report.html next to a check result (no buttons that need a server).
+    extras: {"transcript": dict|None, "notes": dict|None} — transcript.json / notes.json of the check folder."""
     app = rep.get("app") or {}
     frames = app.get("frames") or {}
     ms = moments(rep)
@@ -386,12 +542,19 @@ def render(rep: dict, *, mode: str = "server", sent_path: str = "", tabs=None) -
     mail = (f'<div class="mail">{ENVELOPE}<div class="hdr"><b>To:</b> {esc(app.get("to", "client@example.com"))}<br>'
             f'<b>Subject:</b> {esc(app.get("subject", "Recap and recording from today"))}</div><div class="rule"></div>'
             f'<div class="att"><div class="thumb">{thumb}<span class="dur">{length(rep.get("duration", 0))}</span></div>'
-            f'<div class="attname"><b id="attname">{esc(att)}</b><br>{esc(attachment_label(rep))}</div></div>'
+            f'<div class="attname"><b id="attname">{esc(att)}</b><br>'
+            + "<br>".join(esc(x) for x in attachment_lines(rep, extras)) + '</div></div>'
             f'<span id="stamp">{stamp}</span></div>')
     body = [f'<div class="brand">Hot Mic</div>{tabs_html(tabs)}<header><div class="meta">{esc(meta)}</div>'
             f'<div id="head">{head}</div></header>', mail]
+    g = gates(rep, extras)
+    ex = extras or {}
+    notes_block = notes_html(rep, ex.get("notes"), g["notes"])
+    transcript_block = transcript_html(rep, ex.get("transcript"), g["transcript"])
     rl = recap_lines(rep)
-    if rl:
+    if notes_block:   # one block instead of the recap: Notes (Recap / Decisions / Action items)
+        body.append(notes_block)
+    elif rl:
         body.append(f'<section class="recap"><h2>{esc(RECAP_TITLE)}</h2><ul>'
                     + "".join(f"<li>{esc(x)}</li>" for x in rl) + "</ul></section>")
     elif withheld_line(rep):
@@ -403,7 +566,10 @@ def render(rep: dict, *, mode: str = "server", sent_path: str = "", tabs=None) -
             m["applied"] = applied_mute(rep, m["ci"])
             if m["applied"] and cut is not None:
                 m["cut_after"] = any(y > cut for x, y in (rep["mask"].get("mute") or []) if (x, min(y, cut)) == m["applied"])
-    review = [f'<div class="cards{" dense" if n >= 4 else ""}">' + "".join(_card(m, fm[k] if k < len(fm) else {}, k) for k, m in enumerate(ms))
+    if transcript_block:
+        body.append(transcript_block)
+    review = ['<h2 class="sec">Held moments</h2>' if (notes_block or transcript_block) and n else ""]
+    review += [f'<div class="cards{" dense" if n >= 4 else ""}{" many" if n >= 5 else ""}">' + "".join(_card(m, fm[k] if k < len(fm) else {}, k) for k, m in enumerate(ms))
               + "</div>"]
     if rc["ran"]:
         rows = []
@@ -425,15 +591,17 @@ def render(rep: dict, *, mode: str = "server", sent_path: str = "", tabs=None) -
     where = {"server": "Saved to the local outbox: ", "static": "Replay: nothing was sent. ", "report": ""}[mode]
     clean_name = rep.get("clean_copy") or ""
     body.append(f'<div class="sent" id="sentbox" hidden><b>Report sent with the clean copy'
-                f'{" (" + esc(clean_name) + ")" if clean_name else ""}</b><pre>{esc(recipient_report(rep))}</pre>'
+                f'{" (" + esc(clean_name) + ")" if clean_name else ""}</b><pre>{esc(recipient_report(rep, extras))}</pre>'
                 f'<div class="path"><span id="sentpath">{esc(where + sent_path)}</span> No real email is sent by this page.</div></div>')
-    can_send = mode != "report" and (not held or (rc.get("clean", False) if rc["ran"] else False))
+    can_send = mode not in ("report", "static") and (not held or (rc.get("clean", False) if rc["ran"] else False))
     orig = app.get("original_url")
     clean_url = app.get("clean_url")
     sample = "<b>Sample data</b>"
     if rep.get("replayed"):
         sample = esc(app.get("replay_note") or "Replay of a recorded run — no live model calls") + "<br><b>Sample data</b>"
-    body.append(f'<footer><button class="send" id="send"{"" if can_send else " disabled"}>Send clean version</button>'
+    demo_off = ('<div class="sendnote">Sending is switched off in this demo: nothing leaves, nothing is stored.</div>'
+                if mode == "static" else "")
+    body.append(f'<footer><div class="sendwrap"><button class="send" id="send"{"" if can_send else " disabled"}>Send clean version</button>{demo_off}</div>'
                 f'<button class="play" id="play"{"" if orig and mode != "report" else " disabled"}>Play original</button>'
                 f'<div class="sample">{sample}</div></footer>')
     if orig:

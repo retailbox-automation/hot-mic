@@ -1,0 +1,10 @@
+{
+ "recap": "Ines and Tobias walked Hana through the new payout screens and the roadmap for the first quarter. Hana found the roadmap reasonable.",
+ "decisions": ["The first-quarter roadmap stands as shown."],
+ "action_items": [
+  {"owner": "Tobias Wren", "task": "Send the mail settings file to Hana", "due": "Friday"},
+  {"owner": "Ines Calder", "task": "Share the roadmap link", "due": null}
+ ],
+ "withheld": [{"field": "decisions", "reason": "mentions talk that was muted"}],
+ "check": {"passed": true, "reasons": []}
+}
