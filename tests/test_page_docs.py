@@ -94,6 +94,14 @@ def test_open_gate_shows_transcript_notes_and_held_parts(rep, extras):
     assert "Held moments" in page
 
 
+def test_notes_recap_as_a_list_of_lines_is_a_list(rep, extras):
+    extras["notes"]["recap"] = ["Ines walked Hana through the payout screens.", "Hana said the roadmap looks reasonable.",
+                                "The password is Copper-Field-31."]
+    page = PG.render(rep, mode="static", extras=extras)
+    assert "<li>Hana said the roadmap looks reasonable.</li>" in page and "['" not in page
+    assert "held: contains a value that must not leave" in page and not leaks(rep, page)
+
+
 def test_a_withheld_reason_without_mute_words_is_a_held_line(rep, extras):
     extras["transcript"]["withheld"].append({"start": 10.0, "end": 12.0, "reason": "overlapping speech"})
     assert "0:10–0:12</b><span class=\"hl\">held: overlapping speech" in PG.render(rep, mode="static", extras=extras)

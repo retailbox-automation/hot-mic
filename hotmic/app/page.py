@@ -263,9 +263,13 @@ def notes_html(rep: dict, doc, gate: tuple[str, str]) -> str:
         return "held: contains a value that must not leave" if _leaky(t, rep) else t
 
     parts = []
-    recap = safe(doc.get("recap"))
-    if recap:
-        parts.append(f'<h3>Recap</h3><p class="nrecap">{esc(recap)}</p>')
+    raw = doc.get("recap")   # the contract says a string; a list of short lines is shown as a list
+    if isinstance(raw, list):
+        lines = [safe(x) for x in raw if str(x or "").strip()]
+        if lines:
+            parts.append("<h3>Recap</h3><ul>" + "".join(f"<li>{esc(x)}</li>" for x in lines) + "</ul>")
+    elif safe(raw):
+        parts.append(f'<h3>Recap</h3><p class="nrecap">{esc(safe(raw))}</p>')
     decisions = [safe(x) for x in doc.get("decisions") or [] if str(x or "").strip()]
     parts.append("<h3>Decisions</h3>" + ("<ul>" + "".join(f"<li>{esc(x)}</li>" for x in decisions) + "</ul>"
                                          if decisions else '<p class="none">None recorded.</p>'))
