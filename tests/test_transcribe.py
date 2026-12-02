@@ -68,6 +68,7 @@ def test_contract_of_transcript_json(tmp_path):
     # the speakers' names from the exit timeline are given to Ember as a hint
     prompt = ember.calls[0]["parts"][0].text
     assert "Ines Calder, Tobias Wren, Hana Morita" in prompt and "Never invent a name" in prompt
+    assert "about 8 seconds at most" in prompt and "split the turn at sentence ends" in prompt
 
 
 # ---- gate ------------------------------------------------------------------------------------------------

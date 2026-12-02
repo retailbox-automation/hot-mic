@@ -55,6 +55,8 @@ SCHEMA = {
 PROMPT = """Transcribe this meeting recording. Watch the video and listen to the sound.
 
 Return every spoken line in order, one turn of one speaker per item:
+- keep each item short: about 8 seconds at most. When a speaker talks longer, split the turn at sentence ends
+  into several items of the same speaker, each with its own start and end;
 - start, end: seconds from the start of THIS clip;
 - speaker: the name shown on the video tile of the person who is talking (the active speaker is highlighted)
   or in a caption. Use only a name you can see. If you cannot see who is talking, use "Speaker 1",
@@ -108,7 +110,7 @@ def call_clip(ember, clip: Path, names: list[str], *, offset: float = 0.0, durat
               tag: str = "hotmic-transcribe", max_tokens: int = 3000) -> dict:
     parts = [text(prompt(names)), video(clip, duration_s=duration) if duration else video(clip)]
     r = ember.chat(parts, schema=SCHEMA, schema_name="hot_mic_transcript", max_tokens=max_tokens, temperature=0,
-                   tag=f"{tag} {Path(clip).name}@{offset:g}", prompt_cache_key="hotmic-transcribe-v1")
+                   tag=f"{tag} {Path(clip).name}@{offset:g}", prompt_cache_key="hotmic-transcribe-v2")
     return {"segments": _parse(r.data, offset, duration), "usd": float(r.usd or 0.0), "call_id": r.call_id,
             "offset": offset, "duration": duration}
 
