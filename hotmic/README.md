@@ -53,7 +53,7 @@ moves the start to `a`: the blur is always on at the model's time, never later. 
 - Threshold: measured on 12 on-screen findings of 5 recordings (pbp, nc1, oah; mtgC, mtgD of ho1), window `a - 8 s ... a + 2 s`, 1190 pairs of
   neighbouring samples (`results/scene-calib-2026-12-02.json`, `python -m hotmic.tools.scene_calib`). Noise is under 1 almost everywhere; the screen replaced by
   a card form, a key, a password: 68.5, 84.0, 87.1, 160.3, 160-210 (eight pairs). The largest other pair is 32.2 (a terminal line printed inside the box),
-  eight more between 12 and 30, 1172 pairs under 12. 40 sits between 32.2 and 68.5; a lower value would treat typing inside the margin as a new
+  nine more between 12 and 30, 1172 pairs under 12. 40 sits between 32.2 and 68.5; a lower value would treat typing inside the margin as a new
   scene and leave the line typed before it unblurred. Smaller scene changes in a large box (8.0, 7.6, 11.1 and 3.2 pairs at a key line) are not caught: the old, wider blur stays.
 - Not measured: the pairs were taken at 10 a second on synthetic recordings (staged meetings, rendered screens); a real screen share with a scrolling window
   or video inside the box can pass the threshold anywhere.
