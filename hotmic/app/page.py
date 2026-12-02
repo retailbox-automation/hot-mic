@@ -76,7 +76,7 @@ def moments(rep: dict) -> list[dict]:
         if prev and mod == "screen" and prev["kind"] == kind and f["start"] <= prev["end"] + 0.5:
             prev["end"], prev["ci"] = max(prev["end"], f["end"]), prev["ci"] + [i]
             continue
-        sub = f"{TITLES.get(kind, kind).lower()} · {mmss(f['start'])}"   # the type and the time, nothing of the value
+        sub = "value hidden"   # the type is the title, the time is on the chip: nothing of the value
         action_done = ACTIONS[mod]
         inside_cut = cut is not None and f["start"] >= cut
         out.append({"kind": kind, "mod": mod, "start": f["start"], "end": f["end"], "title": TITLES.get(kind, kind),
@@ -243,10 +243,10 @@ def transcript_html(rep: dict, doc, gate: tuple[str, str]) -> str:
     rows = []
     for r in transcript_rows(rep, doc):
         if r["held"]:
-            rows.append(f'<p class="seg held"><b class="ts">{esc(r["when"])}</b> · <span class="hl">{esc(r["text"])}</span></p>')
+            rows.append(f'<p class="seg held"><b class="ts">{esc(r["when"])}</b><span class="hl">{esc(r["text"])}</span></p>')
         else:
-            who = f' · <b class="who">{esc(r["who"])}</b>' if r["who"] else ""
-            rows.append(f'<p class="seg"><b class="ts">{esc(r["when"])}</b>{who} · {esc(r["text"])}</p>')
+            who = f'<b class="who">{esc(r["who"])}</b> · ' if r["who"] else ""
+            rows.append(f'<p class="seg"><b class="ts">{esc(r["when"])}</b><span>{who}{esc(r["text"])}</span></p>')
     return f'<section class="doc" id="transcript">{head}{"".join(rows) or "<p class=heldline>No speech.</p>"}</section>'
 
 
@@ -345,7 +345,7 @@ h1{font-size:56px;line-height:1.1;margin:8px 0 6px;font-weight:800;letter-spacin
 .dur{position:absolute;left:6px;bottom:6px;background:rgba(20,20,20,.85);color:#fff;font-size:19px;padding:2px 10px 2px 8px;border-radius:6px}
 .dur:before{content:"▶";margin-right:8px;font-size:15px}
 .attname{font-size:20px;color:var(--muted);line-height:1.6}.attname b{color:var(--ink);font-weight:600}
-.stamp{position:absolute;right:70px;top:128px;transform:rotate(-7deg);border:7px solid var(--red);background:var(--pink);color:var(--red);font-size:52px;font-weight:800;padding:4px 26px;border-radius:16px;letter-spacing:-.5px}
+.stamp{position:absolute;right:36px;top:128px;transform:rotate(-7deg);border:7px solid var(--red);background:var(--pink);color:var(--red);font-size:52px;font-weight:800;padding:4px 26px;border-radius:16px;letter-spacing:-.5px}
 .stamp.ok{border-color:#17793b;background:#e3f4e8;color:#17793b}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;margin:26px 0 0}
 .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 18px 16px;display:grid;grid-template-rows:auto 1fr auto auto}
@@ -402,7 +402,7 @@ h2.sec{margin:26px 4px 0;font-size:26px}
 .doc h3{margin:14px 0 4px;font-size:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .doc p,.doc li{font-size:18px;line-height:1.45;color:#3d3535;overflow-wrap:anywhere}
 .doc ul{margin:0;padding-left:22px}.doc p{margin:0}
-.seg{padding:3px 0 3px 82px;text-indent:-82px}.seg .ts{display:inline-block;min-width:auto;font-variant-numeric:tabular-nums;color:var(--red)}
+.seg{display:grid;grid-template-columns:118px 1fr;column-gap:10px;padding:3px 0}.seg .ts{font-variant-numeric:tabular-nums;color:var(--red);white-space:nowrap}
 .seg .who{color:var(--ink)}
 .seg.held{color:var(--muted)}.seg.held .hl{font-style:italic}
 .heldline{color:var(--red)!important;font-size:17px!important;margin:6px 0 0!important}
@@ -419,7 +419,7 @@ h2.sec{margin:26px 4px 0;font-size:26px}
 .recap{margin:14px 0 0;padding:12px 16px}.recap ul{font-size:16px}
 .cards{grid-template-columns:1fr}.recheck{grid-template-columns:1fr;row-gap:8px}
 .docs{grid-template-columns:1fr}.doc{padding:14px 16px}.doc p,.doc li{font-size:16px}
-.seg{padding-left:64px;text-indent:-64px}
+.seg{grid-template-columns:96px 1fr;column-gap:6px}
 .sent{margin:18px 0 0;padding:16px}
 footer{grid-template-columns:1fr;gap:14px;justify-items:center}footer .send,.sendwrap{grid-column:1}
 .send{font-size:24px;padding:10px 28px}.play{font-size:20px}.sample{justify-self:center;text-align:center;white-space:normal}

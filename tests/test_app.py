@@ -44,8 +44,8 @@ def sample_report():
 def test_moments_group_and_hide_the_secret():
     ms = PG.moments(sample_report())
     assert [m["kind"] for m in ms] == ["card_on_screen", "password_on_screen", "spoken_password", "after_guest"]
-    assert ms[0]["sub"] == "card number on screen · 00:28" and ms[0]["action"] == "Blur area"
-    assert ms[2]["sub"] == "password spoken · 00:36" and ms[2]["action"] == "Mute audio"
+    assert ms[0]["sub"] == "value hidden" and ms[0]["action"] == "Blur area"
+    assert ms[2]["sub"] == "value hidden" and ms[2]["action"] == "Mute audio"
     assert ms[3]["sub"] == "12 seconds of internal talk" and ms[3]["action"] == "Cut tail"
     page = PG.render(sample_report(), mode="static")
     for secret in ("Copper-Field-31", "K9ZQ7", "K 9 Z Q 7", "5105 1051", "5105105105105100"):

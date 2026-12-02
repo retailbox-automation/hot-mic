@@ -78,11 +78,11 @@ def test_the_leak_check_itself_can_fail(rep):
 
 def test_open_gate_shows_transcript_notes_and_held_parts(rep, extras):
     page = PG.render(rep, mode="static", extras=extras)
-    assert '<b class="ts">0:07</b> · <b class="who">Ines Calder</b> · Let me share my screen' in page
-    assert "Hana Morita</b> · Looks reasonable." in page
+    assert '<b class="ts">0:07</b><span><b class="who">Ines Calder</b> · Let me share my screen' in page
+    assert "Hana Morita</b> · Looks reasonable.</span>" in page
     # withheld parts: a time span and a reason, no words
-    assert '<b class="ts">0:19–0:25</b> · <span class="hl">muted: talk while the guest was away</span>' in page
-    assert "0:37–0:41</b> · <span class=\"hl\">muted: a password was spoken here" in page
+    assert '<b class="ts">0:19–0:25</b><span class="hl">muted: talk while the guest was away</span>' in page
+    assert "0:37–0:41</b><span class=\"hl\">muted: a password was spoken here" in page
     # notes
     assert "<h3>Recap</h3>" in page and "walked Hana through the new payout screens and the roadmap" in page
     assert "<li>The first-quarter roadmap stands as shown.</li>" in page
@@ -96,7 +96,7 @@ def test_open_gate_shows_transcript_notes_and_held_parts(rep, extras):
 
 def test_a_withheld_reason_without_mute_words_is_a_held_line(rep, extras):
     extras["transcript"]["withheld"].append({"start": 10.0, "end": 12.0, "reason": "overlapping speech"})
-    assert "0:10–0:12</b> · <span class=\"hl\">held: overlapping speech" in PG.render(rep, mode="static", extras=extras)
+    assert "0:10–0:12</b><span class=\"hl\">held: overlapping speech" in PG.render(rep, mode="static", extras=extras)
 
 
 def _no_text(page):
