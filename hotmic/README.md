@@ -34,6 +34,7 @@ pytest                                                 # offline tests
 | `probe/` | platform probe: what one minute of mp4 really costs in tokens (`video_cost.py`) |
 | `data/` | ground truth: synthetic canaries and hard negatives (`CANARIES.md`) |
 | `results/`, `proof/` | evaluation runs and proof files referenced from the root README |
+| `demo/` | the demo folder ships the full check report of a staged meeting; every secret in it is invented |
 
 ## Re-check on real runs
 
