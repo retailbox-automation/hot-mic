@@ -1,0 +1,42 @@
+{
+ "source": "clean",
+ "model": "fixture",
+ "approach": "whole",
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 6.5,
+   "speaker": "Ines",
+   "text": "Welcome, everyone. Today we will cover the payout redesign."
+  },
+  {
+   "start": 6.5,
+   "end": 14.0,
+   "speaker": "Hana",
+   "text": "My connection is unstable, please bear with me while I follow the roadmap."
+  },
+  {
+   "start": 25.0,
+   "end": 33.0,
+   "speaker": "Tobias",
+   "text": "Back on the wallet page, a stored payment method looks like this."
+  },
+  {
+   "start": 42.5,
+   "end": 44.0,
+   "speaker": "Hana",
+   "text": "That covers what I needed, thank you both."
+  }
+ ],
+ "withheld": [
+  {
+   "start": 37.5,
+   "end": 41.5,
+   "reason": "spoken password muted"
+  }
+ ],
+ "check": {
+  "passed": true,
+  "reasons": []
+ }
+}

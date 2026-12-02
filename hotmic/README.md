@@ -18,6 +18,37 @@ python -m hotmic.tools.recheck_count --tags v10 ho1-v10 --write hotmic/README.md
 pytest                                                 # offline tests
 ```
 
+## Agents (MCP)
+
+An agent gets the transcript and the notes of a meeting only after Hot Mic checked it and re-checked the clean copy.
+The server reads a folder of check folders (each holds `report.json`, and `transcript.json` / `notes.json` when they exist).
+
+```bash
+python -m hotmic mcp --root run/                                  # MCP server on stdio
+python -m hotmic agent get_notes --root run/ --meeting <folder>   # the same tools as JSON on stdout (no MCP client needed)
+```
+
+Any MCP client that starts a stdio server takes this configuration (use the absolute path of the repository and of `run/`):
+
+```json
+{"mcpServers": {"hotmic": {"command": "python3", "args": ["-m", "hotmic", "mcp", "--root", "/abs/path/to/run"],
+                           "cwd": "/abs/path/to/repository"}}}
+```
+
+| Tool | Returns |
+|---|---|
+| `list_meetings` | id, duration, time of the check, gate `open` / `held` |
+| `get_check_status(meeting)` | gate state with the reason, and the held moments: kind, time, action (muted / blurred / cut), never a value |
+| `get_transcript(meeting)` | segments of the clean copy: start, end, speaker, text; withheld parts as time and reason |
+| `get_notes(meeting)` | recap and decisions of the clean copy |
+| `get_action_items(meeting)` | owner, task, due |
+
+The gate: `recap.ready(report)` has to be clean (a clean copy exists and its re-check is clean), the file has to come from the clean copy
+and carry `check.passed = true`. Otherwise the answer is `{"status": "held" | "not_ready", "reason": ...}` and no content. The text that
+passes is screened once more with the recap rules (finding values, Luhn, password with a value, key formats, words heard only in muted talk);
+a hit holds the whole answer. Answers are built from a white list of fields: the rough text of the original, the values of findings,
+the name of the source recording and the re-check log are never read.
+
 ## Files
 
 | Path | What it does |
@@ -27,6 +58,7 @@ pytest                                                 # offline tests
 | `verify.py` | code decides: Luhn + card network, key formats, password word + value, the last-external-participant exit rule |
 | `mask.py` | one ffmpeg command: mute, blur, cut the tail; a blur grows 60 % of the text height up and down, a card blur covers the whole payment form, and text boxes also cover the line below: the model often boxes the label, not the value |
 | `recap.py` | the client recap: one Ember call on the clean copy (only after a clean re-check), 4–6 lines; withheld by code if it holds a finding value, a Luhn-valid number, a password/PIN value or a key format (`verify.py` rules) |
+| `agent.py` | the agent entrance: MCP server (stdio) and `agent` CLI, one gate, white-listed output |
 | `scan.py` | the whole pass on one recording, and the re-check loop on the clean copy (`mask_and_check`) |
 | `chunker.py` | cuts a long recording into overlapping chunks in one ffmpeg job |
 | `app/` | the screen (`page.py`), real before/after frames (`frames.py`), `check` (`check.py`), local server and static export (`server.py`) |

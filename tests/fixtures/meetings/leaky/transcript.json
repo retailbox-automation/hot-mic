@@ -1,0 +1,36 @@
+{
+ "source": "clean",
+ "model": "fixture",
+ "approach": "whole",
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 6.5,
+   "speaker": "Ines",
+   "text": "Welcome, everyone. Today we will cover the payout redesign."
+  },
+  {
+   "start": 6.5,
+   "end": 14.0,
+   "speaker": "Hana",
+   "text": "My connection is unstable, please bear with me while I follow the roadmap."
+  },
+  {
+   "start": 25.0,
+   "end": 33.0,
+   "speaker": "Tobias",
+   "text": "The admin password for this box is Copper-Field-31 and the card is 5105 1051 0510 5100."
+  },
+  {
+   "start": 42.5,
+   "end": 44.0,
+   "speaker": "Hana",
+   "text": "That covers what I needed, thank you both."
+  }
+ ],
+ "withheld": [],
+ "check": {
+  "passed": true,
+  "reasons": []
+ }
+}

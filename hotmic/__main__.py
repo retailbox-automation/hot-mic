@@ -5,6 +5,8 @@
     python -m hotmic serve --demo                       # a recorded run, replayed: no key, no model calls
     python -m hotmic export --demo <DEST>               # the replay as a static folder (index.html), no server
     python -m hotmic recap <clean.mp4> --report <DIR>/report.json   # add the client recap to a finished check
+    python -m hotmic mcp --root <DIR of check folders>  # agents: MCP server on stdio (transcript and notes only through the gate)
+    python -m hotmic agent <tool> --root <DIR> [--meeting ID]   # the same tools, JSON on stdout
 """
 from __future__ import annotations
 
@@ -51,6 +53,14 @@ def main(argv=None) -> int:
     r.add_argument("--lane", default=None, help="spend-log name (default: env HOTMIC_LANE)")
     r.add_argument("--budget", default=None, help="hard stop for this lane in USD (default: env HOTMIC_LANE_BUDGET)")
 
+    m = sub.add_parser("mcp", help="MCP server on stdio: checked transcript and notes for agents (gate: re-check clean)")
+    m.add_argument("--root", type=Path, required=True, help="folder that holds the check folders")
+
+    g = sub.add_parser("agent", help="call one agent tool and print its JSON (same code as the MCP server)")
+    g.add_argument("tool", choices=("list_meetings", "get_check_status", "get_transcript", "get_notes", "get_action_items"))
+    g.add_argument("--root", type=Path, required=True, help="folder that holds the check folders")
+    g.add_argument("--meeting", help="id of the meeting (its folder name); not needed for list_meetings")
+
     e = sub.add_parser("export", help="write the screen as a static folder (works from file://)")
     e.add_argument("dest", type=Path)
     e.add_argument("--demo", action="store_true", help="export the recorded demo run")
@@ -82,6 +92,17 @@ def main(argv=None) -> int:
                             lane_budget_usd=a.budget or os.environ.get("HOTMIC_LANE_BUDGET", LANE_BUDGET))
         recap_folder(a.clean, a.report, ember)
         return 0
+    if a.cmd == "mcp":
+        from .agent import serve as serve_mcp
+        serve_mcp(a.root)
+        return 0
+    if a.cmd == "agent":
+        import json
+
+        from .agent import call
+        out = call(a.tool, a.root, a.meeting)
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0 if out.get("status") not in ("error", "not_found") else 1
     if a.cmd == "serve":
         from .app.server import serve
         if not a.demo and not a.dir:

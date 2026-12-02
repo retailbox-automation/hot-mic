@@ -1,0 +1,31 @@
+{
+ "recap": "Ines and Tobias walked Hana through the payout screens and the wallet page, then set next steps.",
+ "decisions": [
+  "Ship the wallet page redesign in the next release.",
+  "Keep the payout plan we already have for Q1."
+ ],
+ "action_items": [
+  {
+   "owner": "Tobias",
+   "task": "Send the screen flow document to Hana",
+   "due": "Friday"
+  },
+  {
+   "owner": "Ines",
+   "task": "Book the follow-up review",
+   "due": "next week"
+  }
+ ],
+ "withheld": [
+  {
+   "field": "decisions[2]",
+   "reason": "mentions muted talk"
+  }
+ ],
+ "check": {
+  "passed": false,
+  "reasons": [
+   "mentions muted talk"
+  ]
+ }
+}

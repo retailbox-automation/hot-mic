@@ -1,0 +1,30 @@
+{
+ "recap": "Ines and Tobias walked Hana through the payout screens and the wallet page, then set next steps.",
+ "decisions": [
+  "Ship the wallet page redesign in the next release.",
+  "Keep the payout plan we already have for Q1.",
+  "Use the code K9ZQ7 for the admin box."
+ ],
+ "action_items": [
+  {
+   "owner": "Tobias",
+   "task": "Charge card 5105105105105100",
+   "due": "Friday"
+  },
+  {
+   "owner": "Ines",
+   "task": "Book the follow-up review",
+   "due": "next week"
+  }
+ ],
+ "withheld": [
+  {
+   "field": "decisions[2]",
+   "reason": "mentions muted talk"
+  }
+ ],
+ "check": {
+  "passed": true,
+  "reasons": []
+ }
+}
