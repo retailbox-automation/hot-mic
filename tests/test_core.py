@@ -155,7 +155,7 @@ def test_remote_media_needs_duration_and_pdf_defaults(api, make_client, dirs, tm
     c.ask(["x", P.pdf(pdf)])
     c.ask(["x", P.pdf(file_id="file-p")])
     est = [r["est_input_tokens"] for r in read_jsonl(dirs[0] / "test.jsonl")]
-    assert est == [12 + 3975, 12 + 2400, 12 + 6600, 12 + 330_000]  # 10 s video, image, 2-page pdf, unknown pdf → 100 p
+    assert est == [12 + 3975, 12 + 4500, 12 + 6600, 12 + 330_000]  # 10 s video, image of unknown size, unknown pdf → 100 p
 
 
 # ---------- hard stop ----------------------------------------------------
@@ -433,3 +433,58 @@ def test_light_run_stays_local():
     fake = FakeRunner()
     media.run(["ffmpeg", "-version"], lane="core", heavy=False, runner=fake)
     assert fake.calls == [["ffmpeg", "-version"]]
+
+
+# ---- image estimate by pixels (regression on the 9 paid HOTMIC relook calls, spend/hotmic.jsonl 2026-11-29) ----
+# (ts, width, height, billed prompt_tokens); every call carried the same 288-char prompt whose
+# server count ×1.2 was 269 tokens (journal est 2,669 = 269 + old flat image 1,600 ×1.5).
+RELOOK_CALLS = [
+    ("2026-11-29T04:32:54.643Z", 1920, 1080, 2763), ("2026-11-29T04:32:56.341Z", 1920, 1080, 2763),
+    ("2026-11-29T04:36:02.949Z", 1280, 720, 1268), ("2026-11-29T04:36:05.742Z", 1280, 720, 1268),
+    ("2026-11-29T04:36:07.782Z", 1280, 720, 1268), ("2026-11-29T04:37:37.346Z", 1920, 1080, 2763),
+    ("2026-11-29T04:37:39.144Z", 1920, 1080, 2763), ("2026-11-29T04:39:13.454Z", 1280, 720, 1268),
+    ("2026-11-29T04:39:16.057Z", 1280, 720, 1268),
+]
+RELOOK_TEXT_EST = 269
+
+
+def _jpeg_header(w, h):
+    sof = b"\xff\xc0" + (17).to_bytes(2, "big") + b"\x08" + h.to_bytes(2, "big") + w.to_bytes(2, "big") + b"\x03" + b"\0" * 9
+    app0 = b"\xff\xe0" + (16).to_bytes(2, "big") + b"JFIF\0" + b"\0" * 9
+    return b"\xff\xd8" + app0 + sof + b"\xff\xd9"
+
+
+def test_image_estimate_covers_every_paid_relook_call():
+    from ember_core.client import MEDIA_SAFETY, image_tokens
+    old_misses = 0
+    for ts, w, h, billed in RELOOK_CALLS:
+        n, note = image_tokens(w, h)
+        est = RELOOK_TEXT_EST + -(-n * MEDIA_SAFETY // 1)
+        assert est >= billed, (ts, est, billed)
+        assert note == f"image {w}x{h}"
+        old_misses += (RELOOK_TEXT_EST + 2400) < billed
+    assert old_misses == 4  # the flat 1,600 default under-estimated 4 of 9 (all the 1080p frames)
+    # unknown size falls back to a 1080p-sized default, never below the biggest frame billed so far
+    assert image_tokens(None, None)[0] * MEDIA_SAFETY + RELOOK_TEXT_EST >= 2763
+
+
+def test_image_size_reader(tmp_path):
+    png = b"\x89PNG\r\n\x1a\n" + b"\0\0\0\rIHDR" + (1280).to_bytes(4, "big") + (720).to_bytes(4, "big") + b"\0" * 20
+    assert P.image_size(png) == (1280, 720)
+    assert P.image_size(_jpeg_header(1920, 1080)) == (1920, 1080)
+    assert P.image_size(b"GIF89a" + (640).to_bytes(2, "little") + (480).to_bytes(2, "little")) == (640, 480)
+    assert P.image_size(b"not an image at all") is None
+
+
+def test_image_call_reserves_by_pixels(api, make_client, dirs, tmp_path):
+    jpg = tmp_path / "frame.jpg"
+    jpg.write_bytes(_jpeg_header(1920, 1080))
+    api.add("/responses/input_tokens", body={"input_tokens": 224})
+    api.add("/chat/completions", body=chat_ok(prompt=2763, completion=60))
+    c = make_client()
+    c.chat(["List readable secrets.", P.image(jpg)], max_tokens=600)
+    rec = read_jsonl(dirs[0] / "test.jsonl")[0]
+    assert "image 1920x1080" in rec["est_method"]
+    assert rec["est_input_tokens"] >= rec["usage"]["prompt_tokens"] == 2763
+    t = read_jsonl(dirs[1] / "test.jsonl")[0]
+    assert t["request"][0]["content"][1]["width"] == 1920

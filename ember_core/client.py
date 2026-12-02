@@ -36,7 +36,11 @@ from .pricing import CONTEXT_WINDOW, MODEL, cost_tokens, cost_usage, normalize_u
 # 60 s video was billed 15,892 prompt tokens. So media is estimated from its own size:
 AUDIO_TOKENS_PER_S = 9      # probe 2026-11-29: 34 s wav billed 454 prompt tokens, ~150 of them text
 VIDEO_TOKENS_PER_S = 265    # HOTMIC probe 2026-11-29T02:58Z: 60.1 s mp4 with sound billed 15,892
-IMAGE_TOKENS = 1600         # not measured yet: conservative default per image
+# Images: billed by 28-px tiles. Journal 2026-11-29 (9 HOTMIC relook calls, same 72-token prompt):
+# 1920x1080 -> 2,763 prompt = ceil(1920/28)*ceil(1080/28) 2,691 + 72; 1280x720 -> 1,268 = 1,196 + 72.
+IMAGE_TILE_PX = 28
+IMAGE_OVERHEAD_TOKENS = 64  # per-image wrapper allowance on top of the tiles (before MEDIA_SAFETY)
+IMAGE_TOKENS = 3000         # size unknown (url / file_id / unreadable header): a 1080p frame plus margin
 PDF_PAGE_TOKENS = 2200      # not measured yet: conservative default per page (text + page image)
 PDF_MAX_PAGES = 100         # the API reads text of the first 100 pages (/docs/file-handling)
 MEDIA_SAFETY = 1.5          # margin on every media estimate
@@ -46,6 +50,14 @@ RETRY_MAYBE_BILLED = {500}           # e.g. model output parsing failure after i
 NO_RETRY_MAYBE_BILLED = {504}        # docs: the same request will time out again
 
 Transport = Callable[[str, str, dict, bytes | None, float], tuple[int, dict, bytes]]
+
+
+def image_tokens(width: int | None, height: int | None) -> tuple[int, str]:
+    """Expected input tokens of one image before the safety margin, and a note for the journal."""
+    if width and height:
+        tiles = math.ceil(width / IMAGE_TILE_PX) * math.ceil(height / IMAGE_TILE_PX)
+        return tiles + IMAGE_OVERHEAD_TOKENS, f"image {width}x{height}"
+    return IMAGE_TOKENS, "image ?px"
 
 
 class EmberError(RuntimeError):
@@ -287,7 +299,8 @@ class EmberClient:
             rate = AUDIO_TOKENS_PER_S if p.kind == "audio" else VIDEO_TOKENS_PER_S
             return math.ceil(d * rate * MEDIA_SAFETY), f"{p.kind} {d:.1f}s"
         if p.kind == "image":
-            return math.ceil(IMAGE_TOKENS * MEDIA_SAFETY), "image"
+            n, note = image_tokens(p.meta.get("width"), p.meta.get("height"))
+            return math.ceil(n * MEDIA_SAFETY), note
         pages = min(int(p.meta.get("pages") or PDF_MAX_PAGES), PDF_MAX_PAGES)
         return math.ceil(pages * PDF_PAGE_TOKENS * MEDIA_SAFETY), f"pdf {pages}p"
 
