@@ -146,7 +146,7 @@ def layout_meeting(key: str) -> dict:
             if ev[0] == "join":
                 present.append(ev[1])
                 toast_next = f"{ev[1]} ({people[ev[1]]['org']}) joined the meeting"
-                if people[ev[1]]["org"] != "RetailBox":
+                if people[ev[1]]["org"] != spec.HOME_ORG:
                     last_external_leave = None
         for ev in events:
             if ev[0] in ("share", "unshare"):
@@ -176,7 +176,7 @@ def layout_meeting(key: str) -> dict:
             if ev[0] == "leave":
                 present.remove(ev[1])
                 toast_next = f"{ev[1]} ({people[ev[1]]['org']}) left the meeting"
-                if not any(people[p]["org"] != "RetailBox" for p in present):
+                if not any(people[p]["org"] != spec.HOME_ORG for p in present):
                     last_external_leave = end + gap / 2
         t = end + gap
     total = t + 2.0

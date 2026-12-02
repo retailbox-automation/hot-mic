@@ -300,7 +300,7 @@ def test_duplicate_exit_keeps_first_time():
 
 def test_stored_timeline_external_flag():
     ev = [{"t": 0, "event": "present", "name": "raj patel", "external": True},
-          {"t": 0, "event": "present", "name": "dana wells", "external": False},
+          {"t": 0, "event": "present", "name": "maren ashby", "external": False},
           {"t": 54.0, "event": "left", "name": "raj patel", "external": True}]
     assert last_external_exit(ev).t == 54.0
 

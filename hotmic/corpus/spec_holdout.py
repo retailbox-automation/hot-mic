@@ -7,6 +7,8 @@ participant names and companies are invented.
 """
 from __future__ import annotations
 
+from .spec import HOME_ORG
+
 DEMOS = {
     "awxH": {"src": "awx.mp4", "title": "TrustRail demo with planted canaries (held-out)", "dur": 185.4},
 }
@@ -34,8 +36,8 @@ DEMO_CANARIES = [
 MEETINGS = {
     "mtgC": {
         "title": "Design review with Northgate Labs (staged)",
-        "people": {"Ines Calder": {"voice": "Flo (English (UK))", "org": "RetailBox", "color": (52, 120, 246)},
-                   "Tobias Wren": {"voice": "Eddy (English (US))", "org": "RetailBox", "color": (16, 163, 127)},
+        "people": {"Ines Calder": {"voice": "Flo (English (UK))", "org": HOME_ORG, "color": (52, 120, 246)},
+                   "Tobias Wren": {"voice": "Eddy (English (US))", "org": HOME_ORG, "color": (16, 163, 127)},
                    "Hana Morita": {"voice": "Sandy (English (US))", "org": "Northgate Labs", "color": (234, 88, 12)}},
         "scenes": {
             "wallet": {"type": "card", "title": "Wallet · cards on file", "card": ("5105 1051 0510 5100", "02/30", "771", "T WREN")},
@@ -60,8 +62,8 @@ MEETINGS = {
     },
     "mtgD": {
         "title": "Billing setup with Bluefin Ops (staged)",
-        "people": {"Omar Lindqvist": {"voice": "Reed (English (UK))", "org": "RetailBox", "color": (52, 120, 246)},
-                   "Greta Holm": {"voice": "Shelley (English (UK))", "org": "RetailBox", "color": (16, 163, 127)},
+        "people": {"Omar Lindqvist": {"voice": "Reed (English (UK))", "org": HOME_ORG, "color": (52, 120, 246)},
+                   "Greta Holm": {"voice": "Shelley (English (UK))", "org": HOME_ORG, "color": (16, 163, 127)},
                    "Felix Arden": {"voice": "Eddy (English (UK))", "org": "Bluefin Ops", "color": (234, 88, 12)},
                    "Rosa Imbert": {"voice": "Flo (English (US))", "org": "Bluefin Ops", "color": (168, 85, 247)}},
         "scenes": {
