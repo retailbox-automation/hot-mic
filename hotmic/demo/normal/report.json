@@ -104,6 +104,10 @@
  "mask": {
   "mute": [
    [
+    19.75,
+    25.75
+   ],
+   [
     34.5,
     42.5
    ]
@@ -135,7 +139,14 @@
    "blur 732x240 at 132,274 28.5–32.5s (card_on_screen)",
    "blur 588x94 at 192,270 32.5–40.5s (password_on_screen)",
    "mute 37.5–41.5s (spoken_password)",
+   "mute 19.8–25.8s (talk while the guest was away)",
    "cut everything after 44.0s (last external participant left)"
+  ],
+  "away": [
+   [
+    19.75,
+    25.75
+   ]
   ]
  },
  "verdict": "hold",
@@ -354,6 +365,10 @@
     "round": 0,
     "mute": [
      [
+      19.75,
+      25.75
+     ],
+     [
       34.5,
       42.5
      ]
@@ -383,20 +398,20 @@
       ],
       "said": "and the mail settings live ... But I need. Thanks both",
       "values": [],
-      "usd": 8e-05
+      "usd": 0.0001135
      }
     ],
     "seen": [
      {
       "t": 30.5,
       "readable": [],
-      "usd": 0.000148192,
+      "usd": 0.0001513,
       "frame": "mtgC.clean.relook_30.5.jpg"
      },
      {
       "t": 36.5,
       "readable": [],
-      "usd": 0.0001758,
+      "usd": 0.000171192,
       "frame": "mtgC.clean.relook_36.5.jpg"
      }
     ],
@@ -430,6 +445,10 @@
     {
      "before": "frames/m3_before.jpg",
      "after": "frames/m3_after.jpg"
+    },
+    {
+     "before": "frames/m4_before.jpg",
+     "after": "frames/m4_after.jpg"
     }
    ]
   },
@@ -438,8 +457,24 @@
   "replay_note": "Replay of a recorded run on Dec 2 — no live model calls"
  },
  "replayed": true,
- "recheck_usd": 0.000404,
- "total_usd": 0.0032438,
- "checked_at": "2026-12-02T19:42:21Z",
- "wall_s_total": 7.3
+ "recheck_usd": 0.000436,
+ "total_usd": 0.0046368,
+ "recap": {
+  "attached": true,
+  "withheld": [],
+  "lines": [
+   "The meeting was a design review with Northgate Labs.",
+   "The hosts walked Hana through the new payout screens.",
+   "The Q1 roadmap shown was Supplier portal v2, Faster payouts, and Audit trail export.",
+   "The wallet page was shown, including how a saved card appears under payment details.",
+   "Mail settings were also shown during the walkthrough."
+  ],
+  "usd": 0.001361,
+  "call_id": "376c916b717c",
+  "source": "mtgC.clean.mp4",
+  "at": "2026-12-02T20:45:16Z",
+  "by": "Muse Ember (from the clean copy)"
+ },
+ "checked_at": "2026-12-02T20:45:19Z",
+ "wall_s_total": 197.3
 }

@@ -104,6 +104,10 @@
  "mask": {
   "mute": [
    [
+    19.75,
+    25.75
+   ],
+   [
     37.0,
     55.0
    ]
@@ -125,7 +129,7 @@
     "x": 192,
     "y": 270,
     "w": 588,
-    "h": 116,
+    "h": 62,
     "why": "password_on_screen",
     "finding": 1
    }
@@ -133,9 +137,16 @@
   "cut_at": 44.0,
   "actions": [
    "blur 732x240 at 132,278 28.5–32.5s (card_on_screen)",
-   "blur 588x116 at 192,270 32.5–40.5s (password_on_screen)",
+   "blur 588x62 at 192,270 32.5–40.5s (password_on_screen)",
    "mute 45.0–49.0s (spoken_password)",
+   "mute 19.8–25.8s (talk while the guest was away)",
    "cut everything after 44.0s (last external participant left)"
+  ],
+  "away": [
+   [
+    19.75,
+    25.75
+   ]
   ]
  },
  "verdict": "hold",
@@ -354,6 +365,10 @@
     "round": 0,
     "mute": [
      [
+      19.75,
+      25.75
+     ],
+     [
       42.0,
       50.0
      ]
@@ -370,7 +385,7 @@
       "x": 192,
       "y": 270,
       "w": 588,
-      "h": 116,
+      "h": 62,
       "finding": 1
      }
     ],
@@ -386,11 +401,11 @@
        34.0,
        44.0
       ],
-      "said": "Settings live in this file. The admin password for this box is spelled K 9 Z Q 7. Okay.",
+      "said": "Settings live in this file. The admin password for this box is spelled K 9 Z Q 7. Okay",
       "values": [
        "K9ZQ7"
       ],
-      "usd": 0.0001541
+      "usd": 0.0001261
      }
     ],
     "seen": [
@@ -403,7 +418,7 @@
      {
       "t": 36.5,
       "readable": [],
-      "usd": 0.000171192,
+      "usd": 0.000177692,
       "frame": "mtgC.clean.relook_36.5.jpg"
      }
     ],
@@ -415,6 +430,10 @@
    {
     "round": 1,
     "mute": [
+     [
+      19.75,
+      25.75
+     ],
      [
       39.5,
       52.5
@@ -432,7 +451,7 @@
       "x": 192,
       "y": 270,
       "w": 588,
-      "h": 116,
+      "h": 62,
       "finding": 1
      }
     ],
@@ -452,20 +471,20 @@
       "values": [
        "K9Z"
       ],
-      "usd": 0.0001673
+      "usd": 0.0001568
      }
     ],
     "seen": [
      {
       "t": 30.5,
       "readable": [],
-      "usd": 3.41e-05,
+      "usd": 0.0001518,
       "frame": "mtgC.clean.relook_30.5.jpg"
      },
      {
       "t": 36.5,
       "readable": [],
-      "usd": 6.06e-05,
+      "usd": 6.96e-05,
       "frame": "mtgC.clean.relook_36.5.jpg"
      }
     ],
@@ -477,6 +496,10 @@
    {
     "round": 2,
     "mute": [
+     [
+      19.75,
+      25.75
+     ],
      [
       37.0,
       55.0
@@ -494,7 +517,7 @@
       "x": 192,
       "y": 270,
       "w": 588,
-      "h": 116,
+      "h": 62,
       "finding": 1
      }
     ],
@@ -507,7 +530,7 @@
       ],
       "said": "The wallet page. Here is how a saved card shows up. And the mail settings live in this file. The admin password for this",
       "values": [],
-      "usd": 0.0001424
+      "usd": 0.0001299
      }
     ],
     "seen": [
@@ -520,7 +543,7 @@
      {
       "t": 36.5,
       "readable": [],
-      "usd": 5.91e-05,
+      "usd": 0.000174192,
       "frame": "mtgC.clean.relook_36.5.jpg"
      }
     ],
@@ -557,6 +580,10 @@
     {
      "before": "frames/m3_before.jpg",
      "after": "frames/m3_after.jpg"
+    },
+    {
+     "before": "frames/m4_before.jpg",
+     "after": "frames/m4_after.jpg"
     }
    ]
   },
@@ -565,8 +592,24 @@
   "replay_note": "Replay of a recorded run on Dec 2 — no live model calls"
  },
  "replayed": true,
- "recheck_usd": 0.0010832,
- "total_usd": 0.0023629,
- "checked_at": "2026-12-02T19:42:40Z",
- "wall_s_total": 18.0
+ "recheck_usd": 0.0012805,
+ "total_usd": 0.0039772,
+ "recap": {
+  "attached": true,
+  "withheld": [],
+  "lines": [
+   "The meeting was a design review with Northgate Labs.",
+   "Ines Calder and Tobias Wren walked Hana Morita through the new payout screens.",
+   "Tobias Wren presented the Q1 roadmap: Supplier portal v2, Faster payouts, and Audit trail export.",
+   "Hana Morita said the roadmap looks reasonable.",
+   "Tobias Wren showed the wallet page and how a saved card appears."
+  ],
+  "usd": 0.001417,
+  "call_id": "393e73307dfd",
+  "source": "mtgC.clean.mp4",
+  "at": "2026-12-02T20:53:28Z",
+  "by": "Muse Ember (from the clean copy)"
+ },
+ "checked_at": "2026-12-02T20:53:32Z",
+ "wall_s_total": 492.8
 }
