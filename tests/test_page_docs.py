@@ -161,14 +161,45 @@ def test_no_files_no_sections_and_no_labels(rep):
 
 def test_labels_only_for_files_that_passed(rep, extras):
     both = PG.render(rep, mode="static", extras=extras)
-    assert "Recap attached<br>Transcript attached<br>Notes attached" in both
+    assert "mtgC.mp4</b><br>Notes attached<br>Transcript attached</div>" in both and "Recap attached" not in both
     rr = PG.recipient_report(rep, extras)
-    assert "Transcript attached\nNotes attached\n" in rr
+    assert "Notes attached\nTranscript attached\n" in rr
     extras["notes"]["check"]["passed"] = False
     one = PG.render(rep, mode="static", extras=extras)
-    assert "Transcript attached" in one and "Notes attached" not in one
+    assert "Report attached<br>Transcript attached" in one and "Notes attached" not in one
     assert "Notes attached" not in PG.recipient_report(rep, extras)
+    # no notes.json at all: the recap of the report stays as it was
+    only_tr = PG.render(rep, mode="static", extras={"transcript": load("transcript.json"), "notes": None})
+    assert "Recap attached<br>Transcript attached" in only_tr and "Notes attached" not in only_tr
     assert "attached" not in PG.recipient_report(rep).replace("Recap (written", "")
+
+
+def test_notes_take_the_place_of_the_recap_block_and_transcript_follows(rep, extras):
+    page = PG.render(rep, mode="static", extras=extras)
+    assert PG.NOTES_TITLE in page and "Recap (written by Muse Ember" not in page
+    assert "<h3>Recap</h3>" in page and "<h3>Decisions</h3>" in page and "<h3>Action items</h3>" in page
+    assert page.index('class="mail"') < page.index('id="notes"') < page.index('id="transcript"') < page.index("Held moments")
+    assert "Recap (written by Muse Ember" not in PG.recipient_report(rep, extras)
+    # without notes.json the old block is back and there is no Notes block
+    old = PG.render(rep, mode="static", extras={"transcript": extras["transcript"], "notes": None})
+    assert "Recap (written by Muse Ember" in old and PG.NOTES_TITLE not in old
+    assert "Recap (written by Muse Ember" in PG.recipient_report(rep)
+    # notes.json present but held: the plate stands in the same place, the old recap is not shown next to it
+    extras["notes"]["check"]["passed"] = False
+    held = PG.render(rep, mode="static", extras=extras)
+    assert PG.NOTES_TITLE in held and "held: the check did not pass" in held and "Recap (written by Muse Ember" not in held
+    assert held.index('class="mail"') < held.index('id="notes"') < held.index("Held moments")
+
+
+def test_long_transcript_is_folded_to_six_rows_without_script(rep, extras):
+    page = PG.render(rep, mode="static", extras=extras)       # 7 segments + 2 withheld = 9 rows
+    assert 'class="rows folded"' in page and "Show all 9 rows" in page and 'for="tshow"' in page
+    assert page.count('<p class="seg') == 9                   # all rows are in the page, the fold is CSS
+    assert ".rows.folded .seg:nth-child(n+7){display:none}" in page
+    extras["transcript"]["segments"] = extras["transcript"]["segments"][:4]
+    extras["transcript"]["withheld"] = extras["transcript"]["withheld"][:1]
+    short = PG.render(rep, mode="static", extras=extras)       # 5 rows: nothing to fold
+    assert "Show all" not in short and 'class="rows"' in short
 
 
 def test_a_segment_or_note_that_carries_a_value_is_held_line_not_text(rep, extras):
@@ -300,3 +331,11 @@ def test_mutant_that_exports_the_full_report_leaks(tmp_path, rep, extras, monkey
     monkeypatch.setattr(SV, "public_report", lambda r: r)
     dest = SV.export(make_folder(tmp_path, rep, extras), tmp_path / "site")
     assert leaks(rep, everything_in(dest))
+
+
+def test_five_moments_get_the_wide_layout_and_labels_may_wrap(rep, extras):
+    assert 'class="cards dense"' in PG.render(rep, mode="static", extras=extras)
+    rep["mask"]["away"] = [[19.0, 25.0]]
+    page = PG.render(rep, mode="static", extras=extras)
+    assert "5 moments should not leave" in page and 'class="cards dense many"' in page
+    assert "text-overflow:ellipsis" not in page.split("</style>")[0].split(".lbl{")[1].split("}")[0]   # the time range is not cut with "…"

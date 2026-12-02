@@ -140,6 +140,8 @@ def recheck(rep: dict) -> dict:
 # ---- transcript.json / notes.json: shown only through the gate ------------------------------------------
 # Never output here: report["transcript"] (rough text of the ORIGINAL), the values of findings,
 # mask_check.log[*].heard, the text of withheld parts (only their time span and a reason).
+NOTES_TITLE = "Notes (written by Muse Ember from the clean copy)"
+SHOWN_ROWS = 6   # a longer transcript is folded to this many rows, with "show all"
 MUTE_HINT = re.compile(r"(?i)mut|away|\bcut\b|tail|silen")
 
 
@@ -185,8 +187,24 @@ def gates(rep: dict, extras) -> dict[str, tuple[str, str]]:
 def attached_docs(rep: dict, extras) -> list[str]:
     """'Transcript attached' / 'Notes attached' — only for files that are present and passed the gate."""
     g = gates(rep, extras)
-    return [f"{label} attached" for key, label in (("transcript", "Transcript"), ("notes", "Notes"))
+    return [f"{label} attached" for key, label in (("notes", "Notes"), ("transcript", "Transcript"))
             if g[key][0] == "ok"]
+
+
+def has_notes(extras) -> bool:
+    """A notes.json exists (shown or held): it takes the place of the recap block and of the 'Recap attached' line."""
+    return (extras or {}).get("notes") is not None
+
+
+def attachment_lines(rep: dict, extras) -> list[str]:
+    docs = attached_docs(rep, extras)
+    if "Notes attached" in docs:
+        first = []
+    elif has_notes(extras):
+        first = ["Report attached"]
+    else:
+        first = [attachment_label(rep)]
+    return first + docs
 
 
 def _muted_spans(rep: dict) -> list[tuple[float, float]]:
@@ -247,14 +265,22 @@ def transcript_html(rep: dict, doc, gate: tuple[str, str]) -> str:
         else:
             who = f'<b class="who">{esc(r["who"])}</b> · ' if r["who"] else ""
             rows.append(f'<p class="seg"><b class="ts">{esc(r["when"])}</b><span>{who}{esc(r["text"])}</span></p>')
-    return f'<section class="doc" id="transcript">{head}{"".join(rows) or "<p class=heldline>No speech.</p>"}</section>'
+    if not rows:
+        return f'<section class="doc" id="transcript">{head}<p class="heldline">No speech.</p></section>'
+    if len(rows) <= SHOWN_ROWS:
+        return f'<section class="doc" id="transcript">{head}<div class="rows">{"".join(rows)}</div></section>'
+    # folded without script (works from file:// and in the static export): a checkbox shows the rest
+    return (f'<section class="doc" id="transcript">{head}<input type="checkbox" id="tshow" class="tshow" aria-label="show all rows">'
+            f'<div class="rows folded">{"".join(rows)}</div>'
+            f'<label for="tshow" class="more"><span class="all">Show all {len(rows)} rows</span>'
+            f'<span class="less">Show fewer</span></label></section>')
 
 
 def notes_html(rep: dict, doc, gate: tuple[str, str]) -> str:
     state, why = gate
     if state == "none":
         return ""
-    head = '<h2>Notes <small>from the clean copy</small></h2>'
+    head = f'<h2>{esc(NOTES_TITLE)}</h2>'
     if state == "held":
         return f'<section class="doc held" id="notes">{head}<p class="heldline">held: {esc(why)}</p></section>'
 
@@ -301,7 +327,7 @@ def recipient_report(rep: dict, extras=None) -> str:
     extras: {"transcript": dict|None, "notes": dict|None} — listed as attached only when they pass the gate."""
     ms = moments(rep)
     lines = []
-    rl = recap_lines(rep)
+    rl = [] if has_notes(extras) else recap_lines(rep)
     if rl:
         lines += [RECAP_TITLE + ":", ""] + [f"- {x}" for x in rl] + [""]
     lines += ["This recording was checked by Hot Mic before it was sent.", ""]
@@ -354,6 +380,8 @@ h1{font-size:56px;line-height:1.1;margin:8px 0 6px;font-weight:800;letter-spacin
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;margin:26px 0 0}
 .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 18px 16px;display:grid;grid-template-rows:auto 1fr auto auto}
 .top{display:flex;gap:18px;align-items:flex-start}
+.cards.many{grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}.cards.many .ttl{font-size:20px}.cards.many .tc{font-size:18px}.cards.many .sub{font-size:15px}
+.cards.many .card{padding:14px 12px 12px}.cards.many .btn{font-size:18px;padding:3px 10px}@media (min-width:1100px){.cards.many .lbl{display:none}.cards.many .act{justify-content:space-between}}.cards.many .chk{width:32px;height:32px}.cards.many .chk svg{width:20px;height:20px}
 .cards.dense .top{gap:12px}.cards.dense .ttl{font-size:23px}.cards.dense .sub{font-size:17px}.cards.dense .tc{font-size:21px;padding:2px 10px}
 .cards.dense .card{padding:16px 14px 14px}.cards.dense .btn{width:auto;padding:4px 16px;font-size:21px}
 .tc{background:var(--pink);color:var(--red);font-weight:600;font-size:24px;padding:3px 13px;border-radius:9px;font-variant-numeric:tabular-nums}
@@ -373,7 +401,7 @@ h1{font-size:56px;line-height:1.1;margin:8px 0 6px;font-weight:800;letter-spacin
 .chk svg{width:26px;height:26px}
 .chk.off{background:#fff;border:3px solid var(--red)}.chk.off svg{display:none}
 .applied{margin-top:8px;font-size:14px;color:var(--muted)}
-.lbl{flex:1;font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbl{flex:1;min-width:0;font-size:15px;line-height:1.2;color:var(--muted);overflow-wrap:anywhere}
 .btn{border:3px solid var(--red);color:var(--red);background:#fff;font-weight:600;font-size:25px;border-radius:12px;padding:4px 0;width:212px;text-align:center;cursor:pointer;font-family:inherit}
 .btn.on{background:var(--pink)}
 .recheck{margin:22px 0 0;background:var(--card);border:2px solid var(--line);border-left:8px solid #17793b;border-radius:18px;padding:16px 24px}
@@ -399,7 +427,12 @@ footer .send{grid-column:2}
 .recap h2{margin:0 0 6px;font-size:23px}.recap ul{margin:0;padding-left:22px;font-size:19px;line-height:1.5;color:#3d3535}
 .recap.withheld{border-left-color:var(--red);color:var(--muted);font-size:17px}
 h2.sec{margin:26px 4px 0;font-size:26px}
-.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;margin:26px 0 0;align-items:start}
+.doc{margin:18px 44px 0}
+.tshow{position:absolute;opacity:0;pointer-events:none}
+.rows.folded .seg:nth-child(n+7){display:none}.tshow:checked~.rows.folded .seg{display:grid}
+.more{display:inline-block;margin-top:8px;font-size:17px;font-weight:600;color:var(--red);cursor:pointer;text-decoration:underline}
+.more .less,.tshow:checked~.more .all{display:none}.tshow:checked~.more .less{display:inline}
+.tshow:focus-visible~.more{outline:3px solid var(--red);outline-offset:3px}
 .doc{background:var(--card);border:2px solid var(--line);border-left:8px solid #17793b;border-radius:18px;padding:16px 24px 14px;min-width:0}
 .doc.held{border-left-color:var(--red)}
 .doc h2{margin:0 0 8px;font-size:24px;line-height:1.2}.doc h2 small{font-size:15px;font-weight:400;color:var(--muted);margin-left:8px}
@@ -422,7 +455,7 @@ h2.sec{margin:26px 4px 0;font-size:26px}
 .attname{font-size:16px}.stamp{position:static;display:inline-block;transform:rotate(-3deg);font-size:24px;border-width:4px;padding:2px 14px;margin-top:10px}
 .recap{margin:14px 0 0;padding:12px 16px}.recap ul{font-size:16px}
 .cards{grid-template-columns:1fr}.recheck{grid-template-columns:1fr;row-gap:8px}
-.docs{grid-template-columns:1fr}.doc{padding:14px 16px}.doc p,.doc li{font-size:16px}
+.doc{margin:14px 0 0;padding:14px 16px}.doc p,.doc li{font-size:16px}
 .seg{grid-template-columns:96px 1fr;column-gap:6px}
 .sent{margin:18px 0 0;padding:16px}
 footer{grid-template-columns:1fr;gap:14px;justify-items:center}footer .send,.sendwrap{grid-column:1}
@@ -510,12 +543,18 @@ def render(rep: dict, *, mode: str = "server", sent_path: str = "", tabs=None, e
             f'<b>Subject:</b> {esc(app.get("subject", "Recap and recording from today"))}</div><div class="rule"></div>'
             f'<div class="att"><div class="thumb">{thumb}<span class="dur">{length(rep.get("duration", 0))}</span></div>'
             f'<div class="attname"><b id="attname">{esc(att)}</b><br>'
-            + "<br>".join(esc(x) for x in [attachment_label(rep)] + attached_docs(rep, extras)) + '</div></div>'
+            + "<br>".join(esc(x) for x in attachment_lines(rep, extras)) + '</div></div>'
             f'<span id="stamp">{stamp}</span></div>')
     body = [f'<div class="brand">Hot Mic</div>{tabs_html(tabs)}<header><div class="meta">{esc(meta)}</div>'
             f'<div id="head">{head}</div></header>', mail]
+    g = gates(rep, extras)
+    ex = extras or {}
+    notes_block = notes_html(rep, ex.get("notes"), g["notes"])
+    transcript_block = transcript_html(rep, ex.get("transcript"), g["transcript"])
     rl = recap_lines(rep)
-    if rl:
+    if notes_block:   # one block instead of the recap: Notes (Recap / Decisions / Action items)
+        body.append(notes_block)
+    elif rl:
         body.append(f'<section class="recap"><h2>{esc(RECAP_TITLE)}</h2><ul>'
                     + "".join(f"<li>{esc(x)}</li>" for x in rl) + "</ul></section>")
     elif withheld_line(rep):
@@ -527,12 +566,10 @@ def render(rep: dict, *, mode: str = "server", sent_path: str = "", tabs=None, e
             m["applied"] = applied_mute(rep, m["ci"])
             if m["applied"] and cut is not None:
                 m["cut_after"] = any(y > cut for x, y in (rep["mask"].get("mute") or []) if (x, min(y, cut)) == m["applied"])
-    g = gates(rep, extras)
-    ex = extras or {}
-    docs = [notes_html(rep, ex.get("notes"), g["notes"]), transcript_html(rep, ex.get("transcript"), g["transcript"])]
-    docs = [d for d in docs if d]
-    review = ['<h2 class="sec">Held moments</h2>' if docs and n else ""]
-    review += [f'<div class="cards{" dense" if n >= 4 else ""}">' + "".join(_card(m, fm[k] if k < len(fm) else {}, k) for k, m in enumerate(ms))
+    if transcript_block:
+        body.append(transcript_block)
+    review = ['<h2 class="sec">Held moments</h2>' if (notes_block or transcript_block) and n else ""]
+    review += [f'<div class="cards{" dense" if n >= 4 else ""}{" many" if n >= 5 else ""}">' + "".join(_card(m, fm[k] if k < len(fm) else {}, k) for k, m in enumerate(ms))
               + "</div>"]
     if rc["ran"]:
         rows = []
@@ -551,8 +588,6 @@ def render(rep: dict, *, mode: str = "server", sent_path: str = "", tabs=None, e
                       f're-listened to the clean copy</h2><div class="fin{" ok" if rc["clean"] else ""}">{esc(fin + caught)}'
                       f'</div></div><div class="rounds">{"".join(rows)}</div></section>')
     body.append('<div id="review">' + "".join(review) + "</div>")
-    if docs:
-        body.append('<div class="docs" id="docs">' + "".join(docs) + "</div>")
     where = {"server": "Saved to the local outbox: ", "static": "Replay: nothing was sent. ", "report": ""}[mode]
     clean_name = rep.get("clean_copy") or ""
     body.append(f'<div class="sent" id="sentbox" hidden><b>Report sent with the clean copy'
