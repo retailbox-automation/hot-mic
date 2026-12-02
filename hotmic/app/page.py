@@ -11,6 +11,8 @@ import html
 import json
 import re
 
+from ..recap import attached as recap_lines
+from ..recap import withheld_line
 from ..verify import SCREEN, SPOKEN
 
 # public test numbers of card networks / payment sandboxes: shown as "test card"
@@ -192,10 +194,22 @@ def recheck(rep: dict) -> dict:
             "usd": usd, "calls": n}
 
 
+RECAP_TITLE = "Recap (written by Muse Ember from the clean copy)"
+
+
+def attachment_label(rep: dict) -> str:
+    """What the held email carries next to the recording: a recap only when one was written and passed the check."""
+    return "Recap attached" if recap_lines(rep) else "Report attached"
+
+
 def recipient_report(rep: dict) -> str:
-    """The short note that goes to the recipient with the clean copy (plain text)."""
+    """The short note that goes to the recipient with the clean copy (plain text); the recap, if attached, on top."""
     ms = moments(rep)
-    lines = ["This recording was checked by Hot Mic before it was sent.", ""]
+    lines = []
+    rl = recap_lines(rep)
+    if rl:
+        lines += [RECAP_TITLE + ":", ""] + [f"- {x}" for x in rl] + [""]
+    lines += ["This recording was checked by Hot Mic before it was sent.", ""]
     if not ms:
         lines.append("Nothing had to be removed.")
     for m in ms:
@@ -284,6 +298,9 @@ footer .send{grid-column:2}
 .sent{margin:26px 44px 0;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px 30px}
 .sent pre{white-space:pre-wrap;font:18px/1.5 inherit;font-family:inherit;margin:8px 0 0;color:#3d3535}
 .sent .path{font-size:16px;color:var(--muted);margin-top:10px}
+.recap{margin:18px 44px 0;background:var(--card);border:2px solid var(--line);border-left:8px solid #17793b;border-radius:18px;padding:14px 28px}
+.recap h2{margin:0 0 6px;font-size:23px}.recap ul{margin:0;padding-left:22px;font-size:19px;line-height:1.5;color:#3d3535}
+.recap.withheld{border-left-color:var(--red);color:var(--muted);font-size:17px}
 dialog{border:0;border-radius:16px;padding:0;background:#111}dialog video{display:block;max-width:86vw;max-height:80vh}
 dialog form{position:absolute;right:8px;top:6px}dialog button{font-size:22px;background:#fff;border:0;border-radius:8px;cursor:pointer}
 """
@@ -363,10 +380,16 @@ def render(rep: dict, *, mode: str = "server", sent_path: str = "", tabs=None) -
     mail = (f'<div class="mail">{ENVELOPE}<div class="hdr"><b>To:</b> {esc(app.get("to", "client@example.com"))}<br>'
             f'<b>Subject:</b> {esc(app.get("subject", "Recap and recording from today"))}</div><div class="rule"></div>'
             f'<div class="att"><div class="thumb">{thumb}<span class="dur">{length(rep.get("duration", 0))}</span></div>'
-            f'<div class="attname"><b id="attname">{esc(att)}</b><br>Recap draft attached</div></div>'
+            f'<div class="attname"><b id="attname">{esc(att)}</b><br>{esc(attachment_label(rep))}</div></div>'
             f'<span id="stamp">{stamp}</span></div>')
     body = [f'<div class="brand">Hot Mic</div>{tabs_html(tabs)}<header><div class="meta">{esc(meta)}</div>'
             f'<div id="head">{head}</div></header>', mail]
+    rl = recap_lines(rep)
+    if rl:
+        body.append(f'<section class="recap"><h2>{esc(RECAP_TITLE)}</h2><ul>'
+                    + "".join(f"<li>{esc(x)}</li>" for x in rl) + "</ul></section>")
+    elif withheld_line(rep):
+        body.append(f'<section class="recap withheld"><div>{esc(withheld_line(rep))}</div></section>')
     fm = frames.get("moments") or []
     cut = (rep.get("mask") or {}).get("cut_at")
     for m in ms:
