@@ -78,7 +78,7 @@ def report_md(name: str, rep: dict) -> str:
 def scan(path: Path, out_dir: Path, *, internal_orgs=INTERNAL_ORGS, do_mask: bool = False,
          ember: EmberClient | None = None, fps: float | None = None, chunk_s: float | None = 60.0,
          heavy: bool = True, work_dir: Path | None = None) -> dict:
-    """heavy=True: ffmpeg jobs go to the mini queue (our machines); heavy=False: local ffmpeg.
+    """heavy=True: ffmpeg jobs go to the remote job queue; heavy=False: local ffmpeg.
     work_dir: where chunks and audio windows go (default: the campaign media folder)."""
     path, out_dir = Path(path).resolve(), Path(out_dir).resolve()
     work = Path(work_dir).resolve() if work_dir else CHUNK_DIR / path.stem
@@ -172,7 +172,7 @@ LOOK_PROMPT = ("This is a frame from a recording that was redacted before sendin
 
 
 def relook(ember: EmberClient, clean: Path, times: list[float], work: Path, heavy: bool = True) -> list[dict]:
-    """Frames of the clean copy at the blurred moments (one job on the mini), each read by Ember at full size."""
+    """Frames of the clean copy at the blurred moments (one ffmpeg job), each read by Ember at full size."""
     from PIL import Image
     from ember_core import image, text
     from .tools.frames import grid_cmd
@@ -251,7 +251,7 @@ def main():
     ap.add_argument("recording", type=Path)
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--internal-org", action="append", default=None)
-    ap.add_argument("--mask", action="store_true", help="make the clean copy (ffmpeg on the mini)")
+    ap.add_argument("--mask", action="store_true", help="make the clean copy (ffmpeg)")
     ap.add_argument("--fps", type=float, default=None)
     ap.add_argument("--local", action="store_true", help="run ffmpeg on this machine instead of the job queue")
     a = ap.parse_args()

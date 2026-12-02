@@ -1,13 +1,9 @@
 """API key loading. The key value is never printed, logged or written anywhere.
 
 Order:
-1. env META_MODEL_API_KEY (or MODEL_API_KEY) — e.g. under `infisical run -- ...`;
-2. Infisical vault via Universal Auth. Settings come from env EMBER_VAULT_* or from a
-   local, untracked `.ember-vault.json` in the project folder (parent of the repo):
-       {"vault_url": "...", "workspace_id": "...", "secret_path": "...",
-        "keychain_service": "...", "environment": "prod"}
-   The machine-identity credentials are read from the macOS Keychain entry named
-   by `keychain_service`; the file itself holds no secret values.
+1. env META_MODEL_API_KEY (or MODEL_API_KEY) — the normal way;
+2. optional: a secrets-manager lookup configured by env EMBER_VAULT_* or an untracked
+   `.ember-vault.json` next to the repo (no secret values in it). Not needed to run Hot Mic.
 """
 from __future__ import annotations
 

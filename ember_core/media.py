@@ -1,9 +1,9 @@
 """ffmpeg helpers for preparing media before it goes to Ember.
 
-Each `*_cmd` function only builds an argv list (pure, testable). `run()` executes it,
-by default through `mini-heavy` (the shared heavy-job queue on the Mac mini), so that
-cutting and re-encoding never load the main workstation: the command's input files are
-copied to a per-lane folder on the mini, the job runs there, the output is copied back.
+Each `*_cmd` function only builds an argv list (pure, testable). `run()` executes it:
+heavy=False runs ffmpeg on this machine; heavy=True sends it to a remote job queue over ssh
+(the command's input files are copied to a per-lane folder there, the job runs, the output is
+copied back) so that long encodes never load the workstation.
 """
 from __future__ import annotations
 
@@ -90,8 +90,8 @@ def blur_cmd(src, dst, x: int, y: int, w: int, h: int, *, start: float | None = 
     return _base(src) + ["-filter_complex", fc, "-map", "[v]", "-map", "0:a?", "-c:a", "copy", str(dst)]
 
 
-# ---- running on the mini ------------------------------------------------
-# The campaign folder is not synced to the mini, so a heavy job works in its own folder
+# ---- running on the remote job queue (heavy=True) -------------------------
+# The project folder is not synced to the queue host, so a heavy job works in its own folder
 # there: inputs are copied in with rsync, the job runs with --cwd <remote_dir>, outputs are
 # copied back. Nothing but the command's own input files leaves this machine.
 SSH_HOST = "mini"
@@ -127,7 +127,7 @@ def _split_io(argv: list[str]) -> tuple[list[int], int]:
 
 def heavy_argv(argv: list[str], *, lane: str, timeout: str = "30m", remote_dir: str | None = None,
                project: str | None = None) -> list[str]:
-    """mini-heavy job for an argv whose paths are already relative to remote_dir."""
+    """Queue job for an argv whose paths are already relative to remote_dir."""
     remote_dir = check_remote_dir(remote_dir or default_remote_dir(lane))
     project = project or PROJECT_DIR.name
     cmd = " ".join(shlex.quote(a) for a in argv)
@@ -166,15 +166,15 @@ def plan_remote(argv: list[str], *, lane: str, remote_dir: str | None = None, ti
 def run(argv: list[str], *, lane: str, heavy: bool = True, timeout: str = "30m", check: bool = True,
         remote_dir: str | None = None, local_out_dir: str | Path | None = None,
         runner=subprocess.run) -> subprocess.CompletedProcess:
-    """Run an ffmpeg command. heavy=True (default): copy inputs to the mini, queue the job via
-    mini-heavy in remote_dir, copy the output back (to local_out_dir or next to the given output).
+    """Run an ffmpeg command. heavy=True (default): copy inputs to the queue host, queue the job in
+    remote_dir, copy the output back (to local_out_dir or next to the given output).
 
     heavy=False is for tiny local jobs only (a few seconds of audio). Call cleanup_remote() when
-    the lane no longer needs its folder on the mini."""
+    the lane no longer needs its folder on the queue host."""
     if not heavy:
         return runner(argv, check=check, capture_output=True, text=True, cwd=str(PROJECT_DIR))
     if runner is subprocess.run and not shutil.which(MINI_HEAVY):
-        raise RuntimeError("mini-heavy not found; heavy ffmpeg jobs must go through the mini queue")
+        raise RuntimeError(f"{MINI_HEAVY} not found: use heavy=False to run ffmpeg on this machine")
     plan = plan_remote(argv, lane=lane, remote_dir=remote_dir, timeout=timeout, local_out_dir=local_out_dir)
     Path(plan["local_output"]).parent.mkdir(parents=True, exist_ok=True)
     last = None
@@ -189,7 +189,7 @@ def run(argv: list[str], *, lane: str, heavy: bool = True, timeout: str = "30m",
 
 def cleanup_remote(remote_dir: str | None = None, *, lane: str | None = None,
                    runner=subprocess.run) -> subprocess.CompletedProcess:
-    """Delete this lane's folder on the mini: one explicit, prefix-checked path under ~/lanes/."""
+    """Delete this lane's folder on the queue host: one explicit, prefix-checked path under ~/lanes/."""
     if not remote_dir and not lane:
         raise ValueError("give remote_dir or lane")
     p = check_remote_dir(remote_dir or default_remote_dir(lane))

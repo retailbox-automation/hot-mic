@@ -17,7 +17,7 @@ Python 3.10+, standard library only (pytest for tests).
 ```python
 from ember_core import EmberClient, audio, image, pdf, video
 
-ember = EmberClient(lane="m96", lane_budget_usd="1.50", prompt_cache_key="m96-extract")
+ember = EmberClient(lane="demo", lane_budget_usd="1.50", prompt_cache_key="demo-extract")
 
 r = ember.chat(["Transcribe this call. Return only the transcript.", audio("call.wav")], max_tokens=4000)
 print(r.text, r.usage, r.usd)
@@ -36,8 +36,8 @@ Notes from our probes (2026-11-29):
 
 ### API key
 
-1. `META_MODEL_API_KEY` in the environment (for example under `infisical run -- …`), or
-2. Infisical vault via Universal Auth, configured by `EMBER_VAULT_*` env vars or an untracked `.ember-vault.json` one level above the repo. The key is never printed or written to the logs.
+Set `META_MODEL_API_KEY` in the environment. The key is never printed or written to the logs. (An optional
+secrets-manager lookup, configured by `EMBER_VAULT_*` variables, exists for our own machines; you do not need it.)
 
 ### Where the logs go
 
@@ -64,14 +64,11 @@ It prints per-lane tokens and $, the recounted total, the sum of logged values a
 
 `ember_core.media` builds ffmpeg commands — cut a clip (`cut_cmd`, `cut_around_cmd`), extract audio from mp4 (`extract_audio_cmd`), lower bitrate/height/fps (`lower_bitrate_cmd`), silence intervals (`mute_cmd`), blur a rectangle (`blur_cmd`).
 
-`media.run(argv, lane=...)` runs one on the Mac mini job queue (`heavy=True`, default):
-
-1. `ssh mini mkdir -p <remote_dir>/in <remote_dir>/out`; `remote_dir` defaults to `~/lanes/2026-11-29-ember-<lane>` and must be a plain-named direct child of `~/lanes/`;
-2. `rsync -a` of the command's own input files (each `-i`) into `in/` — paths that look like logs, keys or git data are refused;
-3. `mini-heavy <project> --lane <lane> --timeout … --cwd <remote_dir> --no-sync-wait -- ffmpeg … in/… out/…`;
-4. `rsync -a` of the output back to `local_out_dir` (or next to the output path you gave).
-
-`media.cleanup_remote(lane=...)` deletes that folder on the mini (only `~/lanes/2026-11-29-ember-*`). `media.plan_remote()` returns the exact command list without running anything. `heavy=False` runs locally (tiny jobs only).
+`media.run(argv, lane=..., heavy=False)` runs the command on this machine. With `heavy=True` (the default, used on our
+own machines) it is sent to a remote ffmpeg job queue over ssh instead: the command's own input files are copied to a
+per-lane folder there (paths that look like logs, keys or git data are refused), the job runs, the output is copied back;
+`media.plan_remote()` returns that exact command list without running anything. Hot Mic's `python -m hotmic check`
+always runs ffmpeg locally.
 
 ### Listening in windows (`ember_core.listen`)
 
@@ -85,7 +82,7 @@ res["findings"]   # [{"kind", "value", "evidence", "start", "end", "windows", ..
 res["complete"]   # False if any window was refused by the budget or failed (see res["failed"])
 ```
 
-The schema should return `findings[].t` in seconds from the start of the clip (or pass your own `parse`). Make the wav on the mini: `media.run([... "-i", "rec.mp4", "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "rec.wav"], lane=...)`.
+The schema should return `findings[].t` in seconds from the start of the clip (or pass your own `parse`). Make the wav with ffmpeg, e.g. `media.run([... "-i", "rec.mp4", "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "rec.wav"], lane=..., heavy=False)`.
 
 ## Tests
 

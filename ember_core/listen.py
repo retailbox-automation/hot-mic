@@ -6,7 +6,7 @@ and 113 s (whole audio track) — while inside a 10 s window the position is rig
 So the audio track is sliced into short overlapping windows (pure Python, 16-bit mono wav), Ember
 listens to each, and the absolute time = the window's own offset + the time inside it.
 
-Make the wav once on the mini, e.g. with ember_core.media:
+Make the wav once, e.g. with ember_core.media:
     media.run([... "-i", "rec.mp4", "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "rec.wav"], lane=...)
 Audio is ~9 tokens/s, so one 10 s window costs about $0.0001-0.0005 with a short JSON answer.
 Silent windows are never sent. Every call goes through the client's shared budget stop.

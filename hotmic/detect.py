@@ -2,7 +2,7 @@
 
 One request per chunk: the mp4 goes in with its sound track, and Ember answers in a strict JSON shape:
 who is in the call (joins/leaves), and every moment a secret is said aloud or visible on screen.
-Recordings up to CHUNK_S go in whole; longer ones are cut into overlapping chunks (cuts run on the mini).
+Recordings up to CHUNK_S go in whole; longer ones are cut into overlapping chunks (one ffmpeg job, see chunker).
 """
 from __future__ import annotations
 
@@ -198,7 +198,7 @@ def _norm(v):
 
 
 def detect(ember: EmberClient, path: Path, chunks: list[Chunk] | None = None, **kw) -> Detection:
-    """chunks: pre-cut pieces (from the mini) for long recordings; default = the whole file as one chunk."""
+    """chunks: pre-cut pieces (see chunker) for long recordings; default = the whole file as one chunk."""
     if chunks is None:
         chunks = [Chunk(path, 0.0, probe_duration(path))]
     det = Detection()

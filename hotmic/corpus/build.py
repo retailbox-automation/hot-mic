@@ -2,10 +2,10 @@
 and write the ground truth (data/canaries.json + data/CANARIES.md).
 
 Light steps (TTS with macOS `say`, Pillow drawing, numpy mixing) run here; every ffmpeg step runs on the
-Mac mini through ember_core.media.run (rsync in → mini-heavy → rsync out).
+job queue through ember_core.media.run (heavy=True).
 
     python -m hotmic.corpus.build plan      # print the ffmpeg commands, run nothing heavy
-    python -m hotmic.corpus.build all       # tts → narration (mini) → mix → render → encode (mini) → truth
+    python -m hotmic.corpus.build all       # tts → narration → mix → render → encode → truth
 """
 from __future__ import annotations
 

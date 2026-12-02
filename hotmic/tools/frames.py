@@ -1,4 +1,4 @@
-"""Grab one frame at each given second into a single grid image — on the mini (ffmpeg), copied back.
+"""Grab one frame at each given second into a single grid image — one ffmpeg job.
 
     python -m hotmic.tools.frames <video.mp4> <out.jpg> 64 101 127 [--cols 2] [--width 960]
 """

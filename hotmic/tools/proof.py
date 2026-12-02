@@ -1,5 +1,5 @@
 """Proof that the mask was applied: before/after frames at each blur, audio level in each muted span,
-and the clean copy's length vs the cut point. ffmpeg runs on the mini; numbers are computed here.
+and the clean copy's length vs the cut point. ffmpeg runs through ember_core.media; numbers are computed here.
 
     python -m hotmic.tools.proof <report.json> <original.mp4> <clean.mp4> <proof_dir>
 """

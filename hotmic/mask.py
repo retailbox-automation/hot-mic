@@ -1,5 +1,5 @@
 """Turn confirmed findings into one ffmpeg command: mute spoken secrets, blur on-screen secrets,
-and cut everything after the last external participant left. The command runs on the mini."""
+and cut everything after the last external participant left. The command runs locally or on a job queue (ember_core.media)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

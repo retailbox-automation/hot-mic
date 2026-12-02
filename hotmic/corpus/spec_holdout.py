@@ -1,4 +1,4 @@
-"""Held-out set ho1 (CT2811-EMBER approval 2026-11-29): new canaries, new formats, new meeting scripts.
+"""Held-out set ho1 (made 2026-11-29, after the dev set was tuned): new canaries, new formats, new meeting scripts.
 Ground truth is committed BEFORE the first Ember run; fixes found here go to the next version only.
 
 All secrets are synthetic: card-network test numbers, made-up passwords and tokens. Carrier awx is our own

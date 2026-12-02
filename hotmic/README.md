@@ -99,7 +99,7 @@ No client data and no real people's voices other than our own narration. No real
 
 ```bash
 python -m hotmic.scan recording.mp4 --internal-org RetailBox --mask   # report + clean copy
-python -m hotmic.corpus.build all                                      # rebuild the corpus (ffmpeg on the mini)
+python -m hotmic.corpus.build all                                      # rebuild the corpus (macOS say + ffmpeg)
 python -m hotmic.evaluate run --tag v9 && python -m hotmic.evaluate run --set holdout --tag ho1-v9
 pytest tests/test_hotmic.py
 ```

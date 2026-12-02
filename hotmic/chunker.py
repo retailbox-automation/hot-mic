@@ -1,4 +1,4 @@
-"""Cut a recording into overlapping chunks in ONE ffmpeg job (one input, many outputs): on the mini queue or locally.
+"""Cut a recording into overlapping chunks in ONE ffmpeg job (one input, many outputs): locally or on a job queue.
 
 Why chunks: on a whole 3-minute mp4 Ember's timestamps drift by tens of seconds in the second half (pbp run
 2026-11-29: a PIN said at 158 s reported at 111 s, transcript times out of order); on 60-second clips they
@@ -57,7 +57,7 @@ def plan_local(src: Path, duration: float, out_dir: Path, chunk_s: float = CHUNK
 
 def cut(src: Path, duration: float, out_dir: Path, *, heavy: bool = True, runner=subprocess.run,
         **kw) -> tuple[list[Chunk], Path]:
-    """Returns the video chunks and the extracted audio track. heavy=True: one job on the mini queue;
+    """Returns the video chunks and the extracted audio track. heavy=True: one job on the remote job queue;
     heavy=False: local ffmpeg."""
     out_dir.mkdir(parents=True, exist_ok=True)
     p = plan(src, duration, out_dir, **kw) if heavy else plan_local(src, duration, out_dir, **kw)
