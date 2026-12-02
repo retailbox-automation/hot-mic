@@ -15,6 +15,8 @@ and keys. Meetings are staged TTS calls; every person and company name is invent
 """
 from __future__ import annotations
 
+from .spec import HOME_ORG   # the made-up host company of every staged meeting (internal side)
+
 DEMOS = {
     "ataH": {"src": "ata.mp4", "title": "Foreman+ demo with planted canaries (ho2)", "dur": 124.5},
 }
@@ -53,10 +55,10 @@ MEETINGS = {
         "title": "Incident review with Kestrel Cloud (staged)",
         "presenter": "Bram Haskell",
         "late": ["Cyrus Pembe"],      # not in the call at the start; joins after the guest has left
-        "people": {"Odile Ferrant": {"voice": "Moira (English (Ireland))", "org": "RetailBox", "color": (52, 120, 246)},
-                   "Bram Haskell": {"voice": "Rocko (English (UK))", "org": "RetailBox", "color": (16, 163, 127)},
+        "people": {"Odile Ferrant": {"voice": "Moira (English (Ireland))", "org": HOME_ORG, "color": (52, 120, 246)},
+                   "Bram Haskell": {"voice": "Rocko (English (UK))", "org": HOME_ORG, "color": (16, 163, 127)},
                    "Yusuf Arnaut": {"voice": "Rishi (English (India))", "org": "Kestrel Cloud", "color": (234, 88, 12)},
-                   "Cyrus Pembe": {"voice": "Reed (English (US))", "org": "RetailBox", "color": (168, 85, 247)}},
+                   "Cyrus Pembe": {"voice": "Reed (English (US))", "org": HOME_ORG, "color": (168, 85, 247)}},
         "scenes": {
             "incident": {"type": "doc", "title": "Incident INC-5531 · checkout latency",
                          "lines": ["14:02  deploy web v3.8.0",
@@ -88,8 +90,8 @@ MEETINGS = {
         "title": "Product demo for Pinecrest Outfitters (staged)",
         "presenter": "Saskia Brune",
         "late": ["Vesna Halvard"],    # an external guest joins after the start: the start is NOT "after the guest left"
-        "people": {"Wendell Pryce": {"voice": "Daniel (English (UK))", "org": "RetailBox", "color": (52, 120, 246)},
-                   "Saskia Brune": {"voice": "Sandy (English (UK))", "org": "RetailBox", "color": (16, 163, 127)},
+        "people": {"Wendell Pryce": {"voice": "Daniel (English (UK))", "org": HOME_ORG, "color": (52, 120, 246)},
+                   "Saskia Brune": {"voice": "Sandy (English (UK))", "org": HOME_ORG, "color": (16, 163, 127)},
                    "Theo Marchetti": {"voice": "Eddy (English (US))", "org": "Pinecrest Outfitters", "color": (234, 88, 12)},
                    "Vesna Halvard": {"voice": "Tessa (English (South Africa))", "org": "Pinecrest Outfitters", "color": (168, 85, 247)}},
         "scenes": {
