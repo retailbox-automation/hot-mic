@@ -302,4 +302,4 @@ def test_check_stress_shift_moves_only_spoken_mute_and_is_labelled(tmp_path, mon
     blur = M.plan([f for f in sample_report()["findings"] if f["confirmed"]], 45.0, 57.25, 1280, 720).blur
     assert [(b["start"], b["end"]) for b in planned[0].blur] == [(b["start"], b["end"]) for b in blur]
     assert rep["stress_shift_s"] == 6.0 and any("deliberately shifted by 6 s" in x for x in lines)
-    assert "deliberately shifted by 6 s" in (tmp_path / "out" / "report.html").read_text()
+    assert "Stress test: mute shifted 6 s on purpose to mimic timestamp drift." in (tmp_path / "out" / "report.html").read_text()

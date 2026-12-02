@@ -333,12 +333,11 @@ def render(rep: dict, *, mode: str = "server", sent_path: str = "", tabs=None) -
             parts = [esc(x["text"]) for x in r["lines"]]
             parts += [f'<span class="leak">{esc(x)}</span>' for x in r["leaks"]]
             rows.append(f'<div class="rnd"><b>Round {r["round"]}</b> — ' + " · ".join(parts) + "</div>")
-        fin = ("Clean copy: nothing readable or audible." if rc["clean"] else
+        fin = ("Re-check: nothing readable or audible in the clean copy." if rc["clean"] else
                "Something is still audible or readable — not sent, needs a person.")
         caught = " Hot Mic caught a gap in its own mask and closed it." if rc["widened"] and rc["clean"] else ""
         if rep.get("stress_shift_s"):
-            caught += (f" Stress test: the mute for spoken secrets was deliberately shifted by {rep['stress_shift_s']:g} s "
-                       "to mimic the timestamp drift we measured; the re-check had to catch it.")
+            caught += f" Stress test: mute shifted {rep['stress_shift_s']:g} s on purpose to mimic timestamp drift."
         if rep.get("tight_start"):
             caught += " (This run started with a tight mask, no safety margin, to show the loop.)"
         review.append(f'<section class="recheck{"" if rc["clean"] else " warn"}"><div><h2>Ember re-watched and '
