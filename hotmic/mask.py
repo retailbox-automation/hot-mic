@@ -19,7 +19,9 @@ BOX_UP = 0.15          # ...and by only 15 % of its height above: measured on al
 CARD_BELOW = 3.0       # a card number box also covers 3x its height below: expiry, CVC and name fields sit there...
 CARD_BELOW_MIN = 160   # ...but at least 16 % of the frame height (0-1000 units): with a tight box on the number
                        # row, 3x its height stopped above the expiry/CVC/name row (mtgA 2026-12-02)
-TEXT_BELOW = 1.5       # a key or password box also covers 1.5x its height below: the value often wraps onto the
+ONE_LINE_MAX = 0.045   # a box at most 4.5 % of the frame height is one text line (measured: one-line boxes 3-4 %,
+                       # boxes over several lines 5 % and more, hotmic/results/box-offsets.md)
+TEXT_BELOW = 1.5       # a one-line key or password box also covers 1.5x its height below: the value often wraps onto the
                        # next line, and the model can box the label line instead (mtgA 2026-12-02:
                        # "aws_secret_access_key =" boxed, the key itself on the line under it)
 KEY_RIGHT = 1.0        # a key box also covers 1x its width to the right: keys are long lines and the model's box
@@ -42,6 +44,17 @@ def _merge(iv: list[tuple[float, float]]) -> list[tuple[float, float]]:
         else:
             out.append((a, b))
     return out
+
+
+def one_line(box) -> bool:
+    """The model's box is one text line tall. A box over several lines already holds the line under the first one;
+    growing it by 1.5x its height again hid unrelated lines below (pbp 2026-12-02: "TOTAL 75 checks: 75 PASS")."""
+    if not box or len(box) != 4:
+        return False
+    y0, y1 = float(box[1]), float(box[3])
+    if max(box) <= 1.0:
+        y0, y1 = y0 * 1000, y1 * 1000
+    return (y1 - y0) / 1000 <= ONE_LINE_MAX
 
 
 def box_px(box, frame_w: int, frame_h: int, below: float = 0.0, right: float = 0.0,
@@ -82,7 +95,8 @@ def plan(confirmed: list[dict], exit_t: float | None, duration: float, frame_w: 
             mp.actions.append(f"mute {a:.1f}–{b:.1f}s ({f['kind']})")
         else:
             card = f["kind"] == "card_on_screen"
-            r = box_px(f.get("box"), frame_w, frame_h, below=CARD_BELOW if card else TEXT_BELOW,
+            r = box_px(f.get("box"), frame_w, frame_h,
+                       below=CARD_BELOW if card else TEXT_BELOW if one_line(f.get("box")) else 0.0,
                        right=0.0 if card else KEY_RIGHT, grow=grow_box.get(i, 0.0),
                        below_min=CARD_BELOW_MIN if card else 0.0)
             full = r is None

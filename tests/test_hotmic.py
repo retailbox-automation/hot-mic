@@ -523,3 +523,23 @@ def test_blur_grows_less_up_than_down_and_sideways_is_unchanged():
     assert plain[2] <= raw_w * (1 + 2 * M.BOX_GROW) + 2
     assert top - plain[1] <= (bottom - top) * M.BOX_UP + 2
     assert plain[1] + plain[3] >= bottom + (bottom - top) * M.BOX_GROW_Y - 2
+
+
+def test_key_blur_on_a_multi_line_box_leaves_the_line_below_readable_pbp():
+    # pbp 1920x1080: model boxes for the two AWS key lines; key ink rows 732-749 and 763-784; region line inside the
+    # model's own box; "$ npm run verify -> TOTAL 75 checks: 75 PASS, 0 FAIL" ink rows 867-896
+    mp = M.plan([{"kind": "key_on_screen", "start": 125.0, "end": 131.0, "box": [55, 680, 430, 760]},
+                 {"kind": "key_on_screen", "start": 125.0, "end": 131.0, "box": [55, 710, 430, 760]}],
+                None, 200.0, 1920, 1080)
+    bottom = max(b["y"] + b["h"] for b in mp.blur)
+    top = min(b["y"] for b in mp.blur)
+    assert top <= 732 - MARGIN and bottom >= 784 + MARGIN     # both key lines under the blur
+    assert bottom <= 867 + 0.25 * (896 - 867)                 # the TOTAL line: at most its top quarter at the edge
+
+
+def test_text_below_only_for_a_one_line_box():
+    one = _blur_for("key_on_screen", [100, 400, 500, 430])        # 3 % of the frame: one line
+    multi = _blur_for("key_on_screen", [100, 400, 500, 480])      # 8 %: several lines
+    h1, h8 = 0.03 * 720, 0.08 * 720
+    assert one[3] >= 430 / 1000 * 720 + h1 * (M.BOX_GROW_Y + M.TEXT_BELOW) - 2
+    assert multi[3] <= 480 / 1000 * 720 + h8 * M.BOX_GROW_Y + 2
