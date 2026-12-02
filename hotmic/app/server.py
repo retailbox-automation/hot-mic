@@ -10,7 +10,8 @@ import datetime as dt
 import json
 import re
 import shutil
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import functools
+from http.server import BaseHTTPRequestHandler, SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import page as PG
@@ -127,7 +128,9 @@ def make_handler(rep: dict, run_dir: Path, outbox: Path):
 
 def serve(run_dir: Path | None, *, demo: bool = False, host: str = "127.0.0.1", port: int = 8765,
           outbox: Path | None = None) -> None:
-    run_dir = (DEMO_DIR if demo else Path(run_dir)).resolve()
+    if demo:
+        return serve_static(DEMO_DIR, host=host, port=port)
+    run_dir = Path(run_dir).resolve()
     rep = load(run_dir)
     outbox = Path(outbox or (Path.cwd() / "outbox" if demo else run_dir / "outbox")).resolve()
     httpd = ThreadingHTTPServer((host, port), make_handler(rep, run_dir, outbox))
@@ -142,8 +145,36 @@ def serve(run_dir: Path | None, *, demo: bool = False, host: str = "127.0.0.1", 
         httpd.server_close()
 
 
+def serve_static(root: Path, *, host: str = "127.0.0.1", port: int = 8765) -> None:
+    """The bundled replay (hotmic/demo) as plain files: no key, no model calls, Send only shows the sent screen."""
+    if not (root / "index.html").exists():
+        raise SystemExit(f"no replay in {root}")
+
+    class Quiet(SimpleHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            pass
+
+    httpd = ThreadingHTTPServer((host, port), functools.partial(Quiet, directory=str(root)))
+    print("Hot Mic — replay of recorded runs (no API key, no model calls)")
+    print(f"Open http://{host}:{port}/  ·  Ctrl+C to stop")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+
+
+def copy_demo(dest: Path) -> Path:
+    dest = Path(dest).resolve()
+    if not (DEMO_DIR / "index.html").exists():
+        raise SystemExit(f"no replay in {DEMO_DIR}")
+    shutil.copytree(DEMO_DIR, dest, dirs_exist_ok=True)
+    return dest
+
+
 def export(run_dir: Path, dest: Path, *, original: Path | None = None, clean: Path | None = None,
-           note: str | None = None, with_media: bool = True) -> Path:
+           note: str | None = None, with_media: bool = True, tabs=None) -> Path:
     """A static copy of the screen: index.html + report.json + frames/ + media/ + recipient-report.txt.
     Relative paths only; works from file:// and on any static host. The send button only shows the sent
     screen."""
@@ -174,5 +205,26 @@ def export(run_dir: Path, dest: Path, *, original: Path | None = None, clean: Pa
         app["replay_note"] = note
     (dest / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
     (dest / "recipient-report.txt").write_text(PG.recipient_report(rep))
-    (dest / "index.html").write_text(PG.render(rep, mode="static"))
+    (dest / "index.html").write_text(PG.render(rep, mode="static", tabs=tabs))
+    return dest
+
+
+DEMO_TABS = (("normal", "Normal run", "Re-check clean on round 1."),
+             ("stress", "Re-check stress test",
+              "Starts with no safety margin on purpose, to show the re-check widening the mask."))
+
+
+def export_demo(runs: dict[str, Path], dest: Path, *, note: str | None = None) -> Path:
+    """Several replayed runs as one static site: dest/<slug>/index.html each, linked by tabs; dest/index.html
+    opens the first. runs: {"normal": DIR, "stress": DIR} (stress is optional)."""
+    dest = Path(dest).resolve()
+    present = [t for t in DEMO_TABS if t[0] in runs]
+    for slug, _, _ in present:
+        tabs = [{"label": lab, "href": f"../{s}/index.html", "on": s == slug, "note": nt} for s, lab, nt in present] \
+            if len(present) > 1 else None
+        export(runs[slug], dest / slug, note=note, tabs=tabs)
+    first = present[0][0]
+    (dest / "index.html").write_text(
+        f'<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta http-equiv="refresh" content="0; url={first}/index.html">'
+        f'<title>Hot Mic — replay</title></head><body><a href="{first}/index.html">Open the Hot Mic replay</a></body></html>')
     return dest

@@ -182,6 +182,10 @@ CSS = """
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
 .wrap{max-width:1560px;margin:0 auto;padding:18px 22px 28px;position:relative}
 .brand{position:absolute;left:36px;top:10px;font-size:40px;font-weight:800;letter-spacing:-.5px}
+.tabs{display:flex;justify-content:center;gap:10px;margin:0 0 4px}
+.tabs a{font-size:17px;font-weight:600;color:var(--muted);text-decoration:none;padding:6px 18px;border:2px solid var(--line);border-radius:999px;background:var(--card)}
+.tabs a.on{color:#fff;background:var(--ink);border-color:var(--ink)}
+.tabnote{text-align:center;color:var(--muted);font-size:15px;margin:0 0 2px}
 header{text-align:center}
 .meta{font-size:30px;font-weight:500;margin-top:2px}
 h1{font-size:56px;line-height:1.1;margin:8px 0 6px;font-weight:800;letter-spacing:-.5px}
@@ -283,7 +287,16 @@ def _card(m: dict, fr: dict, k: int) -> str:
             f'<button class="btn on" data-k="{k}">{esc(m["action"])}</button></div></section>')
 
 
-def render(rep: dict, *, mode: str = "server", sent_path: str = "") -> str:
+def tabs_html(tabs) -> str:
+    """tabs: [{"label", "href", "on", "note"}] — links between replayed runs (static pages, no script)."""
+    if not tabs:
+        return ""
+    links = "".join(f'<a href="{esc(t["href"])}"{" class=on" if t.get("on") else ""}>{esc(t["label"])}</a>' for t in tabs)
+    note = next((t.get("note") for t in tabs if t.get("on") and t.get("note")), "")
+    return f'<nav class="tabs">{links}</nav>' + (f'<div class="tabnote">{esc(note)}</div>' if note else "")
+
+
+def render(rep: dict, *, mode: str = "server", sent_path: str = "", tabs=None) -> str:
     """mode: "server" — `hotmic serve` (Send writes to the local outbox through POST /send);
     "static" — a file that works from file:// or any static host (Send shows the sent screen, nothing leaves);
     "report" — report.html next to a check result (no buttons that need a server)."""
@@ -309,7 +322,7 @@ def render(rep: dict, *, mode: str = "server", sent_path: str = "") -> str:
             f'<div class="att"><div class="thumb">{thumb}<span class="dur">{length(rep.get("duration", 0))}</span></div>'
             f'<div class="attname"><b id="attname">{esc(att)}</b><br>Recap draft attached</div></div>'
             f'<span id="stamp">{stamp}</span></div>')
-    body = [f'<div class="brand">Hot Mic</div><header><div class="meta">{esc(meta)}</div>'
+    body = [f'<div class="brand">Hot Mic</div>{tabs_html(tabs)}<header><div class="meta">{esc(meta)}</div>'
             f'<div id="head">{head}</div></header>', mail]
     fm = frames.get("moments") or []
     review = [f'<div class="cards{" dense" if n >= 4 else ""}">' + "".join(_card(m, fm[k] if k < len(fm) else {}, k) for k, m in enumerate(ms))

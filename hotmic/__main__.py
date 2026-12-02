@@ -41,6 +41,7 @@ def main(argv=None) -> int:
     e.add_argument("dest", type=Path)
     e.add_argument("--demo", action="store_true", help="export the recorded demo run")
     e.add_argument("--from", dest="src", type=Path, help="export this check result folder instead")
+    e.add_argument("--stress", type=Path, help="with --from: a second run shown as the 'Re-check stress test' tab")
     e.add_argument("--original", type=Path, help="video to play as the original (e.g. a smaller copy)")
     e.add_argument("--clean", type=Path, help="video to play as the clean copy")
     e.add_argument("--note", help="replay label shown on the page")
@@ -62,11 +63,15 @@ def main(argv=None) -> int:
         serve(a.dir, demo=a.demo, host=a.host, port=a.port, outbox=a.outbox)
         return 0
     if a.cmd == "export":
-        from .app.server import DEMO_DIR, export
-        if not a.demo and not a.src:
+        from .app.server import copy_demo, export, export_demo
+        if a.demo:
+            dest = copy_demo(a.dest)
+        elif a.src and a.stress:
+            dest = export_demo({"normal": a.src, "stress": a.stress}, a.dest, note=a.note)
+        elif a.src:
+            dest = export(a.src, a.dest, original=a.original, clean=a.clean, note=a.note, with_media=not a.no_media)
+        else:
             ap.error("give --demo or --from <check result folder>")
-        dest = export(DEMO_DIR if a.demo else a.src, a.dest, original=a.original, clean=a.clean, note=a.note,
-                      with_media=not a.no_media)
         print(f"static replay written: {dest / 'index.html'}")
         return 0
     return 2

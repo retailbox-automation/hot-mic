@@ -248,3 +248,33 @@ def test_check_tight_start_zeroes_spoken_margin_only_for_this_run(tmp_path, monk
     assert seen == [(0.0, 0.0)] and (M.SPOKEN_PAD_BEFORE, M.SPOKEN_PAD_AFTER) == before
     assert rep["tight_start"]["default_spoken_pad_s"] == list(before)
     assert "--tight-start" in lines[2] and "tight mask" in (tmp_path / "out" / "report.html").read_text()
+
+
+def test_demo_site_two_runs_with_tabs_static_and_served(tmp_path):
+    normal, stress = tmp_path / "normal-run", tmp_path / "stress-run"
+    for d in (normal, stress):
+        d.mkdir()
+        make_run(d)
+    rep = json.loads((stress / "report.json").read_text())
+    rep["tight_start"] = {"spoken_pad_s": [0.0, 0.0], "default_spoken_pad_s": [3.0, 1.0]}
+    (stress / "report.json").write_text(json.dumps(rep))
+    site = SV.export_demo({"normal": normal, "stress": stress}, tmp_path / "site", note="Replay of a recorded run on Dec 2")
+    top = (site / "index.html").read_text()
+    assert 'url=normal/index.html' in top                                   # Normal run opens first
+    n, s = (site / "normal" / "index.html").read_text(), (site / "stress" / "index.html").read_text()
+    assert '<a href="../normal/index.html" class=on>Normal run</a>' in n and "../stress/index.html" in n
+    assert '<a href="../stress/index.html" class=on>Re-check stress test</a>' in s
+    assert "no safety margin on purpose" in s and "no safety margin on purpose" not in n
+    for f in site.rglob("*"):
+        if f.suffix in (".html", ".json", ".txt"):
+            assert str(tmp_path) not in f.read_text()
+    import functools
+    httpd = SV.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(SV.SimpleHTTPRequestHandler, directory=str(site)))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+        assert "Normal run" in urllib.request.urlopen(base + "/normal/index.html").read().decode()
+        assert urllib.request.urlopen(base + "/stress/frames/m0_before.jpg").status == 200
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
