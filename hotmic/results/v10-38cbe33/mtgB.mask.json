@@ -1,0 +1,216 @@
+{
+ "mask": {
+  "mute": [
+   [
+    11.5,
+    31.5
+   ]
+  ],
+  "blur": [
+   {
+    "start": 39.0,
+    "end": 46.0,
+    "x": 0,
+    "y": 268,
+    "w": 1280,
+    "h": 66,
+    "why": "key_on_screen",
+    "finding": 1
+   },
+   {
+    "start": 54.0,
+    "end": 60.0,
+    "x": 132,
+    "y": 318,
+    "w": 732,
+    "h": 154,
+    "why": "card_on_screen",
+    "finding": 2
+   }
+  ],
+  "cut_at": 48.0,
+  "actions": [
+   "mute 19.5–25.5s (spoken_password)",
+   "blur 1280x66 at 0,268 40.0–45.0s (key_on_screen)",
+   "blur 732x154 at 132,318 55.0–59.0s (card_on_screen)",
+   "cut everything after 48.0s (last external participant left)"
+  ]
+ },
+ "mask_check": {
+  "rounds": 3,
+  "clean_of_secrets": true,
+  "log": [
+   {
+    "round": 0,
+    "mute": [
+     [
+      16.5,
+      26.5
+     ]
+    ],
+    "blur": [
+     {
+      "x": 0,
+      "y": 282,
+      "w": 1218,
+      "h": 36,
+      "finding": 1
+     },
+     {
+      "x": 132,
+      "y": 318,
+      "w": 732,
+      "h": 154,
+      "finding": 2
+     }
+    ],
+    "leaks": [
+     {
+      "finding": 0,
+      "how": "heard"
+     },
+     {
+      "finding": 1,
+      "how": "seen"
+     }
+    ],
+    "heard": [
+     {
+      "span": [
+       14.5,
+       28.5
+      ],
+      "said": "problem to get on the guest network. Nia, can you share",
+      "values": [],
+      "usd": 9.46e-05
+     }
+    ],
+    "seen": [
+     {
+      "t": 42.5,
+      "readable": [
+       "AIzaSyD3m0-C4n4ryK3yF0rH0tM1cT3stXyZ12"
+      ],
+      "usd": 0.000201192,
+      "frame": "mtgB.clean.relook_42.5.jpg"
+     }
+    ],
+    "widen_s": {
+     "0": 2.5
+    },
+    "grow_box": {
+     "1": 0.5
+    }
+   },
+   {
+    "round": 1,
+    "mute": [
+     [
+      14.0,
+      29.0
+     ]
+    ],
+    "blur": [
+     {
+      "x": 0,
+      "y": 268,
+      "w": 1280,
+      "h": 66,
+      "finding": 1
+     },
+     {
+      "x": 132,
+      "y": 318,
+      "w": 732,
+      "h": 154,
+      "finding": 2
+     }
+    ],
+    "leaks": [
+     {
+      "finding": 0,
+      "how": "heard"
+     }
+    ],
+    "heard": [
+     {
+      "span": [
+       12.0,
+       31.0
+      ],
+      "said": "We only have ten minutes. Sure, stay",
+      "values": [],
+      "usd": 0.0001099
+     }
+    ],
+    "seen": [
+     {
+      "t": 42.5,
+      "readable": [],
+      "usd": 0.000187192,
+      "frame": "mtgB.clean.relook_42.5.jpg"
+     }
+    ],
+    "widen_s": {
+     "0": 5.0
+    },
+    "grow_box": {
+     "1": 0.5
+    }
+   },
+   {
+    "round": 2,
+    "mute": [
+     [
+      11.5,
+      31.5
+     ]
+    ],
+    "blur": [
+     {
+      "x": 0,
+      "y": 268,
+      "w": 1280,
+      "h": 66,
+      "finding": 1
+     },
+     {
+      "x": 132,
+      "y": 318,
+      "w": 732,
+      "h": 154,
+      "finding": 2
+     }
+    ],
+    "leaks": [],
+    "heard": [
+     {
+      "span": [
+       9.5,
+       33.5
+      ],
+      "said": "Day. Yes, sorry. We create the account,",
+      "values": [],
+      "usd": 8.76e-05
+     }
+    ],
+    "seen": [
+     {
+      "t": 42.5,
+      "readable": [],
+      "usd": 0.0002403,
+      "frame": "mtgB.clean.relook_42.5.jpg"
+     }
+    ],
+    "widen_s": {
+     "0": 5.0
+    },
+    "grow_box": {
+     "1": 0.5
+    }
+   }
+  ]
+ },
+ "clean_copy": "mtgB.clean.mp4",
+ "verdict": "hold"
+}

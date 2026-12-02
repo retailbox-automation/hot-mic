@@ -1,0 +1,200 @@
+{
+ "mask": {
+  "mute": [
+   [
+    74.0,
+    83.5
+   ]
+  ],
+  "blur": [
+   {
+    "start": 18.5,
+    "end": 26.5,
+    "x": 1106,
+    "y": 620,
+    "w": 810,
+    "h": 458,
+    "why": "card_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 129.0,
+    "end": 137.0,
+    "x": 0,
+    "y": 674,
+    "w": 1920,
+    "h": 42,
+    "why": "key_on_screen",
+    "finding": 2
+   },
+   {
+    "start": 159.0,
+    "end": 167.0,
+    "x": 902,
+    "y": 680,
+    "w": 1016,
+    "h": 74,
+    "why": "password_on_screen",
+    "finding": 3
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 810x458 at 1106,620 19.5–25.5s (card_on_screen)",
+   "mute 77.0–82.5s (spoken_password)",
+   "blur 1920x42 at 0,674 130.0–136.0s (key_on_screen)",
+   "blur 1016x74 at 902,680 160.0–166.0s (password_on_screen)"
+  ]
+ },
+ "mask_check": {
+  "rounds": 2,
+  "clean_of_secrets": true,
+  "log": [
+   {
+    "round": 0,
+    "mute": [
+     [
+      74.0,
+      83.5
+     ]
+    ],
+    "blur": [
+     {
+      "x": 1106,
+      "y": 620,
+      "w": 810,
+      "h": 458,
+      "finding": 0
+     },
+     {
+      "x": 0,
+      "y": 674,
+      "w": 1920,
+      "h": 42,
+      "finding": 2
+     },
+     {
+      "x": 1124,
+      "y": 696,
+      "w": 794,
+      "h": 42,
+      "finding": 3
+     }
+    ],
+    "leaks": [
+     {
+      "finding": 3,
+      "how": "seen"
+     }
+    ],
+    "heard": [
+     {
+      "span": [
+       72.0,
+       85.5
+      ],
+      "said": "That doesn't match the sender. Last rail stops it before it's sent.",
+      "values": [],
+      "usd": 0.0001165
+     }
+    ],
+    "seen": [
+     {
+      "t": 22.5,
+      "readable": [],
+      "usd": 0.000383692,
+      "frame": "awxH.clean.relook_22.5.jpg"
+     },
+     {
+      "t": 133.0,
+      "readable": [],
+      "usd": 0.000304692,
+      "frame": "awxH.clean.relook_133.0.jpg"
+     },
+     {
+      "t": 163.0,
+      "readable": [
+       "Indigo-Lantern-58"
+      ],
+      "usd": 0.000347192,
+      "frame": "awxH.clean.relook_163.0.jpg"
+     }
+    ],
+    "widen_s": {},
+    "grow_box": {
+     "3": 0.5
+    }
+   },
+   {
+    "round": 1,
+    "mute": [
+     [
+      74.0,
+      83.5
+     ]
+    ],
+    "blur": [
+     {
+      "x": 1106,
+      "y": 620,
+      "w": 810,
+      "h": 458,
+      "finding": 0
+     },
+     {
+      "x": 0,
+      "y": 674,
+      "w": 1920,
+      "h": 42,
+      "finding": 2
+     },
+     {
+      "x": 902,
+      "y": 680,
+      "w": 1016,
+      "h": 74,
+      "finding": 3
+     }
+    ],
+    "leaks": [],
+    "heard": [
+     {
+      "span": [
+       72.0,
+       85.5
+      ],
+      "said": "That doesn't match the sender. ... stops it before it's sent.",
+      "values": [],
+      "usd": 7.4e-05
+     }
+    ],
+    "seen": [
+     {
+      "t": 22.5,
+      "readable": [],
+      "usd": 0.000104644,
+      "frame": "awxH.clean.relook_22.5.jpg"
+     },
+     {
+      "t": 133.0,
+      "readable": [],
+      "usd": 4.6144e-05,
+      "frame": "awxH.clean.relook_133.0.jpg"
+     },
+     {
+      "t": 163.0,
+      "readable": [],
+      "usd": 0.000318692,
+      "frame": "awxH.clean.relook_163.0.jpg"
+     }
+    ],
+    "widen_s": {},
+    "grow_box": {
+     "3": 0.5
+    }
+   }
+  ]
+ },
+ "clean_copy": "awxH.clean.mp4",
+ "verdict": "hold"
+}

@@ -38,7 +38,7 @@ pytest                                                 # offline tests
 ## Re-check on real runs
 
 <!-- recheck-count:start -->
-re-check widened the mask in K of N real runs
+On real runs the re-check widened the mask in 3 of 8 held recordings (`v10-38cbe33` and `ho1-v10-38cbe33`; 8 of 8 clean after the re-check; counted by `python -m hotmic.tools.recheck_count` from `results/<tag>/<rec>.mask.json`).
 <!-- recheck-count:end -->
 
 Every Ember call goes through `ember_core` (spend ledger, hard stop, trace).

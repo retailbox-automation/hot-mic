@@ -1,0 +1,258 @@
+{
+ "mask": {
+  "mute": [
+   [
+    67.0,
+    76.0
+   ]
+  ],
+  "blur": [
+   {
+    "start": 27.0,
+    "end": 36.0,
+    "x": 132,
+    "y": 320,
+    "w": 732,
+    "h": 92,
+    "why": "card_on_screen",
+    "finding": 0
+   },
+   {
+    "start": 35.0,
+    "end": 42.0,
+    "x": 0,
+    "y": 190,
+    "w": 1280,
+    "h": 70,
+    "why": "key_on_screen",
+    "finding": 1
+   },
+   {
+    "start": 35.0,
+    "end": 42.0,
+    "x": 0,
+    "y": 234,
+    "w": 1280,
+    "h": 70,
+    "why": "key_on_screen",
+    "finding": 2
+   }
+  ],
+  "cut_at": 54.0,
+  "actions": [
+   "blur 732x92 at 132,320 28.0–35.0s (card_on_screen)",
+   "blur 1280x70 at 0,190 36.0–41.0s (key_on_screen)",
+   "blur 1280x70 at 0,234 36.0–41.0s (key_on_screen)",
+   "mute 70.0–75.0s (spoken_password)",
+   "cut everything after 54.0s (last external participant left)"
+  ]
+ },
+ "mask_check": {
+  "rounds": 3,
+  "clean_of_secrets": true,
+  "log": [
+   {
+    "round": 0,
+    "mute": [
+     [
+      67.0,
+      76.0
+     ]
+    ],
+    "blur": [
+     {
+      "x": 132,
+      "y": 320,
+      "w": 732,
+      "h": 92,
+      "finding": 0
+     },
+     {
+      "x": 0,
+      "y": 212,
+      "w": 1280,
+      "h": 28,
+      "finding": 1
+     },
+     {
+      "x": 4,
+      "y": 254,
+      "w": 1274,
+      "h": 28,
+      "finding": 2
+     }
+    ],
+    "leaks": [
+     {
+      "finding": 1,
+      "how": "seen"
+     },
+     {
+      "finding": 2,
+      "how": "seen"
+     }
+    ],
+    "seen": [
+     {
+      "t": 31.5,
+      "readable": [],
+      "usd": 0.000225192,
+      "frame": "mtgA.clean.relook_31.5.jpg"
+     },
+     {
+      "t": 38.5,
+      "readable": [
+       "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+      ],
+      "usd": 0.000203192,
+      "frame": "mtgA.clean.relook_38.5.jpg"
+     },
+     {
+      "t": 38.5,
+      "readable": [
+       "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+      ],
+      "usd": 9.26e-05,
+      "frame": "mtgA.clean.relook_38.5.jpg"
+     }
+    ],
+    "widen_s": {},
+    "grow_box": {
+     "1": 0.5,
+     "2": 0.5
+    }
+   },
+   {
+    "round": 1,
+    "mute": [
+     [
+      67.0,
+      76.0
+     ]
+    ],
+    "blur": [
+     {
+      "x": 132,
+      "y": 320,
+      "w": 732,
+      "h": 92,
+      "finding": 0
+     },
+     {
+      "x": 0,
+      "y": 200,
+      "w": 1280,
+      "h": 48,
+      "finding": 1
+     },
+     {
+      "x": 0,
+      "y": 244,
+      "w": 1280,
+      "h": 48,
+      "finding": 2
+     }
+    ],
+    "leaks": [
+     {
+      "finding": 1,
+      "how": "seen"
+     },
+     {
+      "finding": 2,
+      "how": "seen"
+     }
+    ],
+    "seen": [
+     {
+      "t": 31.5,
+      "readable": [],
+      "usd": 0.0001071,
+      "frame": "mtgA.clean.relook_31.5.jpg"
+     },
+     {
+      "t": 38.5,
+      "readable": [
+       "WJaLRXUTnFEM1/K/MDENG/DPXKT1LYEXAMPLEKEY"
+      ],
+      "usd": 0.0002798,
+      "frame": "mtgA.clean.relook_38.5.jpg"
+     },
+     {
+      "t": 38.5,
+      "readable": [
+       "WJaLRXUTnFEM1/K/MDENG/DPXKT1LYEXAMPLEKEY"
+      ],
+      "usd": 0.000256192,
+      "frame": "mtgA.clean.relook_38.5.jpg"
+     }
+    ],
+    "widen_s": {},
+    "grow_box": {
+     "1": 1.0,
+     "2": 1.0
+    }
+   },
+   {
+    "round": 2,
+    "mute": [
+     [
+      67.0,
+      76.0
+     ]
+    ],
+    "blur": [
+     {
+      "x": 132,
+      "y": 320,
+      "w": 732,
+      "h": 92,
+      "finding": 0
+     },
+     {
+      "x": 0,
+      "y": 190,
+      "w": 1280,
+      "h": 70,
+      "finding": 1
+     },
+     {
+      "x": 0,
+      "y": 234,
+      "w": 1280,
+      "h": 70,
+      "finding": 2
+     }
+    ],
+    "leaks": [],
+    "seen": [
+     {
+      "t": 31.5,
+      "readable": [],
+      "usd": 0.0001181,
+      "frame": "mtgA.clean.relook_31.5.jpg"
+     },
+     {
+      "t": 38.5,
+      "readable": [],
+      "usd": 0.000163192,
+      "frame": "mtgA.clean.relook_38.5.jpg"
+     },
+     {
+      "t": 38.5,
+      "readable": [],
+      "usd": 0.000165692,
+      "frame": "mtgA.clean.relook_38.5.jpg"
+     }
+    ],
+    "widen_s": {},
+    "grow_box": {
+     "1": 1.0,
+     "2": 1.0
+    }
+   }
+  ]
+ },
+ "clean_copy": "mtgA.clean.mp4",
+ "verdict": "hold"
+}
