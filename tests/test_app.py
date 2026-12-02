@@ -1,0 +1,178 @@
+"""Offline tests for the Hot Mic screen, the local server, the static export and `check` (no network, no ffmpeg)."""
+import json
+import threading
+import urllib.request
+from pathlib import Path
+
+import pytest
+from PIL import Image
+
+from hotmic.app import check as CK
+from hotmic.app import frames as FR
+from hotmic.app import page as PG
+from hotmic.app import server as SV
+
+
+def sample_report():
+    return {
+        "source": "mtgC.mp4", "duration": 57.25, "frame": [1280, 720], "verdict": "hold", "clean_copy": "mtgC.clean.mp4",
+        "findings": [
+            {"kind": "card_on_screen", "start": 28.5, "end": 32.5, "value": "5105105105105100",
+             "evidence": "5105 1051 0510 5100", "confirmed": True, "reason": "Luhn-valid mastercard number (16 digits)"},
+            {"kind": "password_on_screen", "start": 32.5, "end": 40.5, "value": "Copper-Field-31",
+             "evidence": 'password: "Copper-Field-31"', "confirmed": True, "reason": "a value right after a password word"},
+            {"kind": "spoken_password", "start": 36.0, "end": 40.0, "value": "K9ZQ7",
+             "evidence": "The admin password for this box is spelled K 9 Z Q 7", "confirmed": True, "reason": "password"},
+            {"kind": "spoken_card", "start": 50.0, "end": 52.0, "value": "4000", "evidence": "order four thousand",
+             "confirmed": False, "reason": "4 digits — not a card number length"},
+        ],
+        "exit": {"t": 45.0, "externals": ["hana morita"], "reason": "last external participant left at 45.0s"},
+        "mask": {"mute": [[33.0, 41.0]], "cut_at": 45.0, "actions": ["mute 36.0–40.0s (spoken_password)"],
+                 "blur": [{"start": 27.5, "end": 33.5, "x": 132, "y": 276, "w": 732, "h": 216, "finding": 0},
+                          {"start": 31.5, "end": 41.5, "x": 220, "y": 268, "w": 528, "h": 46, "finding": 1}]},
+        "mask_check": {"rounds": 2, "clean_of_secrets": True, "log": [
+            {"round": 0, "leaks": [{"finding": 2, "how": "heard"}], "widen_s": {"2": 2.5},
+             "heard": [{"span": [31.0, 43.0], "said": "spelled K nine", "values": ["K9"], "usd": 0.0002}],
+             "seen": [{"t": 30.5, "readable": [], "usd": 0.0003}]},
+            {"round": 1, "leaks": [], "widen_s": {"2": 2.5},
+             "heard": [{"span": [28.5, 45.0], "said": "", "values": [], "usd": 0.0002}],
+             "seen": [{"t": 30.5, "readable": [], "usd": 0.0003}]}]},
+        "cost_usd": 0.0041, "calls": [], "chunks": [[0, 57.25]], "audio_windows": 8, "silent_windows": 1,
+    }
+
+
+def test_moments_group_and_hide_the_secret():
+    ms = PG.moments(sample_report())
+    assert [m["kind"] for m in ms] == ["card_on_screen", "password_on_screen", "spoken_password", "after_guest"]
+    assert ms[0]["sub"] == "test card •••• 5100 · passes Luhn check" and ms[0]["action"] == "Blur area"
+    assert ms[2]["sub"] == "heard: “The admin password for this box is spelled …”" and ms[2]["action"] == "Mute audio"
+    assert ms[3]["sub"] == "12 seconds of internal talk" and ms[3]["action"] == "Cut tail"
+    page = PG.render(sample_report(), mode="static")
+    for secret in ("Copper-Field-31", "K9ZQ7", "K 9 Z Q 7", "5105 1051", "5105105105105100"):
+        assert secret not in page
+    assert "4 moments should not leave" in page and "Held — not sent yet" in page and "Sample data" in page
+
+
+def test_recheck_tells_the_widening_story():
+    rc = PG.recheck(sample_report())
+    assert rc["ran"] and rc["clean"] and rc["widened"] and len(rc["rounds"]) == 2
+    assert rc["rounds"][0]["leaks"] == ["part of the password was still audible → mute widened by 2.5 s on each side"]
+    page = PG.render(sample_report())
+    assert "Ember re-watched and re-listened to the clean copy" in page and "caught a gap in its own mask" in page
+
+
+def test_send_blocked_when_recheck_not_clean():
+    rep = sample_report()
+    rep["mask_check"]["clean_of_secrets"] = False
+    assert 'id="send" disabled' in PG.render(rep, mode="server")
+    assert 'id="send" disabled' not in PG.render(sample_report(), mode="server")
+    assert 'id="send" disabled' in PG.render(sample_report(), mode="report")
+
+
+def test_frame_plan_crops_screen_moments_and_skips_cut_frames():
+    p = FR.plan(sample_report())
+    m = p["moments"]
+    assert m[0]["rect"] == (132, 276, 732, 216) and m[0]["after"] == 30.5
+    assert m[2]["rect"] is None
+    assert m[3]["before"] == 48.0 and m[3]["after"] == 44.6        # tail: after the exit in the original; last kept frame
+    box = FR.crop_box((220, 268, 528, 46), 1280, 720)
+    assert abs((box[2] - box[0]) / (box[3] - box[1]) - 1.6) < 0.02 and box[0] >= 0 and box[2] <= 1280
+
+
+def _fake_grab(which, times):
+    return [Image.new("RGB", (1280, 720), (200, 30, 30) if which == "original" else (30, 30, 200)) for _ in times]
+
+
+def make_run(tmp_path):
+    rep = sample_report()
+    rep["app"] = {"title": "Design review", "date": "Tue, Dec 1", "original_name": "mtgC.mp4",
+                  "frames": FR.build(rep, tmp_path, _fake_grab)}
+    (tmp_path / "report.json").write_text(json.dumps(rep))
+    (tmp_path / "mtgC.clean.mp4").write_bytes(b"\0\0\0\x18ftypmp42" + b"0" * 1000)
+    return rep
+
+
+def test_server_serves_page_frames_video_ranges_and_send(tmp_path):
+    rep = make_run(tmp_path)
+    assert sorted(p.name for p in (tmp_path / "frames").iterdir()) == [
+        "m0_after.jpg", "m0_before.jpg", "m1_after.jpg", "m1_before.jpg", "m2_after.jpg", "m2_before.jpg",
+        "m3_after.jpg", "m3_before.jpg", "thumb.jpg"]
+    httpd = SV.ThreadingHTTPServer(("127.0.0.1", 0), SV.make_handler(rep, tmp_path, tmp_path / "outbox"))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    try:
+        html = urllib.request.urlopen(base + "/").read().decode()
+        assert "Send clean version" in html and "frames/m0_before.jpg" in html
+        assert urllib.request.urlopen(base + "/frames/m0_after.jpg").headers["Content-Type"] == "image/jpeg"
+        req = urllib.request.Request(base + "/media/clean.mp4", headers={"Range": "bytes=0-9"})
+        r = urllib.request.urlopen(req)
+        assert r.status == 206 and len(r.read()) == 10
+        for bad in ("/frames/../report.json", "/media/../report.json", "/etc/passwd"):
+            with pytest.raises(urllib.error.HTTPError):
+                urllib.request.urlopen(base + bad)
+        d = json.loads(urllib.request.urlopen(urllib.request.Request(base + "/send", method="POST")).read())
+        box = Path(d["path"])
+        assert box.parent == tmp_path / "outbox"
+        msg = (box / "message.txt").read_text()
+        assert msg.startswith("To: client@example.com") and "Attachment: mtgC.clean.mp4" in msg
+        assert (box / "mtgC.clean.mp4").exists() and "re-checked" in (box / "recipient-report.txt").read_text()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def test_export_is_static_relative_and_marked_replay(tmp_path):
+    run = tmp_path / "run"
+    run.mkdir()
+    make_run(run)
+    (run / "report.json").write_text(json.dumps({**json.loads((run / "report.json").read_text()),
+                                                 "app": {**json.loads((run / "report.json").read_text())["app"],
+                                                         "source_path": str(tmp_path / "secret-folder" / "x.mp4")}}))
+    dest = SV.export(run, tmp_path / "site", note="Replay of a recorded run on Dec 2 — no live model calls")
+    html = (dest / "index.html").read_text()
+    rep = json.loads((dest / "report.json").read_text())
+    assert rep["replayed"] is True and "secret-folder" not in (dest / "report.json").read_text()
+    assert str(tmp_path) not in html and "Replay of a recorded run on Dec 2" in html
+    assert 'const MODE="static"' in html and "fetch(" in html               # static: the button never calls fetch
+    assert (dest / "media" / "mtgC.clean.mp4").exists() and (dest / "frames" / "thumb.jpg").exists()
+    assert (dest / "recipient-report.txt").read_text().startswith("This recording was checked by Hot Mic")
+
+
+def test_check_writes_report_page_and_log(tmp_path, monkeypatch):
+    rec = tmp_path / "mtgC.mp4"
+    rec.write_bytes(b"0")
+    out = tmp_path / "out"
+
+    def fake_scan(path, out_dir, **kw):
+        assert kw["do_mask"] is True and kw["heavy"] is False and kw["work_dir"] == out_dir / "work"
+        return sample_report()
+
+    monkeypatch.setattr(CK.S, "scan", fake_scan)
+    monkeypatch.setattr(CK.FR, "ffmpeg_grab", lambda *a, **k: _fake_grab)
+    monkeypatch.setattr(CK.shutil, "which", lambda b: "/usr/bin/" + b)
+    lines = []
+    rep = CK.check(rec, out, title="Design review", date="Tue, Dec 1", ember=object(), echo=lines.append)
+    log = "\n".join(lines)
+    assert "Findings, each checked by code:" in log and "rejected" in log and "round 2" in log
+    assert "HELD — not sent · 4 moment(s)" in log
+    assert rep["total_usd"] == pytest.approx(0.0041 + 0.001) and rep["replayed"] is False
+    assert (out / "report.json").exists() and (out / "recipient-report.txt").exists()
+    assert "<script></script>" in (out / "report.html").read_text()      # report.html needs no server
+
+
+def test_check_refuses_without_ffmpeg(tmp_path, monkeypatch):
+    rec = tmp_path / "a.mp4"
+    rec.write_bytes(b"0")
+    monkeypatch.setattr(CK.shutil, "which", lambda b: None)
+    with pytest.raises(SystemExit, match="ffmpeg"):
+        CK.check(rec, tmp_path / "o", ember=object())
+
+
+def test_cli_help_has_no_internal_names(capsys):
+    from hotmic.__main__ import main
+    for args in (["--help"], ["check", "--help"], ["serve", "--help"], ["export", "--help"]):
+        with pytest.raises(SystemExit):
+            main(args)
+    out = capsys.readouterr().out.lower()
+    for word in ("mini", "vault", "infisical", "queue"):
+        assert word not in out

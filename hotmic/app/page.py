@@ -1,0 +1,376 @@
+"""The Hot Mic screen: one page built from a check result (report.json).
+
+Layout (top to bottom): the held email with the recording → one card per moment that should not leave
+(time, what, the evidence with the secret hidden, before → after frames of the real recording, the action
+taken) → what Ember found when it re-watched and re-listened to the clean copy → Send clean version.
+Everything is escaped; the page has no external requests.
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+
+from ..verify import SCREEN, SPOKEN
+
+# public test numbers of card networks / payment sandboxes: shown as "test card"
+TEST_CARDS = {"4242424242424242", "4111111111111111", "4000056655665556", "4012888888881881", "5555555555554444",
+              "5105105105105100", "2223003122003222", "378282246310005", "371449635398431", "6011111111111117",
+              "6011000990139424", "3530111333300000", "3566002020360505", "30569309025904", "6200000000000005"}
+
+TITLES = {"spoken_password": "Password spoken", "spoken_card": "Card number spoken", "spoken_key": "Key read aloud",
+          "card_on_screen": "Card number on screen", "key_on_screen": "Key on screen",
+          "password_on_screen": "Password on screen", "after_guest": "Talk after guest left"}
+ACTIONS = {"spoken": "Mute audio", "screen": "Blur area", "after_guest": "Cut tail"}
+DONE = {"spoken": "Muted", "screen": "Blurred", "after_guest": "Cut"}
+
+
+def esc(s) -> str:
+    return html.escape(str(s if s is not None else ""), quote=True)
+
+
+def mmss(t: float | None) -> str:
+    if t is None:
+        return "–"
+    t = max(0, int(round(float(t))))
+    return f"{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}" if t >= 3600 else f"{t // 60:02d}:{t % 60:02d}"
+
+
+def length(t: float) -> str:
+    t = int(round(float(t)))
+    return f"{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}" if t >= 3600 else f"{t // 60}:{t % 60:02d}"
+
+
+def span_words(seconds: float) -> str:
+    s = int(round(seconds))
+    if s < 90:
+        return f"{s} seconds"
+    return f"{round(s / 60)} minutes"
+
+
+def short(value: str) -> str:
+    v = value or ""
+    return v[:4] + "••••" + v[-2:] if len(v) > 8 else "••••"
+
+
+def hide_in_evidence(evidence: str, value: str) -> str:
+    """The words before the secret, then '…': 'the staging password is …'."""
+    ev = (evidence or "").strip()
+    chars = [c for c in (value or "") if c.isalnum()]
+    if ev and len(chars) >= 3:
+        pat = r"[\W_]*".join(re.escape(c) for c in chars[:3])
+        m = re.search(pat, ev, flags=re.I)
+        if m:
+            head = ev[:m.start()].rstrip(" :=\"'")
+            words = head.split()
+            return " ".join(words[-8:]) + " …"
+    digits = re.sub(r"\D", "", value or "")
+    if len(digits) >= 3:
+        m = re.search(r"[\W_]*".join(digits[:3]), ev)
+        if m:
+            return " ".join(ev[:m.start()].split()[-8:]) + " …"
+    return "…"
+
+
+def card_line(value: str, reason: str) -> str:
+    digits = re.sub(r"\D", "", value or "")
+    kind = "test card" if digits in TEST_CARDS else "card"
+    luhn = " · passes Luhn check" if "Luhn" in (reason or "") else ""
+    return f"{kind} •••• {digits[-4:]}{luhn}"
+
+
+def moments(rep: dict) -> list[dict]:
+    """Confirmed findings (indexed in the order of confirmed findings, as the mask plan does) grouped into what
+    the person sees: screen findings of the same kind that overlap in
+    time are one moment (a key id and its secret on one screen); the after-guest tail is the last one."""
+    conf = [(ci, f) for ci, f in enumerate(f for f in rep.get("findings", []) if f.get("confirmed"))]
+    cut = (rep.get("mask") or {}).get("cut_at")
+    out: list[dict] = []
+    for i, f in conf:
+        kind = f["kind"]
+        mod = "spoken" if kind in SPOKEN else "screen"
+        prev = out[-1] if out else None
+        if prev and mod == "screen" and prev["kind"] == kind and f["start"] <= prev["end"] + 0.5:
+            prev["end"], prev["ci"] = max(prev["end"], f["end"]), prev["ci"] + [i]
+            continue
+        if kind in ("card_on_screen", "spoken_card"):
+            sub = card_line(f.get("value", ""), f.get("reason", ""))
+            if kind == "spoken_card":
+                sub = "heard: " + sub
+        elif mod == "spoken":
+            sub = f"heard: “{hide_in_evidence(f.get('evidence') or f.get('context', ''), f.get('value', ''))}”"
+        elif kind == "password_on_screen":
+            sub = f"shown: {short(f.get('value', ''))} · after a password field"
+        else:
+            sub = f"{short(f.get('value', ''))} · {f.get('reason', '')}"
+        action_done = ACTIONS[mod]
+        inside_cut = cut is not None and f["start"] >= cut
+        out.append({"kind": kind, "mod": mod, "start": f["start"], "end": f["end"], "title": TITLES.get(kind, kind),
+                    "sub": sub, "action": action_done, "done": DONE[mod], "ci": [i],
+                    "note": "inside the cut tail" if inside_cut else ""})
+    out.sort(key=lambda m: m["start"])
+    ex = rep.get("exit") or {}
+    if cut is not None:
+        tail = float(rep["duration"]) - float(cut)
+        out.append({"kind": "after_guest", "mod": "after_guest", "start": float(cut), "end": float(rep["duration"]),
+                    "title": TITLES["after_guest"], "sub": f"{span_words(tail)} of internal talk",
+                    "action": ACTIONS["after_guest"], "done": DONE["after_guest"], "ci": [],
+                    "note": ex.get("reason", "")})
+    return out
+
+
+def recheck(rep: dict) -> dict:
+    """What Ember found when it re-watched and re-listened to the clean copy, round by round."""
+    mc = rep.get("mask_check")
+    if not mc:
+        return {"ran": False}
+    conf = [f for f in rep.get("findings", []) if f.get("confirmed")]
+    rounds, usd, n = [], 0.0, 0
+    for e in mc.get("log", []):
+        lines = []
+        for h in e.get("heard", []):
+            a, b = h["span"]
+            usd, n = usd + h.get("usd", 0), n + 1
+            said = (h.get("said") or "").strip()
+            lines.append({"how": "heard", "at": f"{mmss(a)}–{mmss(b)}",
+                          "text": f"re-listened {mmss(a)}–{mmss(b)}: " + (f"“{said[:90]}”" if said else "silence")})
+        for s in e.get("seen", []):
+            usd, n = usd + s.get("usd", 0), n + 1
+            lines.append({"how": "seen", "at": mmss(s["t"]),
+                          "text": f"re-watched the frame at {mmss(s['t'])}: "
+                                  + ("nothing readable" if not s.get("readable") else
+                                     f"{len(s['readable'])} value(s) still readable")})
+        leaks = []
+        for lk in e.get("leaks", []):
+            f = conf[lk["finding"]] if lk["finding"] < len(conf) else {}
+            what = TITLES.get(f.get("kind", ""), "a secret").lower()
+            if lk["how"] == "heard":
+                w = (e.get("widen_s") or {}).get(str(lk["finding"]))
+                leaks.append(f"part of the {what.replace(' spoken', '')} was still audible → mute widened"
+                             + (f" by {w:g} s on each side" if w else ""))
+            else:
+                leaks.append(f"part of the {what.replace(' on screen', '')} was still readable → blur area enlarged")
+        rounds.append({"round": e["round"] + 1, "lines": lines, "leaks": leaks})
+    return {"ran": True, "rounds": rounds, "clean": bool(mc.get("clean_of_secrets")), "widened": any(r["leaks"] for r in rounds),
+            "usd": usd, "calls": n}
+
+
+def recipient_report(rep: dict) -> str:
+    """The short note that goes to the recipient with the clean copy (plain text)."""
+    ms = moments(rep)
+    lines = ["This recording was checked by Hot Mic before it was sent.", ""]
+    if not ms:
+        lines.append("Nothing had to be removed.")
+    for m in ms:
+        if m["mod"] == "after_guest":
+            lines.append(f"- Cut the last {span_words(m['end'] - m['start'])} (internal talk after the guest left, from {mmss(m['start'])}).")
+        elif m["note"]:
+            continue
+        else:
+            what = m["title"].lower()
+            lines.append(f"- {m['done']} {mmss(m['start'])}–{mmss(m['end'])}: {what}.")
+    rc = recheck(rep)
+    if rc["ran"]:
+        lines += ["", "The clean copy was re-checked by watching and listening to it again: "
+                  + ("nothing sensitive was readable or audible." if rc["clean"] else "something may still be audible.")]
+    return "\n".join(lines) + "\n"
+
+
+CSS = """
+:root{--bg:#fbf7f4;--ink:#1b1414;--muted:#6b6262;--red:#c8202a;--pink:#fde3e3;--line:#eadfdb;--card:#fffdfb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:18px 22px 28px;position:relative}
+.brand{position:absolute;left:36px;top:10px;font-size:40px;font-weight:800;letter-spacing:-.5px}
+header{text-align:center}
+.meta{font-size:30px;font-weight:500;margin-top:2px}
+h1{font-size:56px;line-height:1.1;margin:8px 0 6px;font-weight:800;letter-spacing:-.5px}
+.pill{display:inline-block;background:var(--pink);color:var(--red);font-weight:600;font-size:31px;padding:2px 24px;border-radius:12px}
+.pill.ok{background:#e3f4e8;color:#17793b}
+.mail{position:relative;margin:14px 44px 0;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 30px 20px 30px;display:grid;grid-template-columns:110px 1fr;column-gap:20px}
+.env{width:62px;height:44px;margin-top:10px}
+.hdr{font-size:27px;line-height:1.45}.hdr b{font-weight:700}
+.rule{grid-column:2;border-top:2px solid var(--line);margin:12px 0 18px}
+.att{grid-column:2;display:flex;align-items:center;gap:36px}
+.thumb{position:relative;width:368px;height:176px;border:3px solid #1b1414;border-radius:10px;overflow:hidden;background:#222}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.dur{position:absolute;left:6px;bottom:6px;background:rgba(20,20,20,.85);color:#fff;font-size:19px;padding:2px 10px 2px 8px;border-radius:6px}
+.dur:before{content:"▶";margin-right:8px;font-size:15px}
+.attname{font-size:20px;color:var(--muted);line-height:1.6}.attname b{color:var(--ink);font-weight:600}
+.stamp{position:absolute;right:70px;top:128px;transform:rotate(-7deg);border:7px solid var(--red);background:var(--pink);color:var(--red);font-size:52px;font-weight:800;padding:4px 26px;border-radius:16px;letter-spacing:-.5px}
+.stamp.ok{border-color:#17793b;background:#e3f4e8;color:#17793b}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;margin:26px 0 0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 18px 16px;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;gap:18px;align-items:flex-start}
+.cards.dense .top{gap:12px}.cards.dense .ttl{font-size:23px}.cards.dense .sub{font-size:17px}.cards.dense .tc{font-size:21px;padding:2px 10px}
+.cards.dense .card{padding:16px 14px 14px}.cards.dense .btn{width:auto;padding:4px 16px;font-size:21px}
+.tc{background:var(--pink);color:var(--red);font-weight:600;font-size:24px;padding:3px 13px;border-radius:9px;font-variant-numeric:tabular-nums}
+.ttl{font-size:27px;font-weight:700;line-height:1.1}
+.sub{font-size:20px;color:var(--muted);margin-top:6px}
+.ba{display:grid;grid-template-columns:1fr 30px 1fr;align-items:end;margin:18px 0 20px;align-self:end}
+.arrow{text-align:center;font-size:30px;color:#4a4040}
+.fr{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:16/10;background:#ece4f3}
+.fr img{width:100%;height:100%;object-fit:cover;display:block}
+.fr.after img{filter:saturate(.85)}
+.ovl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(40,36,48,.45)}
+.ovl svg{width:64px;height:64px}
+.cutline{position:absolute;top:0;bottom:0;right:16%;border-right:3px dashed #fff}
+.cutlbl{position:absolute;left:8px;bottom:6px;color:#fff;font-size:15px;background:rgba(20,20,20,.6);padding:1px 7px;border-radius:5px}
+.act{display:flex;align-items:center;gap:16px}
+.chk{width:40px;height:40px;border-radius:7px;background:var(--red);display:flex;align-items:center;justify-content:center;flex:none;border:0;cursor:pointer}
+.chk svg{width:26px;height:26px}
+.chk.off{background:#fff;border:3px solid var(--red)}.chk.off svg{display:none}
+.lbl{flex:1;font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border:3px solid var(--red);color:var(--red);background:#fff;font-weight:600;font-size:25px;border-radius:12px;padding:4px 0;width:212px;text-align:center;cursor:pointer;font-family:inherit}
+.btn.on{background:var(--pink)}
+.recheck{margin:22px 0 0;background:var(--card);border:2px solid var(--line);border-left:8px solid #17793b;border-radius:18px;padding:16px 24px}
+.recheck.warn{border-left-color:var(--red)}
+.recheck h2{margin:0 0 6px;font-size:23px;line-height:1.2}
+.recheck{display:grid;grid-template-columns:400px 1fr;column-gap:26px;align-items:start}
+.recheck .rounds{font-size:17px;color:#3d3535}
+.recheck .rnd{margin:2px 0 4px}.recheck .rnd b{color:var(--ink)}.recheck .leak{color:var(--red);font-weight:600}
+.recheck .fin{margin-top:6px;font-size:19px;font-weight:600}
+.recheck .fin.ok{color:#17793b}
+footer{display:grid;grid-template-columns:1fr auto auto 1fr;align-items:center;gap:48px;margin-top:24px}
+footer .send{grid-column:2}
+.send{background:var(--red);color:#fff;border:0;border-radius:14px;font-size:38px;font-weight:600;padding:12px 62px;cursor:pointer;font-family:inherit}
+.send:disabled{opacity:.5;cursor:default}
+.play{font-size:30px;color:#3d3535;text-decoration:underline;background:none;border:0;cursor:pointer;font-family:inherit}
+.play:disabled{color:#aaa;cursor:default}
+.sample{justify-self:end;align-self:end;color:var(--muted);font-size:15px;text-align:right;line-height:1.5;white-space:nowrap}
+.sample b{font-weight:400;font-size:20px}
+.sent{margin:26px 44px 0;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px 30px}
+.sent pre{white-space:pre-wrap;font:18px/1.5 inherit;font-family:inherit;margin:8px 0 0;color:#3d3535}
+.sent .path{font-size:16px;color:var(--muted);margin-top:10px}
+dialog{border:0;border-radius:16px;padding:0;background:#111}dialog video{display:block;max-width:86vw;max-height:80vh}
+dialog form{position:absolute;right:8px;top:6px}dialog button{font-size:22px;background:#fff;border:0;border-radius:8px;cursor:pointer}
+"""
+
+ENVELOPE = ('<svg class="env" viewBox="0 0 62 44" fill="none" stroke="#c8202a" stroke-width="5" stroke-linejoin="round">'
+            '<rect x="3" y="3" width="56" height="38" rx="6"/><path d="M5 7l26 19 26-19"/></svg>')
+TICK = '<svg viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="4"><path d="M5 13.5l5.5 5.5L21 7.5"/></svg>'
+MUTE = ('<svg viewBox="0 0 64 64" fill="#fff"><path d="M8 24h11l15-12v40L19 40H8z"/>'
+        '<path d="M42 24l14 16M56 24L42 40" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>')
+SCISSORS = ('<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round">'
+            '<circle cx="16" cy="46" r="8"/><circle cx="48" cy="46" r="8"/><path d="M21 40L46 10M43 40L18 10"/></svg>')
+
+
+def _frame(src: str | None, cls: str, overlay: str = "", label: str = "") -> str:
+    img = f'<img src="{esc(src)}" alt="">' if src else ""
+    return f'<div class="fr {cls}">{img}{overlay}{f"<span class=cutlbl>{esc(label)}</span>" if label else ""}</div>'
+
+
+def _card(m: dict, fr: dict, k: int) -> str:
+    before, after = fr.get("before"), fr.get("after")
+    if m["mod"] == "spoken":
+        after_html = _frame(after or before, "after", f'<div class="ovl">{MUTE}</div>',
+                            "cut with the tail" if m["note"] else "")
+    elif m["mod"] == "after_guest":
+        after_html = _frame(after, "after", f'<div class="ovl">{SCISSORS}</div><div class="cutline"></div>',
+                            f"ends at {mmss(m['start'])}")
+    else:
+        after_html = _frame(after, "after")
+    label = {"spoken": f"{mmss(m['start'])}–{mmss(m['end'])}",
+             "screen": f"{mmss(m['start'])}–{mmss(m['end'])}",
+             "after_guest": f"after {mmss(m['start'])}"}[m["mod"]]
+    if m["note"] and m["mod"] != "after_guest":
+        label += " · " + m["note"]
+    return (f'<section class="card" data-k="{k}"><div class="top"><span class="tc">{mmss(m["start"])}</span><div>'
+            f'<div class="ttl">{esc(m["title"])}</div><div class="sub">{esc(m["sub"])}</div></div></div>'
+            f'<div class="ba">{_frame(before, "before")}<div class="arrow">→</div>{after_html}</div>'
+            f'<div class="act"><button class="chk" aria-label="included in the clean copy" title="Included in the clean copy">{TICK}</button>'
+            f'<span class="lbl">{esc(label)}</span>'
+            f'<button class="btn on" data-k="{k}">{esc(m["action"])}</button></div></section>')
+
+
+def render(rep: dict, *, mode: str = "server", sent_path: str = "") -> str:
+    """mode: "server" — `hotmic serve` (Send writes to the local outbox through POST /send);
+    "static" — a file that works from file:// or any static host (Send shows the sent screen, nothing leaves);
+    "report" — report.html next to a check result (no buttons that need a server)."""
+    app = rep.get("app") or {}
+    frames = app.get("frames") or {}
+    ms = moments(rep)
+    n = len(ms)
+    rc = recheck(rep)
+    held = rep.get("verdict") == "hold"
+    title = app.get("title") or rep.get("source", "Recording")
+    meta = " · ".join(x for x in (title, app.get("date"), length(rep.get("duration", 0))) if x)
+    plural = "s" if n != 1 else ""
+    if held:
+        head = f'<h1>{n} moment{plural} should not leave</h1><span class="pill">Held — not sent yet</span>'
+    else:
+        head = '<h1>Nothing should stop this recording</h1><span class="pill ok">Clear to send</span>'
+    sent_head = '<h1>Sent: clean version + report</h1><span class="pill ok">Clean copy delivered — the original stays here</span>'
+    att = app.get("original_name") or rep.get("source", "")
+    thumb = f'<img src="{esc(frames["thumb"])}" alt="">' if frames.get("thumb") else ""
+    stamp = (f'<div class="stamp">Held — {n} moment{plural}</div>' if held else '<div class="stamp ok">Clear</div>')
+    mail = (f'<div class="mail">{ENVELOPE}<div class="hdr"><b>To:</b> {esc(app.get("to", "client@example.com"))}<br>'
+            f'<b>Subject:</b> {esc(app.get("subject", "Recap and recording from today"))}</div><div class="rule"></div>'
+            f'<div class="att"><div class="thumb">{thumb}<span class="dur">{length(rep.get("duration", 0))}</span></div>'
+            f'<div class="attname"><b id="attname">{esc(att)}</b><br>Recap draft attached</div></div>'
+            f'<span id="stamp">{stamp}</span></div>')
+    body = [f'<div class="brand">Hot Mic</div><header><div class="meta">{esc(meta)}</div>'
+            f'<div id="head">{head}</div></header>', mail]
+    fm = frames.get("moments") or []
+    review = [f'<div class="cards{" dense" if n >= 4 else ""}">' + "".join(_card(m, fm[k] if k < len(fm) else {}, k) for k, m in enumerate(ms))
+              + "</div>"]
+    if rc["ran"]:
+        rows = []
+        for r in rc["rounds"]:
+            parts = [esc(x["text"]) for x in r["lines"]]
+            parts += [f'<span class="leak">{esc(x)}</span>' for x in r["leaks"]]
+            rows.append(f'<div class="rnd"><b>Round {r["round"]}</b> — ' + " · ".join(parts) + "</div>")
+        fin = ("Clean copy: nothing readable or audible." if rc["clean"] else
+               "Something is still audible or readable — not sent, needs a person.")
+        caught = " Hot Mic caught a gap in its own mask and closed it." if rc["widened"] and rc["clean"] else ""
+        review.append(f'<section class="recheck{"" if rc["clean"] else " warn"}"><div><h2>Ember re-watched and '
+                      f're-listened to the clean copy</h2><div class="fin{" ok" if rc["clean"] else ""}">{esc(fin + caught)}'
+                      f'</div></div><div class="rounds">{"".join(rows)}</div></section>')
+    body.append('<div id="review">' + "".join(review) + "</div>")
+    where = {"server": "Saved to the local outbox: ", "static": "Replay: nothing was sent. ", "report": ""}[mode]
+    clean_name = rep.get("clean_copy") or ""
+    body.append(f'<div class="sent" id="sentbox" hidden><b>Report sent with the clean copy'
+                f'{" (" + esc(clean_name) + ")" if clean_name else ""}</b><pre>{esc(recipient_report(rep))}</pre>'
+                f'<div class="path"><span id="sentpath">{esc(where + sent_path)}</span> No real email is sent by this page.</div></div>')
+    can_send = mode != "report" and (not held or (rc.get("clean", False) if rc["ran"] else False))
+    orig = app.get("original_url")
+    clean_url = app.get("clean_url")
+    sample = "<b>Sample data</b>"
+    if rep.get("replayed"):
+        sample = esc(app.get("replay_note") or "Replay of a recorded run — no live model calls") + "<br><b>Sample data</b>"
+    body.append(f'<footer><button class="send" id="send"{"" if can_send else " disabled"}>Send clean version</button>'
+                f'<button class="play" id="play"{"" if orig and mode != "report" else " disabled"}>Play original</button>'
+                f'<div class="sample">{sample}</div></footer>')
+    if orig:
+        body.append(f'<dialog id="dlg"><form method="dialog"><button>✕</button></form>'
+                    f'<video controls preload="none" src="{esc(orig)}" data-clean="{esc(clean_url or "")}"></video></dialog>')
+    js = """
+const MODE=%s, SENT_HEAD=%s, CLEAN_NAME=%s;
+const send=document.getElementById('send');
+const blocked=send&&send.disabled;
+document.querySelectorAll('.chk').forEach(b=>b.addEventListener('click',()=>{b.classList.toggle('off');
+ const on=!document.querySelector('.chk.off');
+ if(send&&!blocked){send.disabled=!on;send.title=on?'':'Every moment must be removed before sending';}}));
+function showSent(path){document.getElementById('review').hidden=true;document.getElementById('sentbox').hidden=false;
+ document.getElementById('head').innerHTML=SENT_HEAD;document.getElementById('stamp').innerHTML='<div class="stamp ok">Sent — clean copy</div>';
+ if(path)document.getElementById('sentpath').textContent='Saved to the local outbox: '+path+'.';
+ if(CLEAN_NAME)document.getElementById('attname').textContent=CLEAN_NAME;
+ const v=document.querySelector('dialog video');
+ if(v&&v.dataset.clean){v.src=v.dataset.clean;document.getElementById('play').textContent='Play clean copy';}
+ send.textContent='Sent';send.disabled=true;window.scrollTo(0,0);}
+if(send)send.addEventListener('click',async()=>{
+ if(MODE==='static'){showSent('');return;}
+ send.disabled=true;send.textContent='Sending…';
+ try{const r=await fetch('send',{method:'POST'});const d=await r.json();if(r.ok){showSent(d.path);}else{send.textContent='Failed';}}
+ catch(e){send.textContent='Failed';}});
+const play=document.getElementById('play'),dlg=document.getElementById('dlg');
+if(play&&dlg)play.addEventListener('click',()=>{dlg.showModal();dlg.querySelector('video').play();});
+""" % (json.dumps(mode), json.dumps(sent_head), json.dumps(clean_name))
+    return ("<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width'>"
+            f"<title>Hot Mic — {esc(title)}</title><style>{CSS}</style></head><body><div class=wrap>"
+            + "".join(body) + f"</div><script>{js if mode != 'report' else ''}</script></body></html>")
+
+
+def page_data(rep: dict) -> str:
+    """Machine-readable summary embedded for tests and the CLI."""
+    return json.dumps({"moments": moments(rep), "recheck": recheck(rep)}, ensure_ascii=False)

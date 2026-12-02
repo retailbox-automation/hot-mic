@@ -1,0 +1,96 @@
+"""`python -m hotmic check <file.mp4>`: the whole loop on one recording, with a readable terminal log.
+
+Ember watches and listens (scan) → code checks every finding → ffmpeg makes the clean copy → Ember re-watches
+and re-listens to the clean copy (the mask widens if anything is still there) → real frames for the screen →
+report.json, report.html, recipient-report.txt in the output folder. Nothing is sent anywhere.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import shutil
+import time
+from pathlib import Path
+
+from ember_core import EmberClient
+
+from .. import scan as S
+from . import frames as FR
+from . import page as PG
+
+DEFAULT_LANE, DEFAULT_BUDGET = "hotmic-check", "1.00"
+
+
+def _say(echo, msg: str = "") -> None:
+    echo(msg)
+
+
+def check(path: Path, out: Path, *, title: str | None = None, date: str | None = None,
+          to: str = "client@example.com", subject: str = "Recap and recording from today",
+          internal_orgs=S.INTERNAL_ORGS, heavy: bool = False, lane: str = DEFAULT_LANE,
+          budget: str = DEFAULT_BUDGET, ember: EmberClient | None = None, echo=print) -> dict:
+    path, out = Path(path).resolve(), Path(out).resolve()
+    if not path.exists():
+        raise SystemExit(f"not found: {path}")
+    if path.suffix.lower() != ".mp4":
+        raise SystemExit("Hot Mic checks .mp4 recordings (video with its sound track)")
+    if not heavy:
+        missing = [b for b in ("ffmpeg", "ffprobe") if not shutil.which(b)]
+        if missing:
+            raise SystemExit(f"{' and '.join(missing)} not found on PATH — install ffmpeg first")
+    out.mkdir(parents=True, exist_ok=True)
+    ember = ember or EmberClient(lane=lane, lane_budget_usd=budget)
+    t0 = time.time()
+    _say(echo, f"Hot Mic · {path.name}")
+    _say(echo, "Ember is watching and listening to the whole recording (video and sound in one input)…")
+    rep = S.scan(path, out, internal_orgs=internal_orgs, do_mask=True, ember=ember, heavy=heavy, work_dir=out / "work")
+    _say(echo, f"  {rep['duration']:.0f} s · {len(rep['chunks'])} video chunk(s) · {rep['audio_windows']} audio windows "
+               f"({rep['silent_windows']} silent, skipped) · {len(rep['calls'])} Ember calls · ${rep['cost_usd']:.4f}")
+    _say(echo, "")
+    _say(echo, "Findings, each checked by code:")
+    if not rep["findings"]:
+        _say(echo, "  none")
+    for f in rep["findings"]:
+        mark = "confirmed" if f["confirmed"] else "rejected "
+        _say(echo, f"  {PG.mmss(f['start'])}–{PG.mmss(f['end'])}  {f['kind']:<19} {mark}  {f['reason']}")
+    _say(echo, f"Participants: {rep['exit']['reason']}.")
+    if rep["mask"]["actions"]:
+        _say(echo, "")
+        _say(echo, "Clean copy (ffmpeg):")
+        for a in rep["mask"]["actions"]:
+            _say(echo, f"  {a}")
+    rc = PG.recheck(rep)
+    if rc["ran"]:
+        _say(echo, "")
+        _say(echo, "Ember re-watched and re-listened to the clean copy:")
+        for r in rc["rounds"]:
+            _say(echo, f"  round {r['round']}")
+            for x in r["lines"]:
+                _say(echo, f"    {x['text']}")
+            for x in r["leaks"]:
+                _say(echo, f"    ! {x}")
+        _say(echo, "  " + ("clean — nothing readable or audible" if rc["clean"] else
+                          "NOT clean — held for a person"))
+    clean = out / rep["clean_copy"] if rep.get("clean_copy") else None
+    grab = FR.ffmpeg_grab(path, clean, out / "work", width=int(rep["frame"][0]), heavy=heavy, lane=S.MEDIA_LANE)
+    frames = FR.build(rep, out, grab)
+    rep["app"] = {"title": title or path.stem, "date": date or dt.date.fromtimestamp(path.stat().st_mtime).strftime("%a, %b %-d"),
+                  "to": to, "subject": subject, "original_name": path.name, "source_path": str(path),
+                  "frames": frames}
+    rep["replayed"] = False
+    rep["recheck_usd"] = round(rc.get("usd", 0.0), 7) if rc["ran"] else 0.0
+    rep["total_usd"] = round(rep["cost_usd"] + rep["recheck_usd"], 7)
+    rep["checked_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rep["wall_s_total"] = round(time.time() - t0, 1)
+    (out / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
+    (out / "report.html").write_text(PG.render(rep, mode="report"))
+    (out / "recipient-report.txt").write_text(PG.recipient_report(rep))
+    _say(echo, "")
+    verdict = {"hold": "HELD — not sent", "clear": "CLEAR to send"}[rep["verdict"]]
+    _say(echo, f"{verdict} · {len(PG.moments(rep))} moment(s) · Ember total ${rep['total_usd']:.4f} "
+               f"(${rep['total_usd'] / max(rep['duration'] / 60, 1e-9):.4f}/min) · {rep['wall_s_total']:.0f} s")
+    _say(echo, f"Report:      {out / 'report.json'}")
+    _say(echo, f"Page:        {out / 'report.html'}   (live: python -m hotmic serve {out})")
+    if clean and clean.exists():
+        _say(echo, f"Clean copy:  {clean}")
+    return rep

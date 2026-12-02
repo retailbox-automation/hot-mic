@@ -1,0 +1,72 @@
+"""Hot Mic — hold a meeting recording before it leaves, remove what should not leave, re-check the clean copy.
+
+    python -m hotmic check <file.mp4> [--out DIR]      # needs a Meta Model API key (META_MODEL_API_KEY) and ffmpeg
+    python -m hotmic serve <DIR>                        # the screen for that result: http://127.0.0.1:8765/
+    python -m hotmic serve --demo                       # a recorded run, replayed: no key, no model calls
+    python -m hotmic export --demo <DEST>               # the replay as a static folder (index.html), no server
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m hotmic", description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    c = sub.add_parser("check", help="check one recording: findings, clean copy, re-check, report")
+    c.add_argument("recording", type=Path)
+    c.add_argument("--out", type=Path, help="output folder (default: <recording>-hotmic next to it)")
+    c.add_argument("--title", help="shown on the screen (default: the file name)")
+    c.add_argument("--date", help="shown on the screen (default: the file date)")
+    c.add_argument("--to", default="client@example.com", help="recipient shown on the held email")
+    c.add_argument("--subject", default="Recap and recording from today")
+    c.add_argument("--internal-org", action="append", help="your organisation as shown on video tiles (repeatable)")
+    c.add_argument("--lane", default=None, help="spend-log name for this run")
+    c.add_argument("--budget", default=None, help="hard stop for this run in USD (default 1.00)")
+    c.add_argument("--queue", action="store_true", help=argparse.SUPPRESS)   # internal: ffmpeg on our job queue
+
+    s = sub.add_parser("serve", help="open the screen for a check result (local only)")
+    s.add_argument("dir", nargs="?", type=Path)
+    s.add_argument("--demo", action="store_true", help="replay the recorded demo run (no key, no model calls)")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8765)
+    s.add_argument("--outbox", type=Path, help="where Send writes (default: <DIR>/outbox, or ./outbox for --demo)")
+
+    e = sub.add_parser("export", help="write the screen as a static folder (works from file://)")
+    e.add_argument("dest", type=Path)
+    e.add_argument("--demo", action="store_true", help="export the recorded demo run")
+    e.add_argument("--from", dest="src", type=Path, help="export this check result folder instead")
+    e.add_argument("--original", type=Path, help="video to play as the original (e.g. a smaller copy)")
+    e.add_argument("--clean", type=Path, help="video to play as the clean copy")
+    e.add_argument("--note", help="replay label shown on the page")
+
+    a = ap.parse_args(argv)
+    if a.cmd == "check":
+        from .app.check import DEFAULT_BUDGET, DEFAULT_LANE, check
+        from .scan import INTERNAL_ORGS
+        out = a.out or a.recording.with_name(a.recording.stem + "-hotmic")
+        check(a.recording, out, title=a.title, date=a.date, to=a.to, subject=a.subject,
+              internal_orgs=tuple(a.internal_org) if a.internal_org else INTERNAL_ORGS, heavy=a.queue,
+              lane=a.lane or DEFAULT_LANE, budget=a.budget or DEFAULT_BUDGET)
+        return 0
+    if a.cmd == "serve":
+        from .app.server import serve
+        if not a.demo and not a.dir:
+            ap.error("give a check result folder, or --demo")
+        serve(a.dir, demo=a.demo, host=a.host, port=a.port, outbox=a.outbox)
+        return 0
+    if a.cmd == "export":
+        from .app.server import DEMO_DIR, export
+        if not a.demo and not a.src:
+            ap.error("give --demo or --from <check result folder>")
+        dest = export(DEMO_DIR if a.demo else a.src, a.dest, original=a.original, clean=a.clean, note=a.note)
+        print(f"static replay written: {dest / 'index.html'}")
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
