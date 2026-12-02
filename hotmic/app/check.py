@@ -81,6 +81,7 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
             rep = {k: v for k, v in earlier.items() if k not in drop}
             rep["findings_from"] = Path(findings_from).name
             if rep["verdict"] == "hold":
+                (out / "work").mkdir(parents=True, exist_ok=True)
                 S.mask_and_check(ember, path, rep, out, heavy=heavy, work=out / "work")
         else:
             rep = S.scan(path, out, internal_orgs=internal_orgs, do_mask=True, ember=ember, heavy=heavy,

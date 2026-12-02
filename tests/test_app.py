@@ -406,7 +406,7 @@ def test_check_findings_from_reuses_detection_and_only_remasks(tmp_path, monkeyp
     calls = []
 
     def fake_mask(ember, path, rep, out_dir, heavy, work):
-        calls.append((path.name, "mask_check" in rep, work == out_dir / "work"))
+        calls.append((path.name, "mask_check" in rep, work == out_dir / "work" and work.is_dir()))
         rep["mask_check"], rep["clean_copy"] = sample_report()["mask_check"], "mtgC.clean.mp4"
 
     monkeypatch.setattr(CK.S, "mask_and_check", fake_mask)
