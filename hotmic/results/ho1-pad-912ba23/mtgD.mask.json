@@ -1,0 +1,86 @@
+{
+ "mask": {
+  "mute": [
+   [
+    16.0,
+    26.0
+   ],
+   [
+    44.0,
+    52.0
+   ]
+  ],
+  "blur": [
+   {
+    "start": 25.0,
+    "end": 30.0,
+    "x": 160,
+    "y": 250,
+    "w": 1058,
+    "h": 70,
+    "why": "key_on_screen",
+    "finding": 1,
+    "scene_cut": 25.0
+   }
+  ],
+  "cut_at": 34.0,
+  "actions": [
+   "mute 19.0–25.0s (spoken_card)",
+   "blur 1058x70 at 160,250 25.0–29.0s (key_on_screen), starts at the picture change 25.00s",
+   "mute 47.0–51.0s (spoken_password)",
+   "cut everything after 34.0s (last external participant left)"
+  ]
+ },
+ "mask_check": {
+  "rounds": 1,
+  "clean_of_secrets": true,
+  "log": [
+   {
+    "round": 0,
+    "mute": [
+     [
+      16.0,
+      26.0
+     ],
+     [
+      44.0,
+      52.0
+     ]
+    ],
+    "blur": [
+     {
+      "x": 160,
+      "y": 250,
+      "w": 1058,
+      "h": 70,
+      "finding": 1
+     }
+    ],
+    "leaks": [],
+    "heard": [
+     {
+      "span": [
+       14.0,
+       28.0
+      ],
+      "said": "Noted. Here are your invoices. Thanks Rosa, and this",
+      "values": [],
+      "usd": 0.0001646
+     }
+    ],
+    "seen": [
+     {
+      "t": 27.5,
+      "readable": [],
+      "usd": 0.000168692,
+      "frame": "mtgD.clean.relook_27.5.jpg"
+     }
+    ],
+    "widen_s": {},
+    "grow_box": {}
+   }
+  ]
+ },
+ "clean_copy": "mtgD.clean.mp4",
+ "verdict": "hold"
+}

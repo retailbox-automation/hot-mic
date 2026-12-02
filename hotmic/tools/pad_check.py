@@ -85,14 +85,14 @@ def get_frames(src: Path, rs, fps: float, frame_hw: tuple[int, int], work: Path,
     cols = 1 if len(ts) * h <= 60000 else 2
     dst = work / f"{name}.tile.jpg"
     media.run(tile_cmd(str(src), str(dst), rs, fps, len(ts), cols), lane=lane, timeout="10m", heavy=True)
+    Image.MAX_IMAGE_PIXELS = None                      # our own tile, tall on purpose
     big = Image.open(dst)
     w = frame_hw[0]
     out = []
     for k in range(len(ts)):
         c, r = k % cols, k // cols
         out.append(big.crop((c * w, r * h, (c + 1) * w, (r + 1) * h)).copy())
-    dst.unlink()
-    return out
+    return out                                           # the tile stays in work/ (own scratch folder) for a second look
 
 
 def ocr(img: Image.Image, tmp: Path) -> list[dict]:
@@ -116,10 +116,28 @@ def ocr(img: Image.Image, tmp: Path) -> list[dict]:
     return words
 
 
-def reads_value(words: list[dict], value: str, run: int = 4) -> bool:
+def value_words(words: list[dict], value: str, run: int = 4) -> list[dict]:
+    """OCR words (one word at a time, 4+ characters) that hold a piece of the value of 4+ characters."""
     v = norm(value)
-    text = "".join(norm(w["text"]) for w in words)
-    return len(v) >= run and any(v[i:i + run] in text for i in range(len(v) - run + 1))
+    grams = {v[i:i + run] for i in range(len(v) - run + 1)}
+    return [w for w in words if len(norm(w["text"])) >= run and any(g in norm(w["text"]) for g in grams)]
+
+
+def reads_value(words: list[dict], value: str, run: int = 4) -> bool:
+    return bool(value_words(words, value, run))
+
+
+def trap_line_ids(words: list[dict], traps: list) -> set:
+    """Line ids of the lines that are numeric hard negatives (a piece of a card number can be part of one: 'ending 4242')."""
+    lines: dict[str, list[str]] = {}
+    for w in words:
+        if w["conf"] >= 60:
+            lines.setdefault(w["line"], []).append(w["text"])
+    return {ln for ln, ws in lines.items() for _, pats in traps if all(re.search(p, " ".join(ws)) for p in pats)}
+
+
+def overlaps(box, rect, pad=6) -> bool:
+    return not (box[2] < rect[0] - pad or box[0] > rect[0] + rect[2] + pad or box[3] < rect[1] - pad or box[1] > rect[1] + rect[3] + pad)
 
 
 def trap_lines(words: list[dict], pats: list[str]) -> bool:
@@ -144,14 +162,23 @@ def analyse(rec: str, blurs: list[dict], findings: list[dict], ts: list[float], 
             continue
         wo, wc = orig_words[k], clean_words[k]
         active = [b for b in blurs if b["start"] <= t <= b["end"]]
-        row = {"t": t, "blurs_on": len(active), "value_read_original": [], "value_read_clean": [], "traps": []}
+        row = {"t": t, "blurs_on": len(active), "value_read_original": [], "value_read_clean": [], "traps": [],
+               "clean_inside_blur": [], "clean_outside_blur": []}
+        skip = trap_line_ids(wc, traps)
+        rects = [(b["x"], b["y"], b["w"], b["h"]) for b in active]
         for b in blurs:
             f = findings[b["finding"]]
             if float(f["start"]) - BEFORE <= t <= float(f["end"]) + AFTER:
                 if reads_value(wo, f.get("value", "")):
                     row["value_read_original"].append(b["finding"])
-                if reads_value(wc, f.get("value", "")):
+                hits = [w for w in value_words(wc, f.get("value", "")) if w["line"] not in skip]
+                if hits:
                     row["value_read_clean"].append(b["finding"])
+                    inside = [w for w in hits if any(overlaps(w["box"], r) for r in rects)]
+                    if inside:
+                        row["clean_inside_blur"].append(b["finding"])
+                    if len(inside) < len(hits):
+                        row["clean_outside_blur"].append(b["finding"])
         if active:
             for label, pats in traps:
                 if trap_lines(wo, pats):
@@ -163,7 +190,11 @@ def analyse(rec: str, blurs: list[dict], findings: list[dict], ts: list[float], 
             "trap_moments_seen": sum(len(r["traps"]) for r in rows),
             "trap_hits": sum(1 for r in rows for x in r["traps"] if not x["readable_in_clean"]),
             "trap_hit_times": sorted({r["t"] for r in rows for x in r["traps"] if not x["readable_in_clean"]}),
-            "clean_read_times": [r["t"] for r in rows if r["value_read_clean"]], "rows": rows}
+            "clean_read_times": [r["t"] for r in rows if r["value_read_clean"]],
+            "moments_clean_inside_blur": sum(1 for r in rows if r["clean_inside_blur"]),
+            "clean_inside_blur_times": [r["t"] for r in rows if r["clean_inside_blur"]],
+            "moments_clean_outside_blur": sum(1 for r in rows if r["clean_outside_blur"]),
+            "clean_outside_blur_times": [r["t"] for r in rows if r["clean_outside_blur"]], "rows": rows}
 
 
 def main(argv=None):
@@ -215,7 +246,8 @@ def main(argv=None):
     (a.out / f"{a.rec}.check.json").write_text(json.dumps(res, indent=1))
     p = res["pad"]
     print(f"{a.rec}: moments {p['moments']} · value read in original {p['moments_value_read_in_original']} · in clean "
-          f"{p['moments_value_read_in_clean']} {p['clean_read_times']} · traps seen {p['trap_moments_seen']} hit {p['trap_hits']} {p['trap_hit_times']}"
+          f"{p['moments_value_read_in_clean']} (inside the blur {p['moments_clean_inside_blur']} {p['clean_inside_blur_times']}, outside "
+          f"{p['moments_clean_outside_blur']} {p['clean_outside_blur_times']}) · traps seen {p['trap_moments_seen']} hit {p['trap_hits']} {p['trap_hit_times']}"
           f" · start moved {differ}", flush=True)
     if isinstance(res["base"], dict):
         b = res["base"]

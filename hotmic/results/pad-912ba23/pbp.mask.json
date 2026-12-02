@@ -1,0 +1,144 @@
+{
+ "mask": {
+  "mute": [
+   [
+    99.0,
+    107.0
+   ],
+   [
+    156.0,
+    164.0
+   ]
+  ],
+  "blur": [
+   {
+    "start": 61.9,
+    "end": 69.0,
+    "x": 1104,
+    "y": 688,
+    "w": 786,
+    "h": 392,
+    "why": "card_on_screen",
+    "finding": 0,
+    "scene_cut": 61.9
+   },
+   {
+    "start": 124.0,
+    "end": 132.0,
+    "x": 0,
+    "y": 722,
+    "w": 1652,
+    "h": 122,
+    "why": "key_on_screen",
+    "finding": 2,
+    "scene_cut": null
+   },
+   {
+    "start": 124.0,
+    "end": 132.0,
+    "x": 0,
+    "y": 760,
+    "w": 1652,
+    "h": 84,
+    "why": "key_on_screen",
+    "finding": 3,
+    "scene_cut": null
+   }
+  ],
+  "cut_at": null,
+  "actions": [
+   "blur 786x392 at 1104,688 62.0–68.0s (card_on_screen), starts at the picture change 61.90s",
+   "mute 102.0–106.0s (spoken_password)",
+   "blur 1652x122 at 0,722 125.0–131.0s (key_on_screen)",
+   "blur 1652x84 at 0,760 125.0–131.0s (key_on_screen)",
+   "mute 159.0–163.0s (spoken_password)"
+  ]
+ },
+ "mask_check": {
+  "rounds": 1,
+  "clean_of_secrets": true,
+  "log": [
+   {
+    "round": 0,
+    "mute": [
+     [
+      99.0,
+      107.0
+     ],
+     [
+      156.0,
+      164.0
+     ]
+    ],
+    "blur": [
+     {
+      "x": 1104,
+      "y": 688,
+      "w": 786,
+      "h": 392,
+      "finding": 0
+     },
+     {
+      "x": 0,
+      "y": 722,
+      "w": 1652,
+      "h": 122,
+      "finding": 2
+     },
+     {
+      "x": 0,
+      "y": 760,
+      "w": 1652,
+      "h": 84,
+      "finding": 3
+     }
+    ],
+    "leaks": [],
+    "heard": [
+     {
+      "span": [
+       97.0,
+       109.0
+      ],
+      "said": "photo and a $300 in belongs to Alexa, the a",
+      "values": [],
+      "usd": 0.0001431
+     },
+     {
+      "span": [
+       154.0,
+       166.0
+      ],
+      "said": "Ready for checkout. Five. On my own thirteen jobs.",
+      "values": [],
+      "usd": 0.0001056
+     }
+    ],
+    "seen": [
+     {
+      "t": 65.45,
+      "readable": [],
+      "usd": 0.0003113,
+      "frame": "pbp.clean.relook_65.5.jpg"
+     },
+     {
+      "t": 128.0,
+      "readable": [],
+      "usd": 0.000314192,
+      "frame": "pbp.clean.relook_128.0.jpg"
+     },
+     {
+      "t": 128.0,
+      "readable": [],
+      "usd": 5.6144e-05,
+      "frame": "pbp.clean.relook_128.0.jpg"
+     }
+    ],
+    "widen_s": {},
+    "grow_box": {}
+   }
+  ]
+ },
+ "clean_copy": "pbp.clean.mp4",
+ "verdict": "hold"
+}
