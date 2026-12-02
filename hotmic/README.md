@@ -98,10 +98,14 @@ No client data and no real people's voices other than our own narration. No real
 ## Run
 
 ```bash
-python -m hotmic.scan recording.mp4 --internal-org RetailBox --mask   # report + clean copy
-python -m hotmic.corpus.build all                                      # rebuild the corpus (macOS say + ffmpeg)
-python -m hotmic.evaluate run --tag v9 && python -m hotmic.evaluate run --set holdout --tag ho1-v9
-pytest tests/test_hotmic.py
+python -m hotmic serve --demo                          # replay of a recorded run: no key, no model calls → http://127.0.0.1:8765/
+python -m hotmic export --demo site/                   # the same screen as a static folder (open site/index.html)
+export META_MODEL_API_KEY=...                          # then, with ffmpeg installed:
+python -m hotmic check meeting.mp4 --out run/          # findings → clean copy → re-check → report.json, report.html
+python -m hotmic serve run/                            # the screen for that result; Send writes to run/outbox/
+python -m hotmic.evaluate run --tag v10 && python -m hotmic.evaluate run --set holdout --tag ho1-v10
+python -m hotmic.tools.maskall --tag v10               # mask + re-check every held recording of a run
+pytest                                                 # offline tests
 ```
 
 Every Ember call goes through `ember_core` (spend ledger, hard stop, trace). Built during the hackathon window.
