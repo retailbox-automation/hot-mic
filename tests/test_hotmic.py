@@ -474,7 +474,7 @@ def test_tts_cache_respeaks_an_edited_line(tmp_path, monkeypatch):
     monkeypatch.setattr(B.subprocess, "run", fake_say)
     p = tmp_path / "tts_mtgA_00.wav"
     B.write_wav(p, np.zeros(800, dtype=np.float32))                 # an old cached line without a sidecar
-    assert len(B.tts("Jonah is with us too.", "Samantha", p)) == 800 and said == []
+    assert len(B.tts("Mara is with us too.", "Samantha", p)) == 800 and said == []
     assert len(B.tts("Jonah is with us too.", "Samantha", p)) == 1600 and said == ["Jonah is with us too."]
     B.tts("Jonah is with us too.", "Samantha", p)
     assert said == ["Jonah is with us too."]

@@ -68,6 +68,8 @@ python -m hotmic serve run/                      # the screen for that result; S
 
 After a check, `python -m hotmic transcribe` and `python -m hotmic notes` write `transcript.json` and `notes.json` next to `report.json`; `python -m hotmic mcp --root <folder>` serves them to agents over stdio, and `python -m hotmic agent <tool> --root <folder> --meeting <id>` prints the same JSON.
 
+Tests and the MCP server need a few packages beyond the standard library: `pip install numpy pillow "mcp<2" pytest`, then `python -m pytest -q` (316 tests). The MCP server is written for the mcp 1.x SDK; mcp 2.x renamed FastMCP and will not start it. The demo and `scripts/recount.py` need none of these.
+
 `check --budget` sets a hard stop in dollars for the run (default 1.00). `--queue` (seen in my demo recording) is my own flag that sends ffmpeg work to a job queue on another machine; you don't need it: `python -m hotmic check` runs ffmpeg locally.
 
 ## Demo (replay, no model calls)
