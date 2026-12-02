@@ -202,8 +202,13 @@ def test_maskall_masks_held_reports_once(tmp_path, monkeypatch):
 
     monkeypatch.setattr(MA.S, "mask_and_check", fake_mask)
     MA.main(["--tag", "t1"])
-    MA.main(["--tag", "t1"])                                  # second run reuses a.mask.json
+    proofs = []
+    import hotmic.tools.proof as P
+    monkeypatch.setattr(P, "main", lambda *a: proofs.append([Path(x).name for x in a]))
+    MA.main(["--tag", "t1", "--proof-dir", str(tmp_path / "proof")])   # second run reuses a.mask.json
     assert calls == [("a.mp4", True, True)]
+    assert proofs == [["a.final-report.json", "a.mp4", "a.clean.mp4", "proof"]]
+    assert json.loads((tmp_path / "proof" / "a-mask-check.json").read_text())["rounds"] == 2
     md = (tmp_path / "results" / "t1" / "MASK.md").read_text()
     assert "1 of 1 held recordings clean after the re-check" in md and "widened in 1" in md
 

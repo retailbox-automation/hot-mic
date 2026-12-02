@@ -43,6 +43,8 @@ def main(argv=None):
     ap.add_argument("--tag", required=True)
     ap.add_argument("--set", default="dev", choices=["dev", "holdout"])
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--proof-dir", type=Path, help="also write <rec>.final-report.json, <rec>-mask-check.json and "
+                    "before/after frames + muted-span levels (tools.proof) there")
     a = ap.parse_args(argv)
     corpus = E.CORPUS / "holdout" if a.set == "holdout" else E.CORPUS
     truth = json.loads((E.HERE / "data" / ("holdout/canaries.json" if a.set == "holdout" else "canaries.json")).read_text())
@@ -61,16 +63,22 @@ def main(argv=None):
         mp = res_dir / f"{rec}.mask.json"
         if rep["verdict"] != "hold":
             continue
+        path = corpus / f"{rec}.mp4"
+        if not path.exists():
+            path = E.SRC / f"{rec}.mp4"
         if mp.exists():
             rep.update(json.loads(mp.read_text()))
         else:
-            path = corpus / f"{rec}.mp4"
-            if not path.exists():
-                path = E.SRC / f"{rec}.mp4"
             S.mask_and_check(ember, path, rep, out_dir, heavy=True, work=out_dir / "work")
             mp.write_text(json.dumps({k: rep[k] for k in ("mask", "mask_check", "clean_copy", "verdict")},
                                      indent=1, ensure_ascii=False))
         rows.append(row(rec, rep))
+        if a.proof_dir:
+            from . import proof as P
+            a.proof_dir.mkdir(parents=True, exist_ok=True)
+            (a.proof_dir / f"{rec}.final-report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
+            (a.proof_dir / f"{rec}-mask-check.json").write_text(json.dumps(rep["mask_check"], indent=1))
+            P.main(a.proof_dir / f"{rec}.final-report.json", path, out_dir / rep["clean_copy"], a.proof_dir)
         print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
     (res_dir / "MASK.md").write_text(summarize(a.tag, rows))
     print(summarize(a.tag, rows))
