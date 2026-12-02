@@ -70,17 +70,24 @@ def test_contract_of_transcript_json(tmp_path):
 
 
 # ---- gate ------------------------------------------------------------------------------------------------
+def _no_clean_copy(r):
+    r["clean_copy"] = None
+
+
 @pytest.mark.parametrize("breaks, why", [
-    (lambda r: r.pop("clean_copy"), "no clean copy"),
+    (_no_clean_copy, "no clean copy"),
     (lambda r: r.pop("mask_check"), "not re-checked"),
     (lambda r: r["mask_check"].update(clean_of_secrets=False), "re-check of the clean copy is not clean"),
 ])
 def test_gate_refuses_without_a_clean_rechecked_copy(tmp_path, breaks, why):
     rep = report()
+    clean = tmp_path / rep["clean_copy"]
+    clean.write_bytes(b"\x00" * 64)
     breaks(rep)
-    doc, ember, _ = run(CLEAN_LINES, tmp_path, rep=rep if "clean_copy" in rep else {**rep, "clean_copy": None})
+    ember = FakeEmber([CLEAN_LINES])
+    doc = TR.transcribe(ember, clean, rep, duration=57.25)
     assert ember.calls == [] and doc["segments"] == [] and doc["check"]["passed"] is False
-    assert any(w in doc["check"]["reasons"][0] for w in (why, "no clean copy"))
+    assert why in doc["check"]["reasons"][0]
 
 
 def test_gate_refuses_the_original(tmp_path):
@@ -150,7 +157,8 @@ def test_line_in_a_muted_span_is_withheld(tmp_path):
 def test_muted_words_rule_alone(tmp_path):
     rep = report()
     rep["mask"]["away"] = [[19.75, 25.75]]
-    rep["transcript"] = [{"t": 20.0, "said": "Between us the margin on tracker licences is double"},
+    # one ~10 s listening window 15–25 s: "tracker" lands at ≈21.1 s and "licences" at ≈22.2 s, both inside the away
+    rep["transcript"] = [{"t": 15.0, "said": "Between us the margin on tracker licences is double"},
                          {"t": 0.0, "said": "Thanks for joining"}]
     seg = {"start": 2.0, "end": 4.0, "speaker": "Ines Calder", "text": "We discussed tracker licences."}
     assert TR.screen_segment(seg, rep, muted=[]) == ["mentions muted talk"]
