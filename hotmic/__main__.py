@@ -8,6 +8,7 @@
     python -m hotmic transcribe <clean.mp4> --report <DIR>/report.json [--out transcript.json]
     python -m hotmic transcript-eval --approach whole chunks --meetings mtgA mtgB --work <DIR>
     python -m hotmic notes <clean.mp4> --report <DIR>/report.json   # recap + decisions + action items (notes.json)
+    python -m hotmic leak-check <export folder> --report <report.json of the original> [--out leak-check.txt]
     python -m hotmic mcp --root <DIR of check folders>  # agents: MCP server on stdio (transcript and notes only through the gate)
     python -m hotmic agent <tool> --root <DIR> [--meeting ID]   # the same tools, JSON on stdout
 """
@@ -83,6 +84,10 @@ def main(argv=None) -> int:
                                             "updated; another folder leaves the report untouched)")
     n.add_argument("--lane", default=None, help="spend-log name (default: env HOTMIC_LANE)")
     n.add_argument("--budget", default=None, help="hard stop for this lane in USD (default: env HOTMIC_LANE_BUDGET)")
+    k = sub.add_parser("leak-check", help="look in an exported folder (html, json, txt) for anything of the original")
+    k.add_argument("folder", type=Path, help="the export folder")
+    k.add_argument("--report", type=Path, required=True, help="report.json of the ORIGINAL check (read only)")
+    k.add_argument("--out", type=Path, help="default: leak-check.txt in the export folder")
     m = sub.add_parser("mcp", help="MCP server on stdio: checked transcript and notes for agents (gate: re-check clean)")
     m.add_argument("--root", type=Path, required=True, help="folder that holds the check folders")
 
@@ -149,6 +154,9 @@ def main(argv=None) -> int:
                             lane_budget_usd=a.budget or os.environ.get("HOTMIC_LANE_BUDGET", LANE_BUDGET))
         notes_folder(a.clean, a.report, ember, out=a.out)
         return 0
+    if a.cmd == "leak-check":
+        from .leakcheck import run
+        return run(a.folder, a.report, a.out)
     if a.cmd == "mcp":
         from .agent import serve as serve_mcp
         serve_mcp(a.root)
