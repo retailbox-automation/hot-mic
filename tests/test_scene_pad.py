@@ -196,3 +196,15 @@ def test_detector_answers_the_second_window_from_the_samples_of_the_first_job(tm
     assert abs(det("rec.mp4", 25.0, 25.5, box) - 25.3) < 1e-9            # the jump after the model's time, same job
     assert len(jobs) == 1
     assert det("rec.mp4", 40.0, 41.0, box) is None and len(jobs) == 2    # a window outside the kept range is a new job
+
+
+def test_a_jump_early_in_the_margin_beats_a_scroll_after_the_models_time():
+    mp = make_plan(window_detector(A - 0.7, A + 0.3))                     # the key's screen began at a - 0.7; the window then scrolls at a + 0.3
+    assert mp.blur[0]["start"] == A - 0.7 and mp.blur[0]["start"] != A
+
+
+def test_a_detector_that_finds_nothing_anywhere_leaves_the_full_margin():
+    asked = []
+    mp = make_plan(lambda *args: asked.append(args))                      # None on every window
+    assert len(asked) == 2                                               # the margin and the window after the model's time were both asked
+    assert mp.blur[0]["start"] == A - M.SCREEN_PAD and mp.blur[0]["scene_cut"] is None

@@ -42,7 +42,7 @@ The blur of an on-screen secret starts `SCREEN_PAD` = 1.0 s before the model's t
 than the model says. If the screen changed inside that margin, the part before the change is another scene (numbers people
 need), so the start is `max(a - SCREEN_PAD, t_scene)`. `t_scene` is the last picture jump in the blur rectangle (not the whole
 frame: participant tiles move) inside `[a - SCREEN_PAD, a]`; no jump, same start as before. Where the model's time is a little
-early (the key's screen comes 0.1-0.35 s after it in held-out recordings), a jump in `(a, a + SCENE_AHEAD]`, `SCENE_AHEAD` = 0.5 s,
+early (the model names the moment about 0.3 s before the screen changes on mtgD, and 0.0-0.2 s on mtgC, both held-out), a jump in `(a, a + SCENE_AHEAD]`, `SCENE_AHEAD` = 0.5 s,
 moves the start to `a`: the blur is always on at the model's time, never later. The end of the blur and the mute are not touched.
 
 - Interface: `mask.plan(..., scene_cut=f, src=path)` with `f(src, t0, t1, (x, y, w, h)) -> float | None`; tests pass a stand-in.
