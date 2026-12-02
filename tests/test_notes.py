@@ -117,9 +117,11 @@ def test_hosts_aside_while_the_guest_was_away_is_withheld_by_code(tmp_path):
                              {"owner": "Tobias", "task": "Draft the estimate and price the next phase higher.", "due": None}]}
     rep = demo_report()
     n, _, _ = run(data, tmp_path, rep)
-    fields = {w["field"]: w["reason"] for w in n["withheld"]}
-    assert fields == {"decisions[0]": "mentions muted talk", "action_items[0]": "mentions muted talk",
-                      "action_items[1]": "mentions muted talk"}
+    fields = {}
+    for w in n["withheld"]:
+        fields.setdefault(w["field"], []).append(w["reason"])
+    assert set(fields) == {"decisions[0]", "action_items[0]", "action_items[1]"}
+    assert all("mentions muted talk" in r for r in fields.values())
     assert n["decisions"] == [] and n["action_items"] == [] and n["recap"] == RECAP
 
 
@@ -211,3 +213,83 @@ def test_real_client_body_offline(tmp_path, make_client, api):
     assert n["check"]["passed"] is True and n["usd"] > 0
     assert body["response_format"]["json_schema"]["name"] == "hot_mic_notes"
     assert CANARY not in json.dumps(body)
+
+
+# ---- strict leak test (ORCH): planted secrets, any 4+ character piece of them, and any line of the original's
+# muted / secret text never appear in notes.json or in the recipient note ------------------------------------
+TAIL_LINE = "Okapi ledger whisper we should price the next phase higher"      # original, inside the cut tail
+HEARD_LINE = "spelled K nine and then the walrus"                            # re-check round that leaked
+
+
+def leak_report():
+    rep = report()
+    rep["transcript"].append({"t": 46.0, "said": TAIL_LINE})
+    rep["mask_check"]["log"][0]["heard"][0]["said"] = HEARD_LINE
+    return rep
+
+
+def originals(rep):
+    lines = [r["said"] for r in rep["transcript"] if r["t"] >= rep["mask"]["cut_at"]]
+    lines += [h["said"] for e in rep["mask_check"]["log"] if e["leaks"] for h in e["heard"]]
+    lines += [f["evidence"] for f in rep["findings"]]
+    return lines
+
+
+def assert_no_leak(rep, notes):
+    def values(x):          # every text VALUE of notes.json (the contract's own keys, e.g. "field", are not text)
+        if isinstance(x, dict):
+            return [s for v in x.values() for s in values(v)]
+        if isinstance(x, list):
+            return [s for v in x for s in values(v)]
+        return [x] if isinstance(x, str) else []
+    out = "\n".join(values(NT.as_json(notes))) + "\n" + NT.recipient_report(rep, notes)
+    flat = NT._alnum(out)
+    for f in rep["findings"]:
+        if not f["confirmed"]:
+            continue
+        v = NT._alnum(f["value"])
+        assert f["value"] not in out and v not in flat
+        for i in range(len(v) - 3):
+            assert v[i:i + 4] not in flat, (f["value"], v[i:i + 4])
+    words = NT._seq(out)
+    grams = NT._grams(words)
+    for line in originals(rep):
+        assert line not in out
+        assert not NT._grams(NT._seq(line)) & grams, line
+
+
+LEAKY = {
+    "recap": RECAP[:3] + ["The yaml shows Copper wiring next to the mail host."],                 # piece "copp"
+    "decisions": ["Use ticket 1051 for the pilot.",                                                # piece "1051"
+                  "Read back five one zero five later.",                                           # piece as words
+                  "Okay so K9ZQ goes in the vault.",                                               # piece "k9zq"
+                  "The admin password for this box is shared."],                                    # evidence quote
+    "action_items": [{"owner": "Ines", "task": "Price the next phase higher after the call.", "due": None},   # tail
+                     {"owner": "Tobias", "task": "Check it was spelled K nine and then fixed.", "due": None},  # heard
+                     {"owner": "Hana", "task": "Review the roadmap with her team.", "due": None}],
+}
+
+
+def test_strict_no_leak_with_a_clean_answer(tmp_path):
+    n, _, rep = run(GOOD, tmp_path, leak_report())
+    assert n["check"]["passed"] is True
+    assert_no_leak(rep, n)
+
+
+def test_strict_no_leak_when_the_model_leaks_pieces_and_quotes(tmp_path):
+    n, _, rep = run(LEAKY, tmp_path, leak_report())
+    assert_no_leak(rep, n)
+    kept = [it["task"] for it in n["action_items"]]
+    assert kept == ["Review the roadmap with her team."] and n["decisions"] == [] and n["recap"] == []
+    reasons = {w["field"]: w["reason"] for w in n["withheld"]}
+    assert reasons["recap"] == "contains a piece of a finding value"
+    assert reasons["decisions[3]"] == "quotes muted or secret talk of the original"
+    assert reasons["action_items[1]"] == "quotes muted or secret talk of the original"
+
+
+def test_the_leak_check_itself_fires_on_original_text():
+    rep = leak_report()
+    for line in originals(rep):
+        bad = {"recap": [], "decisions": [line], "action_items": [], "withheld": [], "check": {"passed": True, "reasons": []}}
+        with pytest.raises(AssertionError):
+            assert_no_leak(rep, bad)

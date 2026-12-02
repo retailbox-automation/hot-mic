@@ -6,8 +6,9 @@
 One Ember call on the clean mp4 (picture and sound in one input) returns the recap, the decisions and the action
 items. Nothing of the original recording's rough transcript (report["transcript"]) goes into that call or into
 notes.json; the code uses it only to check what came back:
-- every recap / decision / action item goes through recap.screen(): values of findings, Luhn numbers, a password
-  word with a value, key formats, and words heard only in muted talk (the cut tail, a guest away). A field that
+- every recap / decision / action item goes through notes.screen() = recap.screen() (values of findings, Luhn numbers, a password
+  word with a value, key formats, words heard only in muted talk) plus any 4+ character piece of a finding value
+  and any 4 words in a row of muted original talk, a finding's evidence or a leaked re-check line. A field that
   fires is withheld: {field, reason}, its text is not kept;
 - an owner must be a participant of the meeting (participant timeline of the report); anyone else → "unassigned";
 - a due date is kept only if its words were heard in the unmuted part of the recording; otherwise null.
@@ -27,7 +28,7 @@ from ember_core import EmberClient, text, video
 
 from . import mask as M
 from . import recap as RC
-from .verify import away_windows
+from .verify import away_windows, digit_runs
 
 UNASSIGNED = "unassigned"
 
@@ -128,14 +129,85 @@ def due_heard(due: str, rep: dict, heard: set[str] | None = None) -> bool:
     return bool(words) and all(w in heard for w in words)
 
 
+CHUNK = 4      # any piece of a planted secret value of 4+ characters (letters/digits, spaces ignored)
+QUOTE = 4      # any 4 words in a row of the original's muted talk, a finding's evidence or a leaked re-check line
+
+
+def _alnum(s: str) -> str:
+    return "".join(ch for ch in (s or "").lower() if ch.isalnum())
+
+
+def secret_chunk_hit(txt: str, rep: dict) -> bool:
+    """A piece of 4+ characters of a confirmed finding value is in the text: compared without spaces or punctuation, and
+    as digits (number words count)."""
+    flat = _alnum(txt)
+    runs = digit_runs(txt)
+    for f in [f for f in rep.get("findings") or [] if f.get("confirmed")]:     # the secrets, not rejected look-alikes
+        v = _alnum(f.get("value"))
+        d = "".join(digit_runs(f.get("value") or ""))
+        if any(v[i:i + CHUNK] in flat for i in range(len(v) - CHUNK + 1)):
+            return True
+        if any(d[i:i + CHUNK] in r for i in range(len(d) - CHUNK + 1) for r in runs):
+            return True
+    return False
+
+
+def _seq(s: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", (s or "").lower())
+
+
+def _grams(ws: list[str], n: int = QUOTE) -> set[tuple[str, ...]]:
+    return {tuple(ws[i:i + n]) for i in range(len(ws) - n + 1)}
+
+
+def quoted_sources(rep: dict) -> set[tuple[str, ...]]:
+    """4-word runs that must never be repeated: the evidence of every finding, what the re-check still heard in a
+    round that leaked, and the original's rough transcript inside muted talk (cut tail, guest away, muted secrets)."""
+    out: set[tuple[str, ...]] = set()
+    for f in rep.get("findings") or []:
+        out |= _grams(_seq(f.get("evidence")))
+    for e in (rep.get("mask_check") or {}).get("log") or []:
+        if e.get("leaks"):
+            for h in e.get("heard") or []:
+                out |= _grams(_seq(h.get("said")))
+    spans = RC.muted_spans(rep) + [tuple(x) for x in (rep.get("mask") or {}).get("mute") or []]
+    dur = float(rep.get("duration") or 0)
+    for r in rep.get("transcript") or []:
+        a = float(r.get("t", 0))
+        b = min(a + 10.0, dur) if dur else a + 10.0
+        ws = _seq(r.get("said"))
+        run: list[str] = []
+        for i, w in enumerate(ws):
+            t = a + (b - a) * (i + 0.5) / max(len(ws), 1)
+            if any(x <= t <= y for x, y in spans):
+                run.append(w)
+            else:
+                out |= _grams(run)
+                run = []
+        out |= _grams(run)
+    return out
+
+
+def screen(txt: str, rep: dict, quoted: set | None = None) -> list[str]:
+    """recap.screen() plus the stricter notes rules: pieces of secret values and quotes of muted/secret text."""
+    why = RC.screen(txt, rep)
+    if secret_chunk_hit(txt, rep) and not any("value of a finding" in w for w in why):
+        why.append("contains a piece of a finding value")
+    q = quoted_sources(rep) if quoted is None else quoted
+    if _grams(_seq(txt)) & q:
+        why.append("quotes muted or secret talk of the original")
+    return why
+
+
 def check(raw: dict, rep: dict) -> dict:
     """The code check of every field. raw: what Ember returned. Returns the notes dict (without bookkeeping)."""
     rep = with_away(rep)
     people = participants(rep)
     heard = heard_unmuted(rep)
+    quoted = quoted_sources(rep)
     withheld: list[dict] = []
     recap = [str(x).strip() for x in raw.get("recap") or [] if str(x).strip()]
-    why = RC.screen("\n".join(recap), rep)
+    why = screen("\n".join(recap), rep, quoted)
     if not recap:
         why.append("no recap lines")
     elif not 4 <= len(recap) <= 6:
@@ -147,7 +219,7 @@ def check(raw: dict, rep: dict) -> dict:
         d = str(d).strip()
         if not d:
             continue
-        why = RC.screen(d, rep)
+        why = screen(d, rep, quoted)
         if why:
             withheld += [{"field": f"decisions[{i}]", "reason": w} for w in why]
         else:
@@ -159,7 +231,7 @@ def check(raw: dict, rep: dict) -> dict:
             continue
         due = (it or {}).get("due")
         due = str(due).strip() if due not in (None, "", "null") else None
-        why = RC.screen(f"{task}\n{due or ''}", rep)
+        why = screen(f"{task}\n{due or ''}", rep, quoted)
         if why:
             withheld += [{"field": f"action_items[{i}]", "reason": w} for w in why]
             continue
