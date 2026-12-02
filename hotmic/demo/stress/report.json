@@ -113,9 +113,9 @@
     "start": 27.5,
     "end": 33.5,
     "x": 132,
-    "y": 254,
+    "y": 278,
     "w": 732,
-    "h": 262,
+    "h": 240,
     "why": "card_on_screen",
     "finding": 0
    },
@@ -123,17 +123,17 @@
     "start": 31.5,
     "end": 41.5,
     "x": 192,
-    "y": 250,
+    "y": 270,
     "w": 588,
-    "h": 132,
+    "h": 116,
     "why": "password_on_screen",
     "finding": 1
    }
   ],
   "cut_at": 44.0,
   "actions": [
-   "blur 732x262 at 132,254 28.5–32.5s (card_on_screen)",
-   "blur 588x132 at 192,250 32.5–40.5s (password_on_screen)",
+   "blur 732x240 at 132,278 28.5–32.5s (card_on_screen)",
+   "blur 588x116 at 192,270 32.5–40.5s (password_on_screen)",
    "mute 45.0–49.0s (spoken_password)",
    "cut everything after 44.0s (last external participant left)"
   ]
@@ -361,16 +361,16 @@
     "blur": [
      {
       "x": 132,
-      "y": 254,
+      "y": 278,
       "w": 732,
-      "h": 262,
+      "h": 240,
       "finding": 0
      },
      {
       "x": 192,
-      "y": 250,
+      "y": 270,
       "w": 588,
-      "h": 132,
+      "h": 116,
       "finding": 1
      }
     ],
@@ -390,20 +390,20 @@
       "values": [
        "K9ZQ7"
       ],
-      "usd": 0.0001426
+      "usd": 0.0001541
      }
     ],
     "seen": [
      {
       "t": 30.5,
       "readable": [],
-      "usd": 0.000149692,
+      "usd": 0.000147192,
       "frame": "mtgC.clean.relook_30.5.jpg"
      },
      {
       "t": 36.5,
       "readable": [],
-      "usd": 0.000198692,
+      "usd": 0.000171192,
       "frame": "mtgC.clean.relook_36.5.jpg"
      }
     ],
@@ -423,16 +423,16 @@
     "blur": [
      {
       "x": 132,
-      "y": 254,
+      "y": 278,
       "w": 732,
-      "h": 262,
+      "h": 240,
       "finding": 0
      },
      {
       "x": 192,
-      "y": 250,
+      "y": 270,
       "w": 588,
-      "h": 132,
+      "h": 116,
       "finding": 1
      }
     ],
@@ -452,20 +452,20 @@
       "values": [
        "K9Z"
       ],
-      "usd": 0.0001498
+      "usd": 0.0001673
      }
     ],
     "seen": [
      {
       "t": 30.5,
       "readable": [],
-      "usd": 3.61e-05,
+      "usd": 3.41e-05,
       "frame": "mtgC.clean.relook_30.5.jpg"
      },
      {
       "t": 36.5,
       "readable": [],
-      "usd": 0.0001071,
+      "usd": 6.06e-05,
       "frame": "mtgC.clean.relook_36.5.jpg"
      }
     ],
@@ -485,16 +485,16 @@
     "blur": [
      {
       "x": 132,
-      "y": 254,
+      "y": 278,
       "w": 732,
-      "h": 262,
+      "h": 240,
       "finding": 0
      },
      {
       "x": 192,
-      "y": 250,
+      "y": 270,
       "w": 588,
-      "h": 132,
+      "h": 116,
       "finding": 1
      }
     ],
@@ -507,20 +507,20 @@
       ],
       "said": "The wallet page. Here is how a saved card shows up. And the mail settings live in this file. The admin password for this",
       "values": [],
-      "usd": 0.0001619
+      "usd": 0.0001424
      }
     ],
     "seen": [
      {
       "t": 30.5,
       "readable": [],
-      "usd": 0.000148692,
+      "usd": 0.000147192,
       "frame": "mtgC.clean.relook_30.5.jpg"
      },
      {
       "t": 36.5,
       "readable": [],
-      "usd": 0.000209192,
+      "usd": 5.91e-05,
       "frame": "mtgC.clean.relook_36.5.jpg"
      }
     ],
@@ -565,8 +565,8 @@
   "replay_note": "Replay of a recorded run on Dec 2 — no live model calls"
  },
  "replayed": true,
- "recheck_usd": 0.0013038,
- "total_usd": 0.0025835,
- "checked_at": "2026-12-02T19:27:54Z",
- "wall_s_total": 17.2
+ "recheck_usd": 0.0010832,
+ "total_usd": 0.0023629,
+ "checked_at": "2026-12-02T19:42:40Z",
+ "wall_s_total": 18.0
 }
