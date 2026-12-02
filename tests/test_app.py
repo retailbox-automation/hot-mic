@@ -361,3 +361,35 @@ def test_evaluate_uses_in_repo_recordings_runs_locally_and_skips_missing(tmp_pat
     assert seen == [("mtgA.mp4", False)] and "skip big" in out
     s = json.loads((tmp_path / "results" / "t" / "SCORE.json").read_text())
     assert s["total"] == 1 and s["found"] == 1
+
+
+def test_recheck_count_needs_every_held_mask_and_fills_readme(tmp_path):
+    from hotmic.tools import recheck_count as RC
+    res = tmp_path / "results"
+    for tag in ("v", "h"):
+        (res / tag).mkdir(parents=True)
+    held = sample_report()
+    widened = {k: held[k] for k in ("mask", "mask_check", "clean_copy", "verdict")}
+    once = {**widened, "mask_check": {"rounds": 1, "clean_of_secrets": True, "log": [{"leaks": [], "heard": [], "seen": []}]}}
+    (res / "v" / "a.report.json").write_text(json.dumps(held))
+    (res / "v" / "b.report.json").write_text(json.dumps({**held, "verdict": "clear"}))
+    (res / "h" / "c.report.json").write_text(json.dumps(held))
+    (res / "v" / "a.mask.json").write_text(json.dumps(widened))
+    with pytest.raises(SystemExit, match="h/c"):
+        RC.count(["v", "h"], res)                      # a held recording without its re-check stops the count
+    (res / "h" / "c.mask.json").write_text(json.dumps(once))
+    c = RC.count(["v", "h"], res)
+    assert (c["k"], c["n"], c["clean"]) == (1, 2, 2)
+    readme = tmp_path / "README.md"
+    readme.write_text(f"top\n{RC.START}\nre-check widened the mask in K of N real runs\n{RC.END}\nbottom\n")
+    RC.write(readme, RC.sentence(c))
+    text = readme.read_text()
+    assert "in 1 of 2 held recordings" in text and "K of N" not in text and text.endswith("bottom\n")
+    with pytest.raises(SystemExit):
+        RC.write(_no_markers(tmp_path), "x")
+
+
+def _no_markers(tmp_path):
+    p = tmp_path / "plain.md"
+    p.write_text("no markers here\n")
+    return p

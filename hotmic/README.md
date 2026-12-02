@@ -13,6 +13,7 @@ python -m hotmic check meeting.mp4 --out run/          # findings → clean copy
 python -m hotmic serve run/                            # the screen for that result; Send writes to run/outbox/
 python -m hotmic.evaluate run --tag v10 && python -m hotmic.evaluate run --set holdout --tag ho1-v10
 python -m hotmic.tools.maskall --tag v10               # mask + re-check every held recording of a run
+python -m hotmic.tools.recheck_count --tags v10 ho1-v10 --write hotmic/README.md   # the count below, from the results
 pytest                                                 # offline tests
 ```
 
@@ -29,9 +30,15 @@ pytest                                                 # offline tests
 | `app/` | the screen (`page.py`), real before/after frames (`frames.py`), `check` (`check.py`), local server and static export (`server.py`) |
 | `evaluate.py` | scores a run against `data/canaries.json` (dev) or `data/holdout/canaries.json` (held-out) |
 | `corpus/` | builds the synthetic corpus (macOS `say` + Pillow + ffmpeg) |
-| `tools/` | `maskall` (mask + re-check a whole run), `proof` (before/after frames and muted-span levels), `frames`, `sheets` |
+| `tools/` | `maskall` (mask + re-check a whole run), `recheck_count` (how often the re-check widened the mask), `proof` (before/after frames and muted-span levels), `frames`, `sheets` |
 | `probe/` | platform probe: what one minute of mp4 really costs in tokens (`video_cost.py`) |
 | `data/` | ground truth: synthetic canaries and hard negatives (`CANARIES.md`) |
 | `results/`, `proof/` | evaluation runs and proof files referenced from the root README |
+
+## Re-check on real runs
+
+<!-- recheck-count:start -->
+re-check widened the mask in K of N real runs
+<!-- recheck-count:end -->
 
 Every Ember call goes through `ember_core` (spend ledger, hard stop, trace).
