@@ -15,6 +15,7 @@ from pathlib import Path
 
 from .. import evaluate as E
 from .. import scan as S
+from .. import scene as SC
 
 
 def summarize(tag: str, rows: list[dict]) -> str:
@@ -43,9 +44,14 @@ def main(argv=None):
     ap.add_argument("--tag", required=True)
     ap.add_argument("--set", default="dev", choices=["dev", "holdout"])
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--media-lane", help="queue lane / remote folder name for the ffmpeg jobs (default: the Hot Mic lane); "
+                    "a second run alongside another one needs its own, or both write the same remote files")
+    ap.add_argument("--no-scene-cut", action="store_true", help="blur starts at a - SCREEN_PAD always (the old rule)")
     ap.add_argument("--proof-dir", type=Path, help="also write <rec>.final-report.json, <rec>-mask-check.json and "
                     "before/after frames + muted-span levels (tools.proof) there")
     a = ap.parse_args(argv)
+    if a.media_lane:
+        S.MEDIA_LANE = a.media_lane
     corpus = E.CORPUS / "holdout" if a.set == "holdout" else E.CORPUS
     truth = json.loads((E.HERE / "data" / ("holdout/canaries.json" if a.set == "holdout" else "canaries.json")).read_text())
     res_dir = E.RESULTS / a.tag
@@ -53,6 +59,7 @@ def main(argv=None):
     (out_dir / "work").mkdir(parents=True, exist_ok=True)
     ember = S.default_client()
     rows = []
+    detector = None if a.no_scene_cut else SC.FfmpegSceneCut(out_dir / "work", lane=S.MEDIA_LANE)
     for rec in truth["recordings"]:
         if a.only and rec not in a.only:
             continue
@@ -69,7 +76,7 @@ def main(argv=None):
         if mp.exists():
             rep.update(json.loads(mp.read_text()))
         else:
-            S.mask_and_check(ember, path, rep, out_dir, heavy=True, work=out_dir / "work")
+            S.mask_and_check(ember, path, rep, out_dir, heavy=True, work=out_dir / "work", scene_cut=detector)
             mp.write_text(json.dumps({k: rep[k] for k in ("mask", "mask_check", "clean_copy", "verdict")},
                                      indent=1, ensure_ascii=False))
         rows.append(row(rec, rep))

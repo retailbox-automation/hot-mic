@@ -196,12 +196,15 @@ def test_maskall_masks_held_reports_once(tmp_path, monkeypatch):
     monkeypatch.setattr(MA.S, "default_client", lambda: "ember")
     calls = []
 
-    def fake_mask(ember, path, rep, out_dir, heavy, work):
+    def fake_mask(ember, path, rep, out_dir, heavy, work, scene_cut=None):
         calls.append((path.name, heavy, work.exists()))
+        detectors.append(scene_cut)
         rep["mask_check"], rep["clean_copy"] = sample_report()["mask_check"], "a.clean.mp4"
 
+    detectors = []
     monkeypatch.setattr(MA.S, "mask_and_check", fake_mask)
     MA.main(["--tag", "t1"])
+    assert len(detectors) == 1 and detectors[0] is not None       # the picture-jump detector is on by default
     proofs = []
     import hotmic.tools.proof as P
     monkeypatch.setattr(P, "main", lambda *a: proofs.append([Path(x).name for x in a]))

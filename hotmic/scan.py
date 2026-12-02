@@ -193,8 +193,10 @@ def relook(ember: EmberClient, clean: Path, times: list[float], work: Path, heav
 
 
 def mask_and_check(ember: EmberClient, path: Path, rep: dict, out_dir: Path, rounds: int = 3,
-                   heavy: bool = True, work: Path | None = None) -> None:
-    """Mask → re-listen every muted span of the clean copy → widen and redo while any part of a secret is heard."""
+                   heavy: bool = True, work: Path | None = None, scene_cut=None) -> None:
+    """Mask → re-listen every muted span of the clean copy → widen and redo while any part of a secret is heard.
+    scene_cut (hotmic.scene.FfmpegSceneCut or any scene_cut(src, t0, t1, box)): the blur of an on-screen secret does not
+    start before the last picture jump in its box inside the margin."""
     confirmed = [f for f in rep["findings"] if f["confirmed"]]
     spoken = [i for i, f in enumerate(confirmed) if f["kind"].startswith("spoken")]
     clean = out_dir / f"{path.stem}.clean.mp4"
@@ -202,7 +204,8 @@ def mask_and_check(ember: EmberClient, path: Path, rep: dict, out_dir: Path, rou
     grow: dict[int, float] = {}
     log = []
     for rnd in range(rounds):
-        mp = M.plan(confirmed, rep["exit"]["t"], rep["duration"], *rep["frame"], widen=widen, grow_box=grow)
+        mp = M.plan(confirmed, rep["exit"]["t"], rep["duration"], *rep["frame"], widen=widen, grow_box=grow,
+                    scene_cut=scene_cut, src=str(path))
         media.run(M.ffmpeg_cmd(str(path), str(clean), mp), lane=MEDIA_LANE, timeout="30m", heavy=heavy)
         cut = mp.cut_at if mp.cut_at is not None else rep["duration"] + 1
         entry = {"round": rnd, "mute": mp.mute, "blur": [{k: b[k] for k in ("x", "y", "w", "h", "finding")}

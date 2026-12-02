@@ -5,10 +5,15 @@ from __future__ import annotations
 import math
 
 from dataclasses import dataclass, field
+from typing import Callable, Optional, Tuple
+
+# scene_cut(src, t0, t1, (x, y, w, h)) -> time of the last picture jump inside the box between t0 and t1, or None
+SceneCut = Callable[[str, float, float, Tuple[int, int, int, int]], Optional[float]]
 
 SPOKEN_PAD_BEFORE = 3.0  # speech times come from ~10-s audio windows: the value can start before the finding
 SPOKEN_PAD_AFTER = 1.0   # (pbp 2026-11-29: with 0.6 s the first digits "739" of a PIN stayed audible)
-SCREEN_PAD = 1.0       # seconds of blur around an on-screen secret
+SCREEN_PAD = 1.0       # seconds of blur around an on-screen secret; it never starts before the last picture jump in
+                       # the box inside the margin (scene_cut): the screen before the jump shows other things people need
 BOX_GROW = 0.15        # enlarge the model's box by 15 % of its width on the left and right (boxes are approximate)
 BOX_GROW_Y = 0.6       # ...by 60 % of its height below: the box often sits half a line too high, and a blur that
                        # stops mid-line leaves half of every character readable (demo mtgC, 2026-12-02)...
@@ -84,9 +89,12 @@ def box_px(box, frame_w: int, frame_h: int, below: float = 0.0, right: float = 0
 
 
 def plan(confirmed: list[dict], exit_t: float | None, duration: float, frame_w: int, frame_h: int,
-         widen: dict[int, float] | None = None, grow_box: dict[int, float] | None = None) -> MaskPlan:
+         widen: dict[int, float] | None = None, grow_box: dict[int, float] | None = None,
+         scene_cut: SceneCut | None = None, src: str | None = None) -> MaskPlan:
     """widen: {index: extra seconds} from the re-listen check; grow_box: {index: extra box growth} from the
-    re-look check (a secret still readable on a frame of the clean copy)."""
+    re-look check (a secret still readable on a frame of the clean copy).
+    scene_cut + src: the blur of an on-screen secret starts at max(a - SCREEN_PAD, last picture jump in its box
+    inside [a - SCREEN_PAD, a]); without them, or with no jump, at a - SCREEN_PAD. The end and the mute are not touched."""
     grow_box = grow_box or {}
     mp = MaskPlan()
     widen = widen or {}
@@ -105,9 +113,17 @@ def plan(confirmed: list[dict], exit_t: float | None, duration: float, frame_w: 
                        down_line=f["kind"] == "key_on_screen" and not one_line(f.get("box")))
             full = r is None
             x, y, w, h = r if r else (0, 0, frame_w // 2 * 2, frame_h // 2 * 2)
-            mp.blur.append({"start": max(0.0, a - SCREEN_PAD), "end": min(duration, b + SCREEN_PAD),
-                            "x": x, "y": y, "w": w, "h": h, "why": f["kind"], "finding": i})
-            mp.actions.append(f"blur {'whole frame' if full else f'{w}x{h} at {x},{y}'} {a:.1f}–{b:.1f}s ({f['kind']})")
+            start = max(0.0, a - SCREEN_PAD)
+            cut = None
+            if scene_cut is not None and src is not None and not full:
+                t = scene_cut(src, start, a, (x, y, w, h))
+                if t is not None and start <= float(t) <= a:      # a jump outside the margin does not count
+                    cut = float(t)
+                    start = cut
+            mp.blur.append({"start": start, "end": min(duration, b + SCREEN_PAD),
+                            "x": x, "y": y, "w": w, "h": h, "why": f["kind"], "finding": i, "scene_cut": cut})
+            mp.actions.append(f"blur {'whole frame' if full else f'{w}x{h} at {x},{y}'} {a:.1f}–{b:.1f}s ({f['kind']})"
+                              + (f", starts at the picture change {cut:.2f}s" if cut is not None else ""))
     mp.mute = _merge(mp.mute)
     if exit_t is not None and exit_t < duration - 1.0:
         mp.cut_at = round(exit_t, 2)
