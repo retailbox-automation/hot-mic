@@ -68,7 +68,8 @@ def recount(dirs: list[Path]) -> dict:
     total_conf = sum((v["confirmed"] for v in lanes.values()), Decimal(0))
     total_logged = sum((v["logged"] for v in lanes.values()), Decimal(0))
     total_unknown = sum((v["unknown"] for v in lanes.values()), Decimal(0))
-    return {"files": files, "lanes": lanes, "confirmed": total_conf, "logged": total_logged,
+    tokens = {k: sum(v[k] for v in lanes.values()) for k in ("calls", "input", "cached", "output", "reasoning")}
+    return {"files": files, "lanes": lanes, "tokens": tokens, "confirmed": total_conf, "logged": total_logged,
             "unknown_upper": total_unknown, "upper_bound": total_conf + total_unknown,
             "mismatches": mismatches, "bad_lines": bad_lines}
 
@@ -104,6 +105,10 @@ def main(argv=None) -> int:
         print(f"confirmed spend (recounted from usage): ${r['confirmed']:.9f}  ≈ ${r['confirmed'].quantize(CENT)}")
         print(f"sum of logged usd:                      ${r['logged']:.9f}")
         print(f"unknown-billing calls (worst case):     ${r['unknown_upper']:.9f}  → upper bound ${r['upper_bound']:.9f}")
+        t = r["tokens"]
+        print(f"tokens, all lanes (compare with the Usage page): input {t['input']:,} · output {t['output']:,} · "
+              f"cached {t['cached']:,} ({100 * t['cached'] / max(t['input'], 1):.1f} % of input) · "
+              f"billed calls {t['calls']:,}")
         print(f"per-line mismatches: {len(r['mismatches'])}  unparsable lines: {r['bad_lines']}")
         for m in r["mismatches"][:10]:
             print("  mismatch", m)
