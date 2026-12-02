@@ -323,6 +323,8 @@ def render(rep: dict, *, mode: str = "server", sent_path: str = "") -> str:
         fin = ("Clean copy: nothing readable or audible." if rc["clean"] else
                "Something is still audible or readable — not sent, needs a person.")
         caught = " Hot Mic caught a gap in its own mask and closed it." if rc["widened"] and rc["clean"] else ""
+        if rep.get("tight_start"):
+            caught += " (This run started with a tight mask, no safety margin, to show the loop.)"
         review.append(f'<section class="recheck{"" if rc["clean"] else " warn"}"><div><h2>Ember re-watched and '
                       f're-listened to the clean copy</h2><div class="fin{" ok" if rc["clean"] else ""}">{esc(fin + caught)}'
                       f'</div></div><div class="rounds">{"".join(rows)}</div></section>')

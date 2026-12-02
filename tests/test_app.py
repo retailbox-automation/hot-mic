@@ -227,3 +227,24 @@ def test_exported_folder_serves_its_own_videos(tmp_path):
     again = SV.export(demo, tmp_path / "site")                       # export of the bundled demo keeps the videos
     assert (again / "media" / "mtgC.mp4").read_bytes() == orig.read_bytes()
     assert SV.media_paths({"app": {"original_url": "../../etc/x.mp4"}}, demo) == {}
+
+
+def test_check_tight_start_zeroes_spoken_margin_only_for_this_run(tmp_path, monkeypatch):
+    from hotmic import mask as M
+    rec = tmp_path / "mtgC.mp4"
+    rec.write_bytes(b"0")
+    seen = []
+
+    def fake_scan(path, out_dir, **kw):
+        seen.append((M.SPOKEN_PAD_BEFORE, M.SPOKEN_PAD_AFTER))
+        return sample_report()
+
+    monkeypatch.setattr(CK.S, "scan", fake_scan)
+    monkeypatch.setattr(CK.FR, "ffmpeg_grab", lambda *a, **k: _fake_grab)
+    monkeypatch.setattr(CK.shutil, "which", lambda b: "/usr/bin/" + b)
+    before = (M.SPOKEN_PAD_BEFORE, M.SPOKEN_PAD_AFTER)
+    lines = []
+    rep = CK.check(rec, tmp_path / "out", ember=object(), echo=lines.append, tight_start=True)
+    assert seen == [(0.0, 0.0)] and (M.SPOKEN_PAD_BEFORE, M.SPOKEN_PAD_AFTER) == before
+    assert rep["tight_start"]["default_spoken_pad_s"] == list(before)
+    assert "--tight-start" in lines[2] and "tight mask" in (tmp_path / "out" / "report.html").read_text()
