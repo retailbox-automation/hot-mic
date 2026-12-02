@@ -1,0 +1,129 @@
+{
+ "whole": {
+  "meetings": [
+   {
+    "key": "mtgA",
+    "wer": 0.03278688524590164,
+    "spk": 0.9890710382513661,
+    "start_med": 4.727,
+    "words": 183,
+    "lines": 15,
+    "timed": 15,
+    "wer_raw": 0.16062176165803108,
+    "raw_words": 193,
+    "raw_errors": 31,
+    "usd": 0.0025425,
+    "wall_s": 7.3,
+    "calls": 1,
+    "segments": 13
+   },
+   {
+    "key": "mtgB",
+    "wer": 0.027777777777777776,
+    "spk": 1.0,
+    "start_med": 1.1189999999999998,
+    "words": 144,
+    "lines": 13,
+    "timed": 13,
+    "wer_raw": 0.07586206896551724,
+    "raw_words": 145,
+    "raw_errors": 11,
+    "usd": 0.002135,
+    "wall_s": 5.6,
+    "calls": 1,
+    "segments": 13
+   },
+   {
+    "key": "mtgC",
+    "wer": 0.0,
+    "spk": 1.0,
+    "start_med": 0.6880000000000024,
+    "words": 136,
+    "lines": 11,
+    "timed": 11,
+    "wer_raw": 0.16176470588235295,
+    "raw_words": 136,
+    "raw_errors": 22,
+    "usd": 0.001945504,
+    "wall_s": 5.6,
+    "calls": 1,
+    "segments": 11
+   },
+   {
+    "key": "mtgD",
+    "wer": 0.04040404040404041,
+    "spk": 0.9797979797979798,
+    "start_med": 1.0,
+    "words": 99,
+    "lines": 9,
+    "timed": 9,
+    "wer_raw": 0.3008130081300813,
+    "raw_words": 123,
+    "raw_errors": 37,
+    "usd": 0.001794404,
+    "wall_s": 4.6,
+    "calls": 1,
+    "segments": 9
+   },
+   {
+    "key": "mtgE",
+    "wer": 0.006666666666666667,
+    "spk": 1.0,
+    "start_med": 0.5340000000000007,
+    "words": 150,
+    "lines": 12,
+    "timed": 12,
+    "wer_raw": 0.11180124223602485,
+    "raw_words": 161,
+    "raw_errors": 18,
+    "usd": 0.002235104,
+    "wall_s": 4.2,
+    "calls": 1,
+    "segments": 12
+   },
+   {
+    "key": "mtgF",
+    "wer": 0.027777777777777776,
+    "spk": 1.0,
+    "start_med": 0.9490000000000016,
+    "words": 144,
+    "lines": 13,
+    "timed": 13,
+    "wer_raw": 0.13513513513513514,
+    "raw_words": 148,
+    "raw_errors": 20,
+    "usd": 0.002240404,
+    "wall_s": 5.1,
+    "calls": 1,
+    "segments": 13
+   }
+  ],
+  "total": {
+   "wer": 0.02219626168224299,
+   "spk": 0.9953271028037384,
+   "start_med": 1.0,
+   "words": 856,
+   "lines": 73,
+   "timed": 73,
+   "wer_raw": 0.1534216335540839,
+   "raw_words": 906,
+   "usd": 0.012892916,
+   "wall_s": 32.4
+  },
+  "ci": {
+   "wer": [
+    0.010112359550561797,
+    0.03659976387249114
+   ],
+   "spk": [
+    0.9880668257756563,
+    1.0
+   ],
+   "start_med": [
+    0.8650000000000002,
+    1.1189999999999998
+   ]
+  },
+  "for_decision": false
+ }
+}
