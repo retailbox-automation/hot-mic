@@ -37,7 +37,7 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
           to: str = "client@example.com", subject: str = "Recap and recording from today",
           internal_orgs=S.INTERNAL_ORGS, heavy: bool = False, lane: str = DEFAULT_LANE,
           budget: str = DEFAULT_BUDGET, ember: EmberClient | None = None, echo=print,
-          tight_start: bool = False, stress_shift: float = 0.0) -> dict:
+          tight_start: bool = False, stress_shift: float = 0.0, findings_from: Path | None = None) -> dict:
     path, out = Path(path).resolve(), Path(out).resolve()
     if not path.exists():
         raise SystemExit(f"not found: {path}")
@@ -51,7 +51,15 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
     ember = ember or EmberClient(lane=lane, lane_budget_usd=budget)
     t0 = time.time()
     _say(echo, f"Hot Mic · {path.name}")
-    _say(echo, "Ember is watching and listening to the whole recording (video and sound in one input)…")
+    earlier = None
+    if findings_from:
+        earlier = json.loads((Path(findings_from) / "report.json").read_text())
+        if earlier.get("source") != path.name:
+            raise SystemExit(f"{findings_from} is a check of {earlier.get('source')}, not of {path.name}")
+        _say(echo, f"Findings from an earlier check of this recording ({Path(findings_from).name}): no new detection; "
+                   "Ember is used only for the re-check of the new clean copy.")
+    else:
+        _say(echo, "Ember is watching and listening to the whole recording (video and sound in one input)…")
     pads = (M.SPOKEN_PAD_BEFORE, M.SPOKEN_PAD_AFTER)
     if tight_start:
         _say(echo, f"Option --tight-start: the first mute covers only the spoken span (no {pads[0]:g} s / {pads[1]:g} s "
@@ -67,8 +75,16 @@ def check(path: Path, out: Path, *, title: str | None = None, date: str | None =
             return plan(moved, *a, **kw)
         M.plan = shifted_plan
     try:
-        rep = S.scan(path, out, internal_orgs=internal_orgs, do_mask=True, ember=ember, heavy=heavy,
-                     work_dir=out / "work")
+        if earlier is not None:
+            drop = ("mask_check", "clean_copy", "app", "replayed", "recheck_usd", "total_usd", "checked_at",
+                    "wall_s_total", "stress_shift_s", "tight_start")
+            rep = {k: v for k, v in earlier.items() if k not in drop}
+            rep["findings_from"] = Path(findings_from).name
+            if rep["verdict"] == "hold":
+                S.mask_and_check(ember, path, rep, out, heavy=heavy, work=out / "work")
+        else:
+            rep = S.scan(path, out, internal_orgs=internal_orgs, do_mask=True, ember=ember, heavy=heavy,
+                         work_dir=out / "work")
     finally:
         M.SPOKEN_PAD_BEFORE, M.SPOKEN_PAD_AFTER = pads
         M.plan = plan

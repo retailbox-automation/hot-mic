@@ -29,6 +29,9 @@ def main(argv=None) -> int:
     c.add_argument("--stress-shift", type=float, default=0.0, metavar="S",
                    help="stress test: shift the mute of every spoken secret S seconds later (mimics timestamp drift); "
                         "the re-check has to catch it. Default 0")
+    c.add_argument("--findings-from", type=Path, metavar="DIR",
+                   help="reuse the findings of an earlier check of the same recording (no new detection); "
+                        "only the clean copy and its re-check are made again")
     c.add_argument("--tight-start", action="store_true", help=argparse.SUPPRESS)
     c.add_argument("--queue", action="store_true", help=argparse.SUPPRESS)   # internal: ffmpeg on my job queue
 
@@ -57,7 +60,7 @@ def main(argv=None) -> int:
         check(a.recording, out, title=a.title, date=a.date, to=a.to, subject=a.subject,
               internal_orgs=tuple(a.internal_org) if a.internal_org else INTERNAL_ORGS, heavy=a.queue,
               lane=a.lane or DEFAULT_LANE, budget=a.budget or DEFAULT_BUDGET, tight_start=a.tight_start,
-              stress_shift=a.stress_shift)
+              stress_shift=a.stress_shift, findings_from=a.findings_from)
         return 0
     if a.cmd == "serve":
         from .app.server import serve

@@ -393,3 +393,32 @@ def _no_markers(tmp_path):
     p = tmp_path / "plain.md"
     p.write_text("no markers here\n")
     return p
+
+
+def test_check_findings_from_reuses_detection_and_only_remasks(tmp_path, monkeypatch):
+    rec = tmp_path / "mtgC.mp4"
+    rec.write_bytes(b"0")
+    old = tmp_path / "old"
+    old.mkdir()
+    earlier = {**sample_report(), "source": "mtgC.mp4", "app": {"title": "x"}, "total_usd": 9.0}
+    (old / "report.json").write_text(json.dumps(earlier))
+    monkeypatch.setattr(CK.S, "scan", lambda *a, **k: pytest.fail("no new detection with --findings-from"))
+    calls = []
+
+    def fake_mask(ember, path, rep, out_dir, heavy, work):
+        calls.append((path.name, "mask_check" in rep, work == out_dir / "work"))
+        rep["mask_check"], rep["clean_copy"] = sample_report()["mask_check"], "mtgC.clean.mp4"
+
+    monkeypatch.setattr(CK.S, "mask_and_check", fake_mask)
+    monkeypatch.setattr(CK.FR, "ffmpeg_grab", lambda *a, **k: _fake_grab)
+    monkeypatch.setattr(CK.shutil, "which", lambda b: "/usr/bin/" + b)
+    lines = []
+    rep = CK.check(rec, tmp_path / "out", ember=object(), echo=lines.append, findings_from=old)
+    assert calls == [("mtgC.mp4", False, True)]                     # old re-check dropped, a new one made
+    assert rep["findings"] == earlier["findings"] and rep["findings_from"] == "old"
+    assert rep["total_usd"] == pytest.approx(rep["cost_usd"] + rep["recheck_usd"])
+    assert any("no new detection" in x for x in lines)
+    other = tmp_path / "mtgA.mp4"
+    other.write_bytes(b"0")
+    with pytest.raises(SystemExit):
+        CK.check(other, tmp_path / "out2", ember=object(), echo=lines.append, findings_from=old)
