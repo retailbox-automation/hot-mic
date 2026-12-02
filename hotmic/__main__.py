@@ -5,6 +5,8 @@
     python -m hotmic serve --demo                       # a recorded run, replayed: no key, no model calls
     python -m hotmic export --demo <DEST>               # the replay as a static folder (index.html), no server
     python -m hotmic recap <clean.mp4> --report <DIR>/report.json   # add the client recap to a finished check
+    python -m hotmic transcribe <clean.mp4> --report <DIR>/report.json [--out transcript.json]
+    python -m hotmic transcript-eval --approach whole chunks --meetings mtgA mtgB --work <DIR>
 """
 from __future__ import annotations
 
@@ -51,6 +53,24 @@ def main(argv=None) -> int:
     r.add_argument("--lane", default=None, help="spend-log name (default: env HOTMIC_LANE)")
     r.add_argument("--budget", default=None, help="hard stop for this lane in USD (default: env HOTMIC_LANE_BUDGET)")
 
+    t = sub.add_parser("transcribe", help="write transcript.json from the clean copy of a finished check")
+    t.add_argument("clean", type=Path, help="the clean copy (<name>.clean.mp4)")
+    t.add_argument("--report", type=Path, required=True, help="report.json of that check (read only)")
+    t.add_argument("--out", type=Path, help="default: transcript.json next to report.json")
+    t.add_argument("--approach", choices=("whole", "chunks"), default=None)
+    t.add_argument("--work", type=Path, help="where the 60 s pieces are cut (default: next to the clip)")
+    t.add_argument("--lane", default=None)
+    t.add_argument("--budget", default=None)
+
+    v = sub.add_parser("transcript-eval", help="measure the transcript on the staged meetings (originals vs script)")
+    v.add_argument("--approach", nargs="+", choices=("whole", "chunks"), default=["chunks"])
+    v.add_argument("--meetings", nargs="+", default=["mtgA", "mtgB", "mtgC", "mtgD", "mtgE", "mtgF"])
+    v.add_argument("--work", type=Path, required=True, help="cache of Ember answers and cut pieces")
+    v.add_argument("--out", type=Path, default=None, help="markdown result (a .json sits next to it)")
+    v.add_argument("--note", default="")
+    v.add_argument("--lane", default=None)
+    v.add_argument("--budget", default=None)
+
     e = sub.add_parser("export", help="write the screen as a static folder (works from file://)")
     e.add_argument("dest", type=Path)
     e.add_argument("--demo", action="store_true", help="export the recorded demo run")
@@ -81,6 +101,22 @@ def main(argv=None) -> int:
         ember = EmberClient(lane=a.lane or os.environ.get("HOTMIC_LANE", LANE),
                             lane_budget_usd=a.budget or os.environ.get("HOTMIC_LANE_BUDGET", LANE_BUDGET))
         recap_folder(a.clean, a.report, ember)
+        return 0
+    if a.cmd in ("transcribe", "transcript-eval"):
+        import os
+
+        from ember_core import EmberClient
+
+        from .scan import LANE, LANE_BUDGET
+        ember = EmberClient(lane=a.lane or os.environ.get("HOTMIC_LANE", LANE),
+                            lane_budget_usd=a.budget or os.environ.get("HOTMIC_LANE_BUDGET", LANE_BUDGET))
+        if a.cmd == "transcribe":
+            from .transcribe import DEFAULT_APPROACH, transcribe_folder
+            code, _ = transcribe_folder(a.clean, a.report, ember, out=a.out, approach=a.approach or DEFAULT_APPROACH,
+                                        work=a.work)
+            return code
+        from .transcript_eval import main as tmain
+        tmain(a.approach, a.meetings, a.work, a.out, ember=ember, note=a.note)
         return 0
     if a.cmd == "serve":
         from .app.server import serve
