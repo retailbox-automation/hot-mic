@@ -46,9 +46,16 @@ MEETING_FPS = 5
 
 # ---- audio helpers -------------------------------------------------------------------------------------
 def tts(text: str, voice: str, path: Path) -> np.ndarray:
+    """Cached by file name; a sidecar .txt keeps voice + text, so an edited line is spoken again.
+    (A cached file without a sidecar is trusted once and gets its sidecar.)"""
+    side = path.with_suffix(".txt")
+    want = f"{voice}\n{text}"
+    if path.exists() and side.exists() and side.read_text() != want:
+        path.unlink()
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["say", "-v", voice, "-o", str(path), f"--data-format=LEI16@{SR}", text], check=True)
+    side.write_text(want)
     return read_wav(path)
 
 

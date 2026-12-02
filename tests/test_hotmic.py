@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from conftest import chat_ok
@@ -459,3 +460,20 @@ def test_scan_lane_from_env(monkeypatch):
     monkeypatch.delenv("HOTMIC_LANE_BUDGET")
     S.default_client()
     assert got == {"lane": "hotmic", "lane_budget_usd": "0.80"}
+
+
+def test_tts_cache_respeaks_an_edited_line(tmp_path, monkeypatch):
+    from hotmic.corpus import build as B
+    said = []
+
+    def fake_say(argv, check):
+        said.append(argv[-1])
+        B.write_wav(Path(argv[argv.index("-o") + 1]), np.zeros(1600, dtype=np.float32))
+
+    monkeypatch.setattr(B.subprocess, "run", fake_say)
+    p = tmp_path / "tts_mtgA_00.wav"
+    B.write_wav(p, np.zeros(800, dtype=np.float32))                 # an old cached line without a sidecar
+    assert len(B.tts("Jonah is with us too.", "Samantha", p)) == 800 and said == []
+    assert len(B.tts("Jonah is with us too.", "Samantha", p)) == 1600 and said == ["Jonah is with us too."]
+    B.tts("Jonah is with us too.", "Samantha", p)
+    assert said == ["Jonah is with us too."]

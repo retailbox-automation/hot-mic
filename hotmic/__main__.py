@@ -42,6 +42,7 @@ def main(argv=None) -> int:
     e.add_argument("--original", type=Path, help="video to play as the original (e.g. a smaller copy)")
     e.add_argument("--clean", type=Path, help="video to play as the clean copy")
     e.add_argument("--note", help="replay label shown on the page")
+    e.add_argument("--no-media", action="store_true", help="leave the videos out (page and frames only)")
 
     a = ap.parse_args(argv)
     if a.cmd == "check":
@@ -62,7 +63,8 @@ def main(argv=None) -> int:
         from .app.server import DEMO_DIR, export
         if not a.demo and not a.src:
             ap.error("give --demo or --from <check result folder>")
-        dest = export(DEMO_DIR if a.demo else a.src, a.dest, original=a.original, clean=a.clean, note=a.note)
+        dest = export(DEMO_DIR if a.demo else a.src, a.dest, original=a.original, clean=a.clean, note=a.note,
+                      with_media=not a.no_media)
         print(f"static replay written: {dest / 'index.html'}")
         return 0
     return 2

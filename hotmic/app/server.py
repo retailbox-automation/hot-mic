@@ -143,7 +143,7 @@ def serve(run_dir: Path | None, *, demo: bool = False, host: str = "127.0.0.1", 
 
 
 def export(run_dir: Path, dest: Path, *, original: Path | None = None, clean: Path | None = None,
-           note: str | None = None) -> Path:
+           note: str | None = None, with_media: bool = True) -> Path:
     """A static copy of the screen: index.html + report.json + frames/ + media/ + recipient-report.txt.
     Relative paths only; works from file:// and on any static host. The send button only shows the sent
     screen."""
@@ -158,6 +158,8 @@ def export(run_dir: Path, dest: Path, *, original: Path | None = None, clean: Pa
         app.pop(k, None)
     have = media_paths(load(run_dir), run_dir)
     original, clean = original or have.get("original"), clean or have.get("clean")
+    if not with_media:
+        original = clean = None
     if original or clean:
         (dest / "media").mkdir(exist_ok=True)
     if original:
